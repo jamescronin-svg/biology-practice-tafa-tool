@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#14532d">
   <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
   <title>NRCS Biology Practice TA-FA Flowchart &amp; FY27 Scenarios</title>
-  <link rel="stylesheet" href="styles.css?v=220">
+  <link rel="stylesheet" href="styles.css?v=221">
     <style>
     /* Shape Legend Bar */
     .legend-bar {
@@ -161,12 +161,13 @@
       <div id="flow-practice-banner" class="practice-banner"></div>
 
       <div id="flow-step-box" class="step-box">
-        <div class="legend-bar">
-          <span>◆ <strong>Black Diamond:</strong> Pre-Condition Gate</span>
-          <span>🛑 <strong>Red Hexagon:</strong> Stop / Alternate CPS</span>
-          <span>💠 <strong>Yellow Diamond:</strong> CAPP Narrative / Criteria</span>
-          <span>✅ <strong>Green Node:</strong> Payment Scenario &amp; O&amp;M</span>
-        </div>
+          <div class="legend-bar">
+      <span>◆ <strong>Black Diamond:</strong> Pre-Condition Gate</span>
+      <span>🛑 <strong>Red Hexagon:</strong> Stop / Alternate CPS</span>
+      <span>💠 <strong>Yellow Diamond:</strong> CAPP Narrative Selection</span>
+      <span>🔷 <strong>Blue Diamond:</strong> Payment Scenario Gate</span>
+      <span>✅ <strong>Green Node:</strong> Payment Scenario &amp; O&amp;M</span>
+    </div>
         <div id="flow-history" class="history-trail"></div>
         <div id="current-question"></div>
       </div>
@@ -253,10 +254,10 @@
     </div>
   </div>
 
-  <script src="data-flowcharts.js?v=220"></script>
-  <script src="data-scenarios.js?v=220"></script>
-  <script src="rates-config.js?v=220"></script>
-  <script src="app.js?v=220"></script>
+  <script src="data-flowcharts.js?v=221"></script>
+  <script src="data-scenarios.js?v=221"></script>
+  <script src="rates-config.js?v=221"></script>
+  <script src="app.js?v=221"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js");
