@@ -301,12 +301,12 @@ function renderCurrentNode() {
       return '<div class="history-item"><strong>Step ' + (i + 1) + ':</strong> ' + h.questionTitle + ' &rarr; <em>' + h.chosenLabel + '</em></div>';
     })
     .join("");
+  var yellowDiamondIcon = '<span style="display:inline-block; width:9px; height:9px; background:#f59e0b; border:1px solid #b45309; transform:rotate(45deg); margin-right:6px; vertical-align:middle;"></span>';
 
   var activeCappPillHtml = activeCapp
-    ? '<div style="display:inline-block; margin-bottom:8px; padding:4px 10px; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:999px; font-size:0.78rem; font-weight:700;">&#128160; Active FY27 CAPP Narrative: ' + activeCapp + '</div><br>'
+    ? '<div style="display:inline-block; margin-bottom:8px; padding:4px 10px; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:999px; font-size:0.78rem; font-weight:700;">' + yellowDiamondIcon + 'Active FY27 CAPP Narrative: ' + activeCapp + '</div><br>'
     : '';
-
-  var actionButtonsHtml =
+    var actionButtonsHtml =
     '<div class="no-print-actions" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">' +
       '<button class="print-btn" type="button" onclick="window.print()" style="margin-top:0; padding:10px 18px; background-color:#14532d; color:#ffffff; border:none; border-radius:6px; font-size:0.95rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">&#128424; Print Plan Summary</button>' +
       '<button id="copy-summary-btn" class="print-btn" type="button" onclick="copyPlanSummary()" style="margin-top:0; padding:10px 18px; background-color:#1e3a8a; color:#ffffff; border:none; border-radius:6px; font-size:0.95rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">&#128203; Copy Plan Summary</button>' +
@@ -344,7 +344,7 @@ function renderCurrentNode() {
   } else if (node.type === "capp" || node.type === "question") {
     qEl.innerHTML =
       '<div class="node-card node-question">' +
-        '<span class="badge-yellow-diamond">&#128160; CAPP NARRATIVE SELECTION</span>' +
+        '<span class="badge-yellow-diamond">' + yellowDiamondIcon + 'CAPP NARRATIVE SELECTION</span>' +
         '<h3 style="display:block; font-size:1.08rem; font-weight:700; color:#111827; margin:8px 0 6px 0;">' + node.title + '</h3>' +
         '<p>' + node.text + '</p>' +
         '<div id="node-options-container" class="option-list"></div>' +
