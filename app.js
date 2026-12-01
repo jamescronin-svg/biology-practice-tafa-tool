@@ -1,38 +1,3 @@
-var activeStateCode = localStorage.getItem("nrcs_selected_state") || "NATIONAL";
-
-function initStateSelector() {
-  var selectEl = document.getElementById("state-select");
-  if (!selectEl || typeof FISCAL_YEAR_CONFIG === "undefined" || !FISCAL_YEAR_CONFIG.stateProfiles) return;
-
-  var profiles = FISCAL_YEAR_CONFIG.stateProfiles;
-  selectEl.innerHTML = "";
-  Object.keys(profiles).forEach(function (code) {
-    var opt = document.createElement("option");
-    opt.value = code;
-    opt.textContent = profiles[code].label;
-    if (code === activeStateCode) opt.selected = true;
-    selectEl.appendChild(opt);
-  });
-
-  changeStateProfile(activeStateCode);
-}
-
-function changeStateProfile(code) {
-  activeStateCode = code;
-  localStorage.setItem("nrcs_selected_state", code);
-  if (typeof applyStateProfile === "function") {
-    applyStateProfile(code);
-  }
-  var statusEl = document.getElementById("state-profile-status");
-  if (statusEl && FISCAL_YEAR_CONFIG.stateProfiles[code]) {
-    statusEl.textContent = FISCAL_YEAR_CONFIG.stateProfiles[code].label;
-  }
-  if (currentPracticeCode) {
-    startPractice(currentPracticeCode);
-  } else {
-    renderPracticeCards();
-  }
-}
 // app.js — National/State Profile Selector, Single-Row Habitat Filter, Admin Panel & Flowchart Controller
 var currentPracticeCode = null;
 var currentNodeId = null;
@@ -188,13 +153,14 @@ function undoStep() {
   renderCurrentNode();
 }
 
-function selectOption(optionLabel, nextNodeId) {
+function selectOption(optionLabel, nextNodeId, cappCode) {
   var practice = PRACTICES[currentPracticeCode];
   var node = practice.nodes[currentNodeId];
   stepHistory.push({
     nodeId: currentNodeId,
     questionTitle: node.title,
-    chosenLabel: optionLabel
+    chosenLabel: optionLabel,
+    cappCode: cappCode || null
   });
   currentNodeId = nextNodeId;
   renderCurrentNode();
@@ -324,6 +290,11 @@ function renderCurrentNode() {
 
   document.getElementById("btn-undo").disabled = stepHistory.length === 0;
 
+  var activeCapp = practice.cappCode || null;
+  stepHistory.forEach(function (h) {
+    if (h.cappCode) activeCapp = h.cappCode;
+  });
+
   var historyEl = document.getElementById("flow-history");
   historyEl.innerHTML = stepHistory
     .map(function (h, i) {
@@ -331,13 +302,17 @@ function renderCurrentNode() {
     })
     .join("");
 
-  var qEl = document.getElementById("current-question");
+  var activeCappPillHtml = activeCapp
+    ? '<div style="display:inline-block; margin-bottom:8px; padding:4px 10px; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:999px; font-size:0.78rem; font-weight:700;">&#128160; Active FY27 CAPP Narrative: ' + activeCapp + '</div><br>'
+    : '';
 
   var actionButtonsHtml =
     '<div class="no-print-actions" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">' +
       '<button class="print-btn" type="button" onclick="window.print()" style="margin-top:0; padding:10px 18px; background-color:#14532d; color:#ffffff; border:none; border-radius:6px; font-size:0.95rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">&#128424; Print Plan Summary</button>' +
       '<button id="copy-summary-btn" class="print-btn" type="button" onclick="copyPlanSummary()" style="margin-top:0; padding:10px 18px; background-color:#1e3a8a; color:#ffffff; border:none; border-radius:6px; font-size:0.95rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">&#128203; Copy Plan Summary</button>' +
     '</div>';
+
+  var qEl = document.getElementById("current-question");
 
   if (node.type === "gate") {
     qEl.innerHTML =
@@ -354,7 +329,7 @@ function renderCurrentNode() {
       btn.type = "button";
       btn.className = "option-btn";
       btn.textContent = opt.label;
-      btn.onclick = function () { selectOption(opt.label, opt.next); };
+      btn.onclick = function () { selectOption(opt.label, opt.next, opt.cappCode); };
       gateContainer.appendChild(btn);
     });
   } else if (node.type === "stop") {
@@ -366,23 +341,42 @@ function renderCurrentNode() {
         '<div class="action-box">Recommended Action: ' + node.action + '</div>' +
         actionButtonsHtml +
       '</div>';
-  } else if (node.type === "question") {
+  } else if (node.type === "capp" || node.type === "question") {
     qEl.innerHTML =
       '<div class="node-card node-question">' +
-        '<span class="badge-yellow-diamond">&#128160; DECISION / CAPP CRITERIA</span>' +
+        '<span class="badge-yellow-diamond">&#128160; CAPP NARRATIVE SELECTION</span>' +
         '<h3 style="display:block; font-size:1.08rem; font-weight:700; color:#111827; margin:8px 0 6px 0;">' + node.title + '</h3>' +
         '<p>' + node.text + '</p>' +
         '<div id="node-options-container" class="option-list"></div>' +
       '</div>';
 
-    var qContainer = document.getElementById("node-options-container");
+    var cappContainer = document.getElementById("node-options-container");
     node.options.forEach(function (opt) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "option-btn";
       btn.textContent = opt.label;
-      btn.onclick = function () { selectOption(opt.label, opt.next); };
-      qContainer.appendChild(btn);
+      btn.onclick = function () { selectOption(opt.label, opt.next, opt.cappCode); };
+      cappContainer.appendChild(btn);
+    });
+  } else if (node.type === "scenario_gate") {
+    qEl.innerHTML =
+      '<div class="node-card node-scenario-gate" style="border-left: 6px solid #1d4ed8;">' +
+        activeCappPillHtml +
+        '<span class="badge-blue-diamond" style="display:inline-block; background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:3px 10px; border-radius:999px; font-size:0.75rem; font-weight:800; letter-spacing:0.03em;">&#128311; PAYMENT SCENARIO GATE</span>' +
+        '<h3 style="display:block; font-size:1.08rem; font-weight:700; color:#111827; margin:8px 0 6px 0;">' + node.title + '</h3>' +
+        '<p>' + node.text + '</p>' +
+        '<div id="node-options-container" class="option-list"></div>' +
+      '</div>';
+
+    var sgContainer = document.getElementById("node-options-container");
+    node.options.forEach(function (opt) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn";
+      btn.textContent = opt.label;
+      btn.onclick = function () { selectOption(opt.label, opt.next, opt.cappCode); };
+      sgContainer.appendChild(btn);
     });
   } else if (node.type === "result") {
     var supportingHtml = "";
@@ -414,6 +408,7 @@ function renderCurrentNode() {
 
     qEl.innerHTML =
       '<div class="node-card node-result">' +
+        activeCappPillHtml +
         '<span class="badge-green-result">&#9989; RECOMMENDED PAYMENT SCENARIO</span>' +
         '<h3 style="display:block; font-size:1.08rem; font-weight:700; color:#111827; margin:8px 0 6px 0;">' + node.title + '</h3>' +
         '<p><strong>Criteria:</strong> ' + node.criteria + '</p>' +
@@ -444,6 +439,7 @@ function renderCurrentNode() {
     }
   }
 }
+
 // ==========================================
 // PIN-PROTECTED ADMINISTRATOR PANEL LOGIC
 // ==========================================
