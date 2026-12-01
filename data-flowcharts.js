@@ -1,5 +1,5 @@
 // data-flowcharts.js — All 11 Practices (390, 420, 422, 643, 645, 646, 647, 649, 657, 658, 659)
-// Updated: CRP CAPP nodes removed; CAPP Selection ("capp") separated from Scenario Differentiation ("scenario_gate")
+// Standardized strictly to National NRCS Conservation Practice Standard (CPS) & FY26/FY27 Scenario terminology
 
 const PRACTICES = {
   "390": {
@@ -9,9 +9,9 @@ const PRACTICES = {
     source: "CPS 390 (Nov 2022), FY27 CAPP & FY26 Scenarios",
     rcSummary: "Water Quality/Quantity, Streambank Stability, Fish & Wildlife/Pollinator Habitat, Plant Condition",
     supportingPractices: {
-      "Livestock & Access Control": ["382 Fence", "472 Access Control", "528 Prescribed Grazing", "578 Stream Crossing", "614 Watering Facility", "561 Heavy Use Area"],
-      "Up-Gradient & Bank Stabilization": ["580 Streambank Protection", "342 Critical Area Planting", "393 Filter Strip", "395 Stream Habitat Imp."],
-      "Site Prep, Pest & Habitat Mgmt": ["314 Brush Mgmt", "315 Herbaceous Weed Treatment", "647 Early Successional Habitat"],
+      "Livestock & Access Control": ["382 Fence", "472 Access Control", "528 Prescribed Grazing", "578 Stream Crossing", "614 Watering Facility", "561 Heavy Use Area Protection"],
+      "Up-Gradient & Bank Stabilization": ["580 Streambank and Shoreline Protection", "342 Critical Area Planting", "393 Filter Strip", "395 Stream Habitat Improvement and Management"],
+      "Site Prep, Pest & Habitat Mgmt": ["314 Brush Management", "315 Herbaceous Weed Treatment", "647 Early Successional Habitat Development-Management"],
       "Woody Buffer or Upland Cover Alternatives": ["391 Riparian Forest Buffer", "327 Conservation Cover"]
     },
     startNode: "gate1",
@@ -40,14 +40,14 @@ const PRACTICES = {
         text: "Does a desirable native seed bank or rootstock already exist on site that will regenerate naturally once disturbance stops?",
         options: [
           { label: "Yes — Adequate Native Seed Bank Exists", next: "stop_regen" },
-          { label: "No — Planting / Seeding Required", next: "capp_select" }
+          { label: "No — Seeding or Planting Required", next: "capp_select" }
         ]
       },
       "stop_regen": {
         type: "stop",
         shape: "red-hexagon",
-        title: "PLANTING NOT REQUIRED (DO NOT USE 390)",
-        text: "Artificial seeding is unnecessary when native riparian vegetation will recover naturally.",
+        title: "SEEDING OR PLANTING NOT REQUIRED (DO NOT USE 390)",
+        text: "Seeding or planting is unnecessary when desirable native riparian vegetation will regenerate naturally.",
         action: "Use natural regeneration paired with Access Control (472) or Prescribed Grazing (528)."
       },
       "capp_select": {
@@ -67,17 +67,17 @@ const PRACTICES = {
         title: "Species Mix & Establishment Method",
         text: "Select the site hydrology and species mix needed:",
         options: [
-          { label: "Severe hydrology / scour risk requiring live sprigs + seed", next: "res_44" },
+          { label: "Severe hydrology / scour risk requiring live sprigs/plugs + seeding", next: "res_44" },
           { label: "Specialized / high-cost seed mix for specific ecological site", next: "res_41" },
           { label: "Standard native grass & forb mix (Wildlife / Pollinator diversity)", next: "res_40" },
-          { label: "Stiff-stemmed grasses only (Water Quality / Bank stability)", next: "res_39" }
+          { label: "Adapted grasses only (Water Quality / Bank stability)", next: "res_39" }
         ]
       },
       "res_39": {
         type: "result",
         scenarioId: "390_1",
         title: "Scenario 39 — Grass ($1,026.38/ac | Typ. 0.5 ac = $513.19)",
-        criteria: "No-till or range drill seeding of site-adapted stiff-stemmed grasses.",
+        criteria: "No-till or range drill seeding of site-adapted grasses.",
         om: "Defer grazing >= 2 yrs until established; control pests; inspect up-gradient erosion."
       },
       "res_40": {
@@ -110,10 +110,10 @@ const PRACTICES = {
     source: "CPS 420 (May 2019), FY27 CAPP & FY26 Scenarios",
     rcSummary: "Terrestrial Habitat for Wildlife & Invertebrates (Pollinators), Degraded Plant Condition (WHEG < 0.50)",
     supportingPractices: {
-      "Site Prep & Invasive Control": ["314 Brush Mgmt", "315 Herbaceous Weed Treatment", "338 Prescribed Burning", "340 Cover Crop"],
-      "Protection & Long-Term Mgmt": ["382 Fence", "472 Access Control", "528 Prescribed Grazing", "647 Early Successional Habitat"],
+      "Site Prep & Invasive Control": ["314 Brush Management", "315 Herbaceous Weed Treatment", "338 Prescribed Burning", "340 Cover Crop"],
+      "Protection & Long-Term Mgmt": ["382 Fence", "472 Access Control", "528 Prescribed Grazing", "647 Early Successional Habitat Development-Management"],
       "Adjunct Structural / Buffer Practices": ["386 Field Border", "422 Hedgerow Planting", "649 Structures for Wildlife", "390 Riparian Herbaceous Cover"],
-      "Forage, Timber, or Erosion Alternatives": ["512 Pasture and Hay Planting", "550 Range Planting", "612 Tree/Shrub Establishment", "342 Critical Area Planting"]
+      "Forage, Timber, or Erosion Alternatives": ["512 Pasture and Hay Planting", "550 Range Planting", "612 Tree and Shrub Establishment", "342 Critical Area Planting"]
     },
     startNode: "gate1",
     nodes: {
@@ -132,15 +132,15 @@ const PRACTICES = {
         shape: "red-hexagon",
         title: "DO NOT USE CODE 420",
         text: "Planting is unnecessary when existing native vegetation can meet habitat goals through management.",
-        action: "Use management practices instead: Prescribed Burning (338), Prescribed Grazing (528), Forest Stand Improvement (666), Brush/Weed Mgmt (314/315), or Early Successional Habitat (647)."
+        action: "Use management practices instead: Prescribed Burning (338), Prescribed Grazing (528), Forest Stand Improvement (666), Brush/Weed Management (314/315), or Early Successional Habitat Development-Management (647)."
       },
       "gate2": {
         type: "gate",
         shape: "black-diamond",
         title: "Pre-Condition 2: Scope Exclusion Check",
-        text: "Is the primary objective commercial timber/tree establishment, commercial forage production, or critical erosion control?",
+        text: "Is the primary objective tree/shrub establishment for timber or woody fiber, forage production, or critical area erosion control?",
         options: [
-          { label: "Yes — Primary Goal Is Trees, Forage, or Erosion Control", next: "stop_scope" },
+          { label: "Yes — Primary Goal Is Timber/Woody Fiber, Forage, or Erosion Control", next: "stop_scope" },
           { label: "No — Primary Goal Is Wildlife / Pollinator Habitat", next: "capp_select" }
         ]
       },
@@ -149,7 +149,7 @@ const PRACTICES = {
         shape: "red-hexagon",
         title: "OUT OF SCOPE FOR CODE 420",
         text: "Code 420 applies only where wildlife/invertebrate habitat is the primary objective.",
-        action: "Use Tree/Shrub Establishment (612), Forage/Range Planting (512/550), or Critical Area Planting (342)."
+        action: "Use Tree and Shrub Establishment (612), Pasture and Hay Planting (512), Range Planting (550), or Critical Area Planting (342)."
       },
       "capp_select": {
         type: "capp",
@@ -167,8 +167,8 @@ const PRACTICES = {
         title: "Planting Scale & Material Type",
         text: "Select the treatment area size and planting material:",
         options: [
-          { label: "Very Small (~1/4 ac / 10,890 sq ft) — Potted Plants / Seedlings / Shrubs", next: "res_192" },
-          { label: "Small Area (~1/4 ac / 10,890 sq ft) — Herbaceous Plugs", next: "res_303" },
+          { label: "Small Area (<= 0.25 ac / 10,890 sq ft) — Potted Plants / Seedlings / Shrubs", next: "res_192" },
+          { label: "Small Area (<= 0.25 ac / 10,890 sq ft) — Herbaceous Plugs", next: "res_303" },
           { label: "Small Acreage (< 5 ac) — Combined Seeding + Supplemental Plugs/Shrubs", next: "res_272" },
           { label: "Field Scale (Typ. 5 ac) — Broadcast or Drill Seeding", next: "q_landuse" }
         ]
@@ -219,7 +219,7 @@ const PRACTICES = {
         type: "result",
         scenarioId: "420_1",
         title: "Scenario 192 — Planting with Seedlings ($0.77/sq ft | Typ. 10,890 sq ft = $8,380.48)",
-        criteria: "Potted plants, plugs, or shrubs on ~1/4 acre.",
+        criteria: "Potted plants, plugs, or shrubs on <= 0.25 acre.",
         om: "Protect from grazing/mowing during establishment; manage disturbance outside nesting season."
       },
       "res_257": {
@@ -292,11 +292,11 @@ const PRACTICES = {
     name: "Hedgerow Planting",
     category: "Wildlife / Habitat",
     source: "CPS 422 (Nov 2024) & FY26 Scenarios",
-    rcSummary: "Terrestrial/Aquatic Habitat, Beneficial Invertebrates/IPM, Air Quality PM/Drift/Odor, Visual/Physical Screens",
+    rcSummary: "Terrestrial/Aquatic Habitat, Beneficial Invertebrates/IPM, Air Quality PM/Drift/Odor, Visual/Noise/Dust/Drift Screens",
     supportingPractices: {
-      "Establishment & Site Prep": ["490 Tree/Shrub Site Prep", "484 Mulching", "441 Irrigation System, Microirrigation", "382 Fence", "472 Access Control"],
+      "Establishment & Site Prep": ["490 Tree/Shrub Site Preparation", "484 Mulching", "441 Irrigation System, Microirrigation", "382 Fence", "472 Access Control"],
       "Habitat & Pest Augmentation": ["386 Field Border", "420 Wildlife Habitat Planting", "649 Structures for Wildlife", "595 Pest Management Conservation System"],
-      "Erosion / Nutrient / Snow Trapping Alternatives": ["380 Windbreak/Shelterbelt Estab.", "391 Riparian Forest Buffer", "393 Filter Strip", "601 Vegetative Barrier", "311 Alley Cropping"]
+      "Erosion / Nutrient / Snow Trapping Alternatives": ["380 Windbreak/Shelterbelt Establishment", "391 Riparian Forest Buffer", "393 Filter Strip", "601 Vegetative Barrier", "311 Alley Cropping"]
     },
     startNode: "gate1",
     nodes: {
@@ -332,7 +332,7 @@ const PRACTICES = {
         shape: "red-hexagon",
         title: "AVOID HEDGEROW PLANTING (DO NOT USE 422)",
         text: "Linear woody cover fragments open grassland and increases nest predation and cowbird parasitism.",
-        action: "Use Wildlife Habitat Planting (420) or Early Successional Habitat Development (647) instead."
+        action: "Use Wildlife Habitat Planting (420) or Early Successional Habitat Development-Management (647) instead."
       },
       "capp_select": {
         type: "capp",
@@ -362,7 +362,7 @@ const PRACTICES = {
         text: "Select the target screening application:",
         options: [
           { label: "Poultry house exhaust fans (odor & particulate matter mitigation)", next: "res_29" },
-          { label: "Field pesticide drift, odor, dust, or visual/noise screen (50-65% density)", next: "stop_screen_guidance" }
+          { label: "Field visual, noise, dust, or pesticide drift screen (50-65% density)", next: "stop_screen_guidance" }
         ]
       },
       "res_30": {
@@ -397,7 +397,7 @@ const PRACTICES = {
         type: "stop",
         shape: "red-hexagon",
         title: "DESIGN GUIDANCE ONLY (NO SEPARATE PAYMENT SCENARIO)",
-        text: "Field drift, dust, and visual/noise screens (50-65% porosity) do not have a standalone payment scenario in the FY26 schedule.",
+        text: "Field visual, noise, dust, and pesticide drift screens (50-65% porosity) do not have a standalone payment scenario in the FY26 schedule.",
         action: "Select chemical-tolerant species and exclude pollinator-attractive plants if intercepting toxic pesticide drift. Use Scenario 30 or 31 only if meeting full woody wildlife hedgerow criteria."
       }
     }
@@ -409,10 +409,10 @@ const PRACTICES = {
     source: "CPS 643 (Mar 2017), FY27 CAPP & FY26 Scenarios",
     rcSummary: "Degraded Plant Condition, Inadequate Terrestrial & Aquatic Habitat, Erosion, Water Quality & Hydrology",
     supportingPractices: {
-      "Engineering & Hydrology": ["356 Dike and Levee", "362 Diversion", "378 Pond", "410 Grade Stabilization Structure", "580 Streambank Protection", "584 Channel Bed Stabilization", "587 Structure for Water Control"],
-      "Vegetative & Facilitating": ["327 Conservation Cover", "338 Prescribed Burning", "314 Brush Mgmt", "315 Herbaceous Weed Treatment"],
+      "Engineering & Hydrology": ["356 Dike and Levee", "362 Diversion", "378 Pond", "410 Grade Stabilization Structure", "580 Streambank and Shoreline Protection", "584 Channel Bed Stabilization", "587 Structure for Water Control"],
+      "Vegetative & Facilitating": ["327 Conservation Cover", "338 Prescribed Burning", "314 Brush Management", "315 Herbaceous Weed Treatment"],
       "Protection & Management": ["382 Fence", "472 Access Control", "528 Prescribed Grazing", "666 Forest Stand Improvement"],
-      "Non-Rare Community or Standard Restoration Alternatives": ["657 Wetland Restoration", "645 Wildlife Habitat Management", "550 Range Planting", "612 Tree/Shrub Establishment"]
+      "Non-Rare Community or Standard Restoration Alternatives": ["657 Wetland Restoration", "645 Wildlife Habitat Management", "550 Range Planting", "612 Tree and Shrub Establishment"]
     },
     startNode: "gate1",
     nodes: {
@@ -431,16 +431,16 @@ const PRACTICES = {
         shape: "red-hexagon",
         title: "DO NOT USE CODE 643",
         text: "Code 643 requires restoring a rare or declining natural community that historically occupied the site.",
-        action: "Use Wetland Restoration (657), Wildlife Habitat Management (645), Range Planting (550), or Tree/Shrub Establishment (612)."
+        action: "Use Wetland Restoration (657), Wildlife Habitat Management (645), Range Planting (550), or Tree and Shrub Establishment (612)."
       },
       "gate2": {
         type: "gate",
         shape: "black-diamond",
         title: "Pre-Condition 2: Annual Management Sufficiency",
-        text: "Can target plant and animal community conditions be met solely through annual management actions without abiotic/biotic restoration?",
+        text: "Can target plant and animal community conditions be met solely through annual management actions without physical or hydrologic restoration?",
         options: [
           { label: "Yes — Annual Management Alone Meets Targets", next: "stop_annual" },
-          { label: "No — Abiotic or Structural Restoration Needed", next: "capp_select" }
+          { label: "No — Physical or Hydrologic Restoration Needed", next: "capp_select" }
         ]
       },
       "stop_annual": {
@@ -448,7 +448,7 @@ const PRACTICES = {
         shape: "red-hexagon",
         title: "DO NOT USE CODE 643",
         text: "Code 643 is ineligible where annual management alone achieves the target community.",
-        action: "Use Prescribed Burning (338), Prescribed Grazing (528), Forest Stand Improvement (666), or Pest/Weed Mgmt (595 / 315)."
+        action: "Use Prescribed Burning (338), Prescribed Grazing (528), Forest Stand Improvement (666), or Pest Management Conservation System (595) / Herbaceous Weed Treatment (315)."
       },
       "capp_select": {
         type: "capp",
@@ -456,7 +456,7 @@ const PRACTICES = {
         title: "FY27 CAPP Narrative Code",
         text: "Select the applicable FY27 CAPP Narrative category:",
         options: [
-          { label: "00N — Standard Abiotic/Biotic Community Restoration (Micro-topography)", next: "q_micro", cappCode: "00N" },
+          { label: "00N — Ecological Community Restoration (Micro-topography)", next: "q_micro", cappCode: "00N" },
           { label: "01N — Stream & Floodplain Restoration (Low-tech structures)", next: "q_stream", cappCode: "01N" },
           { label: "02N — Oyster Reef Restoration (Shallow subtidal, without harvest)", next: "q_oyster", cappCode: "02N" }
         ]
@@ -592,24 +592,24 @@ const PRACTICES = {
         scenarioId: "643_10",
         title: "Scenarios 436 & 457 — Oyster Bar, Spat on Cultch (Base $15,284.22 + Impl. $7,075.30/ac-in)",
         criteria: "Oyster bar base preparation and spat-on-cultch implementation without harvest.",
-        om: "Prohibit harvest; monitor spat recruitment and reef elevation."
-      },
-      "res_478_499": {
-      type: "result",
-      scenarioId: "643_11",
-      title: "Scenarios 478 & 499 — Oyster Bar, No Spat on Cultch (Base $2,636.66 + Impl. $6,002.24/ac-in)",
-      criteria: "Oyster bar base preparation and cultch implementation without harvest.",
-      om: "Prohibit harvest; monitor natural spat recruitment and reef elevation."
-      },
-      "res_373_415": {
-      type: "result",
-      scenarioId: "643_12",
-      title: "Scenarios 373, 394 & 415 — Oyster Reef Monitoring (Yr 1: $3,574.81 | Yr 2: $7,452.39 | Yr 3: $12,071.11)",
-      criteria: "Post-restoration oyster reef biological and structural monitoring across Years 1-3.",
-      om: "Submit annual monitoring data for adaptive management."
-      }
-    }
-  },
+om: "Prohibit harvest; monitor spat recruitment and reef elevation."
+},
+"res_478_499": {
+type: "result",
+scenarioId: "643_11",
+title: "Scenarios 478 & 499 — Oyster Bar, No Spat on Cultch (Base $2,636.66 + Impl. $6,002.24/ac-in)",
+criteria: "Oyster bar base preparation and cultch implementation without harvest.",
+om: "Prohibit harvest; monitor natural spat recruitment and reef elevation."
+},
+"res_373_415": {
+type: "result",
+scenarioId: "643_12",
+title: "Scenarios 373, 394 & 415 — Oyster Reef Monitoring (Yr 1: $3,574.81 | Yr 2: $7,452.39 | Yr 3: $12,071.11)",
+criteria: "Post-restoration oyster reef biological and structural monitoring across Years 1-3.",
+om: "Submit annual monitoring data for adaptive management."
+}
+}
+},
   "645": {
     code: "645",
     name: "Wildlife Habitat Management",
@@ -618,9 +618,9 @@ const PRACTICES = {
     rcSummary: "Terrestrial Habitat for Wildlife & Invertebrates (Food, Cover, Connectivity, Conflict Reduction)",
     supportingPractices: {
       "Fencing, Watering & Access": ["382 Fence", "472 Access Control", "614 Watering Facility"],
-      "Disturbance & Pest Management": ["314 Brush Mgmt", "315 Herbaceous Weed Treatment", "595 Pest Mgmt"],
+      "Disturbance & Pest Management": ["314 Brush Management", "315 Herbaceous Weed Treatment", "595 Pest Management Conservation System"],
       "Screens, Buffers & Nesting Structures": ["386 Field Border", "422 Hedgerow Planting", "649 Structures for Wildlife", "390 Riparian Herbaceous Cover"],
-      "More Specific Practice Alternatives": ["420 Wildlife Habitat Planting", "647 Early Successional Habitat Dev-Mgmt", "338 Prescribed Burning", "528 Prescribed Grazing", "646 Seasonal Water Mgmt for Wildlife"]
+      "More Specific Practice Alternatives": ["420 Wildlife Habitat Planting", "647 Early Successional Habitat Development-Management", "338 Prescribed Burning", "528 Prescribed Grazing", "646 Seasonal Water Management for Wildlife"]
     },
     startNode: "gate1",
     nodes: {
@@ -639,7 +639,7 @@ const PRACTICES = {
         shape: "red-hexagon",
         title: "DO NOT USE CODE 645",
         text: "Code 645 cannot substitute for a more specific NRCS conservation practice standard.",
-        action: "Use the specific standard instead: Perennial Planting (420), Early Successional Habitat (647), Wetland (644), Riparian (390), Structures (649), Prescribed Burn (338), or Prescribed Grazing (528)."
+        action: "Use the specific standard instead: Wildlife Habitat Planting (420), Early Successional Habitat Development-Management (647), Wetland Wildlife Habitat Management (644), Riparian Herbaceous Cover (390), Structures for Wildlife (649), Prescribed Burning (338), or Prescribed Grazing (528)."
       },
       "capp_select": {
         type: "capp",
@@ -659,7 +659,7 @@ const PRACTICES = {
         options: [
           { label: "Plant annual seasonal food or cover", next: "q_annual_land" },
           { label: "Set back woody succession / increase structural diversity", next: "q_disturb" },
-          { label: "Modify crop harvest timing for nesting birds (Silage-Corn Rotation)", next: "res_628" },
+          { label: "Delayed harvest to protect nesting wildlife (Silage-Corn Rotation)", next: "res_628" },
           { label: "Wildlife movement passage or carnivore deterrent fencing", next: "q_fence" }
         ]
       },
@@ -769,7 +769,7 @@ const PRACTICES = {
     rcSummary: "Terrestrial & Aquatic Habitat for Wildlife, Waterfowl, Shorebirds, Amphibians & Fish",
     supportingPractices: {
       "Water Control & Infrastructure": ["356 Dike and Levee", "587 Structure for Water Control", "533 Pumping Plant", "362 Diversion", "430 Irrigation Pipeline"],
-      "Vegetation, Pest & Access Control": ["314 Brush Mgmt", "315 Herbaceous Weed Treatment", "338 Prescribed Burning", "382 Fence", "472 Access Control", "420 Wildlife Habitat Planting"],
+      "Vegetation, Pest & Access Control": ["314 Brush Management", "315 Herbaceous Weed Treatment", "338 Prescribed Burning", "382 Fence", "472 Access Control", "420 Wildlife Habitat Planting"],
       "Permanent Restoration or Water Storage Alternatives": ["657 Wetland Restoration", "658 Wetland Creation", "614 Watering Facility", "378 Pond"]
     },
     startNode: "gate1",
@@ -815,7 +815,7 @@ const PRACTICES = {
         text: "Select the target species group and water flow pattern:",
         options: [
           { label: "Cropland (e.g., Rice) for Fish — Continual Pumped Flow + Fish Passage", next: "res_7" },
-          { label: "Wildlife / Waterfowl / Shorebirds / Amphibians — Managed Seasonal Standing Water", next: "q_delivery" }
+          { label: "Wildlife / Waterfowl / Shorebirds / Amphibians — Managed Seasonal Water Levels (Flooding & Drawdown)", next: "q_delivery" }
         ]
       },
       "q_delivery": {
@@ -893,9 +893,9 @@ const PRACTICES = {
     source: "CPS 647 (Nov 2022), FY27 CAPP & FY26 Scenarios",
     rcSummary: "Terrestrial & Aquatic Wildlife Habitat (Early Successional Food, Nesting, Brood-Rearing, Escape Cover)",
     supportingPractices: {
-      "Disturbance & Invasive Control": ["338 Prescribed Burning", "394 Firebreak", "314 Brush Mgmt", "315 Herbaceous Weed Treatment", "384 Woody Residue Treatment"],
+      "Disturbance & Invasive Control": ["338 Prescribed Burning", "394 Firebreak", "314 Brush Management", "315 Herbaceous Weed Treatment", "384 Woody Residue Treatment"],
       "Erosion & Livestock Management": ["386 Field Border", "528 Prescribed Grazing", "382 Fence", "472 Access Control", "342 Critical Area Planting"],
-      "Artificial Seeding or Timber Stand Alternatives": ["420 Wildlife Habitat Planting", "327 Conservation Cover", "550 Range Planting", "666 Forest Stand Improvement"]
+      "Supplemental Seeding or Forest Stand Alternatives": ["420 Wildlife Habitat Planting", "327 Conservation Cover", "550 Range Planting", "666 Forest Stand Improvement"]
     },
     startNode: "gate1",
     nodes: {
@@ -903,16 +903,16 @@ const PRACTICES = {
         type: "gate",
         shape: "black-diamond",
         title: "Pre-Condition 1: Native Seed Bank / Rootstock Check",
-        text: "Is the desirable native seed bank or rootstock depleted such that artificial seeding is required after disturbance?",
+        text: "Is the desirable native seed bank or rootstock depleted such that supplemental seeding is required?",
         options: [
-          { label: "Yes — Native Seed Bank Depleted (Seeding Required)", next: "stop_seed" },
+          { label: "Yes — Native Seed Bank Depleted (Supplemental Seeding Required)", next: "stop_seed" },
           { label: "No — Native Seed Bank / Rootstock Will Regenerate", next: "gate2" }
         ]
       },
       "stop_seed": {
         type: "stop",
         shape: "red-hexagon",
-        title: "SEEDING REQUIRED FIRST (DO NOT USE 647 ALONE)",
+        title: "SUPPLEMENTAL SEEDING REQUIRED FIRST (DO NOT USE 647 ALONE)",
         text: "Code 647 relies on natural regeneration from existing seed banks or rootstock.",
         action: "Establish native cover first using Wildlife Habitat Planting (420), Conservation Cover (327), or Range Planting (550)."
       },
@@ -920,9 +920,9 @@ const PRACTICES = {
         type: "gate",
         shape: "black-diamond",
         title: "Pre-Condition 2: Scope Exclusion Check",
-        text: "Is the primary objective commercial timber production or noxious/invasive weed eradication alone?",
+        text: "Is the primary objective timber or wood fiber production, or noxious/invasive weed eradication alone?",
         options: [
-          { label: "Yes — Primary Goal Is Timber Production or Weed Eradication Alone", next: "stop_scope" },
+          { label: "Yes — Primary Goal Is Timber/Wood Fiber Production or Weed Eradication Alone", next: "stop_scope" },
           { label: "No — Primary Goal Is Early Successional Wildlife Habitat", next: "q_cover" }
         ]
       },
@@ -1017,9 +1017,9 @@ const PRACTICES = {
     source: "CPS 649 (Sep 2014), FY27 CAPP & FY26 Scenarios",
     rcSummary: "Inadequate Terrestrial & Aquatic Wildlife Habitat (Nesting, Perching, Cover, Escape, Passage)",
     supportingPractices: {
-      "Habitat & Food/Cover Establishment": ["386 Field Border", "420 Wildlife Habitat Planting", "645 Wildlife Habitat Management", "647 Early Successional Habitat"],
+      "Habitat & Food/Cover Establishment": ["386 Field Border", "420 Wildlife Habitat Planting", "645 Wildlife Habitat Management", "647 Early Successional Habitat Development-Management"],
       "Fencing, Watering & Livestock Mgmt": ["382 Fence", "472 Access Control", "614 Watering Facility", "528 Prescribed Grazing"],
-      "Riparian & Aquatic Enhancement": ["390 Riparian Herbaceous Cover", "391 Riparian Forest Buffer", "395 Stream Habitat Imp."],
+      "Riparian & Aquatic Enhancement": ["390 Riparian Herbaceous Cover", "391 Riparian Forest Buffer", "395 Stream Habitat Improvement and Management"],
       "Livestock, Human Access, or Erosion Alternatives": ["382 Fence (Livestock Containment)", "575 Trails and Walkways", "410 Grade Stabilization Structure"]
     },
     startNode: "gate1",
@@ -1060,10 +1060,10 @@ const PRACTICES = {
         text: "Select the specific nesting or perching structure:",
         options: [
           { label: "Small Nesting Box — Without Pole (Tree/building mounted)", next: "res_79" },
-          { label: "Small Nesting Box — With Wood Pole (No predator guard)", next: "res_2" },
+          { label: "Small Nesting Box — With Wood Pole (No predator deterrent)", next: "res_2" },
           { label: "Large Nesting Box — Tree/building mounted (Waterfowl, bats, barn owls)", next: "res_55" },
-          { label: "Nesting Box / Raptor Perch w/ Steel Pole + Predator Guard OR Underground Burrow", next: "res_4" },
-          { label: "Artificial Raptor Perch or Platform (Utility pole)", next: "res_56" },
+          { label: "Nesting Box / Raptor Perch w/ Steel Pole + Predator Deterrent OR Underground Burrow", next: "res_4" },
+          { label: "Artificial Raptor Perch or Platform (Pole-mounted)", next: "res_56" },
           { label: "Tree Structure for Raptors or Owls (Crown cut & reshaped)", next: "res_63" },
           { label: "Snag Creation and Single Hinge Cut", next: "res_62" }
         ]
@@ -1095,10 +1095,10 @@ const PRACTICES = {
         ]
       },
       "res_79": { type: "result", scenarioId: "649_1", title: "Scenario 79 — Nesting Box, Small, without Pole ($55.46/each)", criteria: "Small cavity-nester box mounted on existing tree or structure.", om: "Clean out and inspect annually outside nesting season." },
-      "res_2": { type: "result", scenarioId: "649_2", title: "Scenario 2 — Nesting Box, Small, with Wood Pole ($86.55/each)", criteria: "Small nesting box mounted on wood pole without predator guard.", om: "Clean out and inspect pole stability annually outside nesting season." },
+      "res_2": { type: "result", scenarioId: "649_2", title: "Scenario 2 — Nesting Box, Small, with Wood Pole ($86.55/each)", criteria: "Small nesting box mounted on wood pole without predator deterrent.", om: "Clean out and inspect pole stability annually outside nesting season." },
       "res_55": { type: "result", scenarioId: "649_3", title: "Scenario 55 — Nesting Box, Large ($144.06/each)", criteria: "Large box mounted to tree/building for wood ducks, owls, or bats.", om: "Clean out, replenish shavings, and inspect hardware annually outside nesting season." },
-      "res_4": { type: "result", scenarioId: "649_4", title: "Scenario 4 — Nesting Box/Raptor Perch w/ Pole, or Underground Structure ($333.03/each)", criteria: "Steel pole with predator guard or underground burrowing owl structure.", om: "Inspect predator guard, pole/tunnel integrity, and clean outside nesting season." },
-      "res_56": { type: "result", scenarioId: "649_5", title: "Scenario 56 — Artificial Raptor Perch or Platform ($1,183.02/each)", criteria: "Utility pole installed with raptor perch or osprey/eagle nesting platform.", om: "Inspect pole stability and platform hardware annually outside breeding season." },
+      "res_4": { type: "result", scenarioId: "649_4", title: "Scenario 4 — Nesting Box/Raptor Perch w/ Pole, or Underground Structure ($333.03/each)", criteria: "Steel pole with predator deterrent or underground burrowing owl structure.", om: "Inspect predator deterrent, pole/tunnel integrity, and clean outside nesting season." },
+      "res_56": { type: "result", scenarioId: "649_5", title: "Scenario 56 — Artificial Raptor Perch or Platform ($1,183.02/each)", criteria: "Pole-mounted raptor perch or osprey/eagle nesting platform.", om: "Inspect pole stability and platform hardware annually outside breeding season." },
       "res_63": { type: "result", scenarioId: "649_6", title: "Scenario 63 — Tree Structure for Raptors or Owls ($1,437.12/each)", criteria: "Live or dead tree crown cut and reshaped into a raptor/owl nest platform.", om: "Monitor structural soundness and wildlife use annually." },
       "res_62": { type: "result", scenarioId: "649_7", title: "Scenario 62 — Snag Creation and Single Hinge Cut ($16.64/each)", criteria: "Girdling or hinge-cutting a single tree to create standing deadwood cavity habitat.", om: "Avoid locations near trails, fences, or buildings where falling limbs pose hazards." },
       "res_7": { type: "result", scenarioId: "649_8", title: "Scenario 7 — Brush Pile and Hinge Cut, Small ($45.41/each)", criteria: "10x20 ft brush pile built from 2-3 trees (< 12 in. diameter).", om: "Replenish brush as material settles; keep clear of firebreaks." },
@@ -1111,9 +1111,9 @@ const PRACTICES = {
       "res_6": { type: "result", scenarioId: "649_15", title: "Scenario 6 — Fence Markers, Vinyl Undersill ($0.24/ft | Typ. 1,320 ft = $321.99)", criteria: "High-visibility vinyl markers clipped to top fence wires to prevent bird collisions.", om: "Replace missing or UV-damaged markers during annual fence checks." },
       "res_58": { type: "result", scenarioId: "649_16", title: "Scenario 58 — Fence Retrofit for Wildlife ($1.92/lin ft | Typ. 1,320 ft = $2,530.31)", criteria: "Modifying existing barbed/woven wire to wildlife-friendly height and smooth bottom wire.", om: "Maintain proper wire height and tension during seasonal livestock checks." },
       "res_78": { type: "result", scenarioId: "649_17", title: "Scenario 78 — Gate for Safe Movement of Ungulates ($1,535.75/each)", criteria: "Specialized wildlife-passable gate installed along migration/movement corridors.", om: "Keep gate latch/swing operational and clear of brush or snow buildup." },
-      "res_76": { type: "result", scenarioId: "649_18", title: "Scenario 76 — 12 Foot Electric Mat, Large, Carnivore Deterrent ($4,659.24/each)", criteria: "Electrified ground mat installed across access openings to deter large carnivores.", om: "Maintain energizer voltage and keep mat surface free of weeds, mud, and debris." }
-    }
-  },
+"res_76": { type: "result", scenarioId: "649_18", title: "Scenario 76 — 12 Foot Electric Mat, Large, Carnivore Deterrent ($4,659.24/each)", criteria: "Electrified ground mat installed across access openings to deter large carnivores.", om: "Maintain energizer voltage and keep mat surface free of weeds, mud, and debris." }
+}
+},
   "657": {
     code: "657",
     name: "Wetland Restoration",
@@ -1122,9 +1122,9 @@ const PRACTICES = {
     rcSummary: "Loss of Wetland/Floodplain Functions, Terrestrial & Aquatic Wildlife Habitat, Water Quality & Flood Storage",
     supportingPractices: {
       "Hydraulic & Structural Practices": ["587 Structure for Water Control", "356 Dike and Levee", "410 Grade Stabilization Structure", "362 Diversion", "606 Subsurface Drain"],
-      "Vegetative & Pest Management": ["645 Wildlife Habitat Management", "612 Tree/Shrub Establishment", "327 Conservation Cover", "315 Herbaceous Weed Treatment", "314 Brush Mgmt"],
+      "Vegetative & Pest Management": ["645 Wildlife Habitat Management", "612 Tree and Shrub Establishment", "327 Conservation Cover", "315 Herbaceous Weed Treatment", "314 Brush Management"],
       "Upland Buffers & Livestock Protection": ["393 Filter Strip", "390 Riparian Herbaceous Cover", "382 Fence", "472 Access Control", "528 Prescribed Grazing"],
-      "Creation, Enhancement, or Management Alternatives": ["658 Wetland Creation", "659 Wetland Enhancement", "656 Constructed Wetland", "646 Seasonal Water Mgmt for Wildlife"]
+      "Creation, Enhancement, or Management Alternatives": ["658 Wetland Creation", "659 Wetland Enhancement", "656 Constructed Wetland", "646 Seasonal Water Management for Wildlife"]
     },
     startNode: "gate1",
     nodes: {
@@ -1148,17 +1148,17 @@ const PRACTICES = {
       "gate2": {
         type: "gate",
         shape: "black-diamond",
-        title: "Pre-Condition 2: Abiotic Restoration Necessity",
-        text: "Is ONLY annual water level manipulation or vegetation management needed (no earthwork or tile disabling required)?",
+        title: "Pre-Condition 2: Physical / Hydrologic Restoration Necessity",
+        text: "Is ONLY annual water level manipulation or vegetation management needed (no earthwork or subsurface drain disabling required)?",
         options: [
-          { label: "Yes — Only Annual Water or Vegetation Mgmt Needed", next: "stop_mgmt" },
-          { label: "No — Earthwork or Subsurface Tile Disabling Required", next: "capp_select" }
+          { label: "Yes — Only Annual Water or Vegetation Management Needed", next: "stop_mgmt" },
+          { label: "No — Earthwork or Subsurface Drain Disabling Required", next: "capp_select" }
         ]
       },
       "stop_mgmt": {
         type: "stop",
         shape: "red-hexagon",
-        title: "NO ABIOTIC RESTORATION NEEDED (DO NOT USE 657)",
+        title: "NO PHYSICAL OR HYDROLOGIC RESTORATION NEEDED (DO NOT USE 657)",
         text: "Code 657 is not used where wetland hydrology already exists and only ongoing management is required.",
         action: "Use Seasonal Water Management for Wildlife (646) or Wetland Wildlife Habitat Management (644)."
       },
@@ -1240,7 +1240,7 @@ const PRACTICES = {
       }
     }
   },
-  "658": {
+    "658": {
     code: "658",
     name: "Wetland Creation",
     cappCode: "00N",
@@ -1249,8 +1249,8 @@ const PRACTICES = {
     rcSummary: "Terrestrial & Aquatic Wildlife Habitat, Water Quality & Flood Storage, Wetland Functions on Non-Wetlands",
     supportingPractices: {
       "Water Control & Embankment Practices": ["356 Dike and Levee", "587 Structure for Water Control", "362 Diversion", "520/521 Pond Sealing or Lining", "410 Grade Stabilization Structure"],
-      "Vegetative & Habitat Management": ["645 Wildlife Habitat Management", "420 Wildlife Habitat Planting", "612 Tree/Shrub Establishment", "342 Critical Area Planting", "327 Conservation Cover"],
-      "Upland Buffers, Pest & Livestock Control": ["393 Filter Strip", "315 Herbaceous Weed Treatment", "314 Brush Mgmt", "382 Fence", "472 Access Control"],
+      "Vegetative & Habitat Management": ["645 Wildlife Habitat Management", "420 Wildlife Habitat Planting", "612 Tree and Shrub Establishment", "342 Critical Area Planting", "327 Conservation Cover"],
+      "Upland Buffers, Pest & Livestock Control": ["393 Filter Strip", "315 Herbaceous Weed Treatment", "314 Brush Management", "382 Fence", "472 Access Control"],
       "Restoration, Wastewater, or Pond Alternatives": ["657 Wetland Restoration", "659 Wetland Enhancement", "656 Constructed Wetland", "378 Pond"]
     },
     startNode: "gate1",
@@ -1276,9 +1276,9 @@ const PRACTICES = {
         type: "gate",
         shape: "black-diamond",
         title: "Pre-Condition 2: Scope Exclusion Check",
-        text: "Is the primary purpose agricultural wastewater treatment or deep-water livestock/irrigation storage?",
+        text: "Is the primary purpose agricultural wastewater treatment, livestock watering, or irrigation water storage?",
         options: [
-          { label: "Yes — Wastewater Treatment or Deep-Water Storage", next: "stop_scope" },
+          { label: "Yes — Wastewater Treatment, Livestock Watering, or Irrigation Storage", next: "stop_scope" },
           { label: "No — Ecological Wetland Functions & Wildlife Habitat", next: "q_basin" }
         ]
       },
@@ -1286,8 +1286,8 @@ const PRACTICES = {
         type: "stop",
         shape: "red-hexagon",
         title: "OUT OF SCOPE FOR CODE 658",
-        text: "Code 658 is not intended for wastewater treatment or deep-water storage ponds.",
-        action: "Use Constructed Wetland (656) for agricultural wastewater or Pond (378) for deep-water storage."
+        text: "Code 658 is not intended for wastewater treatment, livestock watering, or irrigation water storage.",
+        action: "Use Constructed Wetland (656) for agricultural wastewater or Pond (378) / Watering Facility (614) for water storage."
       },
       "q_basin": {
         type: "scenario_gate",
@@ -1324,9 +1324,9 @@ const PRACTICES = {
     rcSummary: "Loss of Wetland/Floodplain Functions, Terrestrial & Aquatic Wildlife Habitat, Water Quality & Flood Attenuation",
     supportingPractices: {
       "Hydraulic & Structural Practices": ["587 Structure for Water Control", "356 Dike and Levee", "410 Grade Stabilization Structure", "362 Diversion", "606 Subsurface Drain"],
-      "Vegetative & Habitat Management": ["645 Wildlife Habitat Management", "420 Wildlife Habitat Planting", "612 Tree/Shrub Establishment", "342 Critical Area Planting", "327 Conservation Cover"],
-      "Buffers, Pest & Livestock Protection": ["393 Filter Strip", "315 Herbaceous Weed Treatment", "314 Brush Mgmt", "382 Fence", "472 Access Control"],
-      "Restoration, Creation, or Management Alternatives": ["657 Wetland Restoration", "658 Wetland Creation", "656 Constructed Wetland", "646 Seasonal Water Mgmt for Wildlife"]
+      "Vegetative & Habitat Management": ["645 Wildlife Habitat Management", "420 Wildlife Habitat Planting", "612 Tree and Shrub Establishment", "342 Critical Area Planting", "327 Conservation Cover"],
+      "Buffers, Pest & Livestock Protection": ["393 Filter Strip", "315 Herbaceous Weed Treatment", "314 Brush Management", "382 Fence", "472 Access Control"],
+      "Restoration, Creation, or Management Alternatives": ["657 Wetland Restoration", "658 Wetland Creation", "656 Constructed Wetland", "646 Seasonal Water Management for Wildlife"]
     },
     startNode: "gate1",
     nodes: {
@@ -1337,7 +1337,7 @@ const PRACTICES = {
         text: "Is the site historically a non-wetland OR intended for agricultural wastewater treatment?",
         options: [
           { label: "Yes — Historically Non-Wetland or Wastewater Treatment", next: "stop_nonwetland" },
-          { label: "No — Existing Wetland Being Augmented Beyond Natural Conditions", next: "gate2" }
+          { label: "No — Existing Wetland Being Enhanced Beyond Natural Conditions", next: "gate2" }
         ]
       },
       "stop_nonwetland": {
@@ -1354,7 +1354,7 @@ const PRACTICES = {
         text: "Is the goal ONLY restoring historic natural conditions OR performing annual water/vegetation management?",
         options: [
           { label: "Yes — Only Restoring Historic Condition or Annual Management", next: "stop_restore" },
-          { label: "No — Augmenting Specific Wetland Functions Beyond Natural Conditions", next: "q_mech" }
+          { label: "No — Enhancing Specific Wetland Functions Beyond Natural Conditions", next: "q_mech" }
         ]
       },
       "stop_restore": {
@@ -1362,13 +1362,13 @@ const PRACTICES = {
         shape: "red-hexagon",
         title: "USE RESTORATION OR MANAGEMENT INSTEAD (DO NOT USE 659)",
         text: "Use Code 657 to return a degraded wetland to its historic condition, or 646/644 for ongoing management.",
-        action: "Use Wetland Restoration (657), Seasonal Water Management (646), or Wetland Wildlife Habitat Management (644)."
+        action: "Use Wetland Restoration (657), Seasonal Water Management for Wildlife (646), or Wetland Wildlife Habitat Management (644)."
       },
       "q_mech": {
         type: "scenario_gate",
         shape: "blue-diamond",
         title: "Primary Hydrologic / Topographic Enhancement Mechanism (FY27 CAPP: 00N)",
-        text: "Select the physical enhancement method (verify functional trade-offs before augmenting):",
+        text: "Select the physical enhancement method (verify functional trade-offs before enhancing):",
         options: [
           { label: "Daylight Tile Lines — Remove existing tile lines & create surface outlets", next: "res_1" },
           { label: "Earthwork — Dry Soil Conditions (Standard dozer / excavator)", next: "q_dry_haul" },
