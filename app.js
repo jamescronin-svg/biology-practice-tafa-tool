@@ -176,7 +176,7 @@ function renderHabitatFilterBar() {
   bar.innerHTML = "";
   var rcs = getPrimaryRcMap();
   var secRcs = getSecondaryRcMap();
-  var systems = FISCAL_YEAR_CONFIG.habitatSystems || {};
+  var systems = FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems || {};
   // Tier 1: Primary Resource Concern — Animal Category (Grouped by Upper-Tier Concern)
   var tier1Wrap = document.createElement("div");
   tier1Wrap.style.cssText = "margin-bottom:10px; padding:10px 12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;";
@@ -271,8 +271,7 @@ function renderHabitatFilterBar() {
   // Tier 3: Finer Filter — Habitat / Landscape System
   var tier3Wrap = document.createElement("div");
   tier3Wrap.style.cssText = "padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;";
-  tier3Wrap.innerHTML = '<div style="font-size:0.75rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px;">Tier 3 &mdash; Landscape / Habitat Setting (Optional Finer Filter)</div>';
-
+  tier3Wrap.innerHTML = '<div style="font-size:0.75rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px;">Tier 3 &mdash; NRCS Official Land Use Designation (NPPH Part 600 &mdash; Optional Filter)</div>';
   var tier3Grid = document.createElement("div");
   tier3Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:6px;";
 
@@ -297,13 +296,10 @@ function renderPracticeCards() {
   var rcs = getPrimaryRcMap();
   var secRcs = getSecondaryRcMap();
   var primaryCodes = (rcs && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].codes : null;
+  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : null;
+  var habitatCodes = (landUseMap && landUseMap[activeHabitatFilter]) ? landUseMap[activeHabitatFilter].codes : null;
 
-  var habitatCodes = null;
-  if (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.habitatSystems && FISCAL_YEAR_CONFIG.habitatSystems[activeHabitatFilter]) {
-    habitatCodes = FISCAL_YEAR_CONFIG.habitatSystems[activeHabitatFilter].codes;
-  }
-
-  var count = 0;
+    var count = 0;
     Object.values(PRACTICES).forEach(function (practice) {
     if (primaryCodes && primaryCodes.indexOf(practice.code) === -1) return;
     if (habitatCodes && habitatCodes.indexOf(practice.code) === -1) return;
