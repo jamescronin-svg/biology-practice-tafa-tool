@@ -705,21 +705,24 @@ function renderCurrentNode() {
       sgContainer.appendChild(btn);
     });
   } else if (node.type === "result") {
-    var supportingHtml = "";
+      var supportingHtml = "";
     if (practice.supportingPractices) {
-      supportingHtml =
-        '<div class="supporting-box" style="border: 2px solid #0284c7; background: #f0f9ff; margin-top:12px;">' +
-          '<div id="supporting-checklist-controls">' +
-            '<h4 style="color:#0369a1; margin-bottom:6px;">&#128309; Secondary Resource Concerns &amp; Supporting Practices (Check all that apply)</h4>' +
-            '<p style="font-size:0.82rem; color:#334155; margin-bottom:8px;">Select any secondary site issues that CPS ' + practice.code + ' alone cannot resolve:</p>' +
-            '<div id="supporting-checkbox-list"></div>' +
-          '</div>' +
-          '<div id="selected-supporting-output" style="margin-top:8px; font-size:0.86rem;">' +
-            '<em style="color:#4b5563;">No secondary resource concerns selected. Primary practice alone is sufficient.</em>' +
-          '</div>' +
-        '</div>';
+      var companionGroups = Object.keys(practice.supportingPractices).filter(function (g) {
+        return !/Alternatives$/i.test(g.trim());
+      });
+      if (companionGroups.length > 0) {
+        supportingHtml =
+          '<div class="supporting-box" style="border: 2px solid #0284c7; background: #f0f9ff; margin-top:12px;">' +
+            '<div id="supporting-checklist-controls">' +
+              '<h4 style="color:#0369a1; margin-bottom:8px;">&#128309; Site Implementation Needs &amp; Supporting Practices (Check all required to support CPS ' + practice.code + ')</h4>' +
+              '<div id="supporting-checkbox-list"></div>' +
+            '</div>' +
+            '<div id="selected-supporting-output" style="margin-top:8px; font-size:0.86rem;">' +
+              '<em style="color:#4b5563;">No supporting practices selected. Primary practice alone is sufficient.</em>' +
+            '</div>' +
+          '</div>';
+      }
     }
-
     var techSpecHtml = node.techSpec
       ? '<div style="margin-top:10px; padding:10px 12px; background:#f3e8ff; border-left:4px solid #7e22ce; border-radius:4px; font-size:0.88rem; color:#581c87;"><strong>&#128208; ' + node.techSpec + '</strong></div>'
       : '';
