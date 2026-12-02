@@ -6,7 +6,7 @@ const RESOURCE_CONCERNS = {
   // Tier 1: Primary Resource Concerns — Animal Category (Grouped by Upper-Tier Concern)
   primary: {
     "ALL": {
-      label: "All Animal Habitat Practices (11)",
+      label: "🔄 Reset Resource Concern Filters (Show All 11 Practices)",
       category: "Animal Category",
       upperTier: "All Terrestrial & Aquatic Habitat Concerns",
       objective: "Display all 11 active wildlife and aquatic conservation practices across terrestrial and aquatic habitat concerns.",
