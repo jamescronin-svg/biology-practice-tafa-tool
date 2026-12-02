@@ -31,7 +31,7 @@ var FISCAL_YEAR_CONFIG = {
   },
   landUseDesignations: {
     "ALL": {
-      label: "All Land Uses (11)",
+      label: "🔄 Reset Land Use Filter",
       codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
     },
     "CROP": {
