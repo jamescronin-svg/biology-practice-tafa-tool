@@ -192,15 +192,16 @@ function renderHabitatFilterBar() {
     btn.onclick = function () { setPrimaryRcFilter(key); };
     return btn;
   }
-
-  // Full-width "All Animal Habitat Practices (11)" reset button
+  // Half-width "Reset Resource Concern Filters" button
   if (rcs["ALL"]) {
     var allRow = document.createElement("div");
     allRow.style.cssText = "margin-bottom:8px;";
-    allRow.appendChild(makeTier1Btn("ALL"));
+    var tier1ResetBtn = makeTier1Btn("ALL");
+    tier1ResetBtn.style.width = "50%";
+    tier1ResetBtn.style.minWidth = "260px";
+    allRow.appendChild(tier1ResetBtn);
     tier1Wrap.appendChild(allRow);
   }
-
   // Two-column split: Terrestrial Habitat Concern vs. Aquatic Habitat Concerns
   var upperSplit = document.createElement("div");
   upperSplit.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:8px;";
@@ -265,24 +266,42 @@ function renderHabitatFilterBar() {
   });
   tier2Wrap.appendChild(tier2Grid);
   bar.appendChild(tier2Wrap);
- 
-  // Tier 3: Finer Filter — Habitat / Landscape System
+  // Tier 3: Finer Filter — NRCS Official Land Use Designations (NPPH Part 600)
   var tier3Wrap = document.createElement("div");
-  tier3Wrap.style.cssText = "padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;";
+  tier3Wrap.style.cssText = "padding:10px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;";
   tier3Wrap.innerHTML = '<div style="font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tier 3 &mdash; NRCS Official Land Use Designation (NPPH Part 600 &mdash; Optional Filter)</div>';
-  var tier3Grid = document.createElement("div");
-  tier3Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:6px;";
 
-  Object.keys(systems).forEach(function (key) {
+  function makeTier3Btn(key) {
     var isActive = activeHabitatFilter === key;
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = systems[key].label;
+    btn.textContent = (key === "ALL") ? "🔄 Reset Land Use Filter (Show All 11 Practices)" : systems[key].label;
     btn.style.cssText = isActive
-      ? "width:100%; padding:6px 8px; border-radius:6px; border:2px solid #334155; background:#334155; color:#ffffff; font-size:0.75rem; font-weight:700; cursor:pointer; text-align:center;"
-      : "width:100%; padding:6px 8px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:0.75rem; font-weight:600; cursor:pointer; text-align:center;";
+      ? "width:100%; padding:7px 9px; border-radius:6px; border:2px solid #334155; background:#334155; color:#ffffff; font-size:0.75rem; font-weight:700; cursor:pointer; text-align:left;"
+      : "width:100%; padding:7px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:0.75rem; font-weight:600; cursor:pointer; text-align:left;";
     btn.onclick = function () { setHabitatFilter(key); };
-    tier3Grid.appendChild(btn);
+    return btn;
+  }
+
+  // Highlighted half-width "Reset Land Use Filter" button on top
+  if (systems["ALL"]) {
+    var allLuRow = document.createElement("div");
+    allLuRow.style.cssText = "margin-bottom:8px;";
+    var tier3ResetBtn = makeTier3Btn("ALL");
+    var isLuAllActive = activeHabitatFilter === "ALL";
+    tier3ResetBtn.style.cssText = isLuAllActive
+      ? "width:50%; min-width:260px; padding:7px 9px; border-radius:6px; border:2px solid #14532d; background:#14532d; color:#ffffff; font-size:0.76rem; font-weight:700; cursor:pointer; text-align:left;"
+      : "width:50%; min-width:260px; padding:7px 9px; border-radius:6px; border:2px solid #15803d; background:#dcfce7; color:#14532d; font-size:0.76rem; font-weight:700; cursor:pointer; text-align:left;";
+    allLuRow.appendChild(tier3ResetBtn);
+    tier3Wrap.appendChild(allLuRow);
+  }
+
+  var tier3Grid = document.createElement("div");
+  tier3Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:6px;";
+
+  Object.keys(systems).forEach(function (key) {
+    if (key === "ALL") return;
+    tier3Grid.appendChild(makeTier3Btn(key));
   });
   tier3Wrap.appendChild(tier3Grid);
   bar.appendChild(tier3Wrap);
