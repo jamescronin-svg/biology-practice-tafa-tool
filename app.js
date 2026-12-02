@@ -140,11 +140,10 @@ function getSecondaryRcMap() {
   }
   return (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.secondaryResourceConcerns) ? FISCAL_YEAR_CONFIG.secondaryResourceConcerns : getPrimaryRcMap();
 }
-
 function setPrimaryRcFilter(key) {
   activePrimaryRc = key;
   activeSecondaryRcs = activeSecondaryRcs.filter(function (k) { return k !== key; });
-  ;
+  renderHabitatFilterBar();
   renderPracticeCards();
 }
 function toggleSecondaryRcFilter(key) {
