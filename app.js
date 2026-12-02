@@ -147,7 +147,6 @@ function setPrimaryRcFilter(key) {
   ;
   renderPracticeCards();
 }
-
 function toggleSecondaryRcFilter(key) {
   var idx = activeSecondaryRcs.indexOf(key);
   if (idx === -1) {
@@ -155,18 +154,19 @@ function toggleSecondaryRcFilter(key) {
   } else {
     activeSecondaryRcs.splice(idx, 1);
   }
-  ;
+  renderHabitatFilterBar();
   renderPracticeCards();
 }
 
 function setHabitatFilter(key) {
   activeHabitatFilter = key;
-  ;
+  renderHabitatFilterBar();
   renderPracticeCards();
 }
 
-function  {
+function renderHabitatFilterBar() {
   var bar = document.getElementById("habitat-filter-bar");
+
   if (!bar || typeof FISCAL_YEAR_CONFIG === "undefined") return;
 
   bar.style.display = "block";
