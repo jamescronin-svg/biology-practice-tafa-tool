@@ -19,6 +19,71 @@ document.addEventListener("DOMContentLoaded", function () {
   renderHabitatFilterBar();
   renderPracticeCards();
 });
+function formatCurrencyAmount(num) {
+  if (typeof num !== "number" || isNaN(num)) return "";
+  return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function hydrateDecoupledCatalogs() {
+  if (typeof PRACTICES === "undefined") return;
+
+  Object.keys(PRACTICES).forEach(function (code) {
+    var p = PRACTICES[code];
+
+    // 1. Hydrate 5-Year CPS Metadata from data-practices.js
+    if (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[code]) {
+      var meta = PRACTICE_CATALOG[code];
+      p.name = meta.name || p.name;
+      p.category = meta.category || p.category;
+      p.rcSummary = meta.rcSummary || p.rcSummary;
+      p.supportingPractices = meta.supportingPractices || p.supportingPractices;
+      var cappFy = (typeof CAPP_CATALOG !== "undefined" && CAPP_CATALOG.fiscalYear) ? CAPP_CATALOG.fiscalYear : "FY27";
+      var schedFy = (typeof PAYMENT_SCHEDULES !== "undefined" && PAYMENT_SCHEDULES.fiscalYear) ? PAYMENT_SCHEDULES.fiscalYear : "FY26";
+      p.source = (meta.cpsRevision || p.source) + ", " + cappFy + " CAPP & " + schedFy + " Scenarios";
+    }
+
+    // 2. Hydrate Annual CAPP Narratives from data-capp.js
+    if (typeof CAPP_CATALOG !== "undefined" && CAPP_CATALOG.narratives && CAPP_CATALOG.narratives[code]) {
+      var cappEntry = CAPP_CATALOG.narratives[code];
+      if (cappEntry.defaultCapp) {
+        p.cappCode = cappEntry.defaultCapp;
+      }
+      if (p.nodes && cappEntry.codes) {
+        Object.keys(p.nodes).forEach(function (nodeKey) {
+          var node = p.nodes[nodeKey];
+          if (node.type === "capp" && Array.isArray(node.options)) {
+            node.options.forEach(function (opt) {
+              if (opt.cappCode && cappEntry.codes[opt.cappCode]) {
+                opt.label = opt.cappCode + " — " + cappEntry.codes[opt.cappCode];
+              }
+            });
+          }
+        });
+      }
+    }
+
+    // 3. Hydrate Annual Payment Schedule Rates, Criteria & O&M from data-payment-schedules.js
+    if (typeof PAYMENT_SCHEDULES !== "undefined" && PAYMENT_SCHEDULES.scenarios && p.nodes) {
+      Object.keys(p.nodes).forEach(function (nodeKey) {
+        var node = p.nodes[nodeKey];
+        if (node.type === "result" && node.scenarioId && PAYMENT_SCHEDULES.scenarios[node.scenarioId]) {
+          var sc = PAYMENT_SCHEDULES.scenarios[node.scenarioId];
+          if (sc.customDisplay) {
+            node.title = sc.customDisplay;
+          } else {
+            var rateStr = formatCurrencyAmount(sc.unitRate) + "/" + sc.unit;
+            var typStr = (sc.typicalUnits !== null && sc.typicalTotal !== null)
+              ? " | Typ. " + sc.typicalUnits.toLocaleString("en-US") + " " + sc.unit + " = " + formatCurrencyAmount(sc.typicalTotal)
+              : "";
+            node.title = "Scenario " + sc.scenarioNum + " — " + sc.name + " (" + rateStr + typStr + ")";
+          }
+          if (sc.criteria) node.criteria = sc.criteria;
+          if (sc.om) node.om = sc.om;
+        }
+      });
+    }
+  });
+}
 
 function initStateSelector() {
   var fySub = document.getElementById("header-fy-subtitle");
