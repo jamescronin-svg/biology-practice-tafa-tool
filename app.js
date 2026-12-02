@@ -180,8 +180,7 @@ function renderHabitatFilterBar() {
   // Tier 1: Primary Resource Concern — Animal Category (Grouped by Upper-Tier Concern)
   var tier1Wrap = document.createElement("div");
   tier1Wrap.style.cssText = "margin-bottom:10px; padding:10px 12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;";
-  tier1Wrap.innerHTML = '<div style="font-size:0.78rem; font-weight:800; color:#14532d; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px;">Tier 1 &mdash; Primary Resource Concern: Animal Category (May 2026 Policy)</div>';
-
+  tier1Wrap.innerHTML = '<div style="font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; color:#14532d; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tier 1 &mdash; Primary Resource Concern: Animal Category (May 2026 Policy)</div>';
   function makeTier1Btn(key, customText) {
     var isActive = activePrimaryRc === key;
     var btn = document.createElement("button");
@@ -245,8 +244,7 @@ function renderHabitatFilterBar() {
   // Tier 2: Secondary Resource Concerns (Multi-Select — Animal, Plant, Water, Soil, Air)
   var tier2Wrap = document.createElement("div");
   tier2Wrap.style.cssText = "margin-bottom:10px; padding:10px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px;";
-  tier2Wrap.innerHTML = '<div style="font-size:0.78rem; font-weight:800; color:#1e3a8a; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px;">Tier 2 &mdash; Secondary Resource Concerns (May 2026 Official List &mdash; Optional Multi-Select)</div>';
-
+  tier2Wrap.innerHTML = '<div style="font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; color:#1e3a8a; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tier 2 &mdash; Secondary Resource Concerns (May 2026 Official List &mdash; Optional Multi-Select)</div>';
   var tier2Grid = document.createElement("div");
   tier2Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:6px;";
 
@@ -271,7 +269,7 @@ function renderHabitatFilterBar() {
   // Tier 3: Finer Filter — Habitat / Landscape System
   var tier3Wrap = document.createElement("div");
   tier3Wrap.style.cssText = "padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;";
-  tier3Wrap.innerHTML = '<div style="font-size:0.75rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px;">Tier 3 &mdash; NRCS Official Land Use Designation (NPPH Part 600 &mdash; Optional Filter)</div>';
+  tier3Wrap.innerHTML = '<div style="font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tier 3 &mdash; NRCS Official Land Use Designation (NPPH Part 600 &mdash; Optional Filter)</div>';
   var tier3Grid = document.createElement("div");
   tier3Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:6px;";
 
