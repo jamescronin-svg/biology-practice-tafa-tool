@@ -3,15 +3,14 @@
 
 const RESOURCE_CONCERNS = {
   policySource: "USDA-NRCS National Resource Concern List and Planning Criteria (May 2026)",
-
-  // Tier 1: Primary Resource Concerns — Animal Category (Terrestrial & Aquatic Habitat)
+  // Tier 1: Primary Resource Concerns — Animal Category (Grouped by Upper-Tier Concern)
   primary: {
     "ALL": {
-      label: "All Animal Habitat Concerns (11)",
+      label: "All Animal Habitat Practices (11)",
       category: "Animal Category",
-      upperTier: "Terrestrial & Aquatic Habitat Concerns",
-      objective: "Address terrestrial and aquatic habitat requirements for wildlife, invertebrates, fish, and other organisms.",
-      criteria: "Select a specific Animal Habitat Concern above to view its official May 2026 NRCS Objective and Planning Criteria (WHEG / SVAP2).",
+      upperTier: "All Terrestrial & Aquatic Habitat Concerns",
+      objective: "Display all 11 active wildlife and aquatic conservation practices across terrestrial and aquatic habitat concerns.",
+      criteria: "Select a specific Animal Habitat Concern to view its official May 2026 NRCS Objective and Planning Criteria (WHEG / SVAP2).",
       codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
     },
     "TERRESTRIAL_WILDLIFE": {
@@ -34,13 +33,14 @@ const RESOURCE_CONCERNS = {
       label: "Elevated Water Temperature",
       category: "Animal Category",
       upperTier: "Aquatic Habitat Concerns",
+      isSubset: true,
       objective: "Lower stream water temperature or prevent additional water temperature increases in downstream receiving waters.",
       criteria: "SVAP2 (Streambanks): Riparian Area Quality and Canopy Cover element is 6 or more AND Riparian Area Quantity element is 5 or more.",
       codes: ["390", "643", "646", "657", "659"]
     }
   },
 
-  // Tier 2: Secondary Resource Concerns — Official May 2026 Concerns Across Categories
+// Tier 2: Secondary Resource Concerns — Official May 2026 Concerns Across Categories
   secondary: {
     "TERRESTRIAL_WILDLIFE": {
       label: "Terrestrial Habitat for Wildlife and Invertebrates",
