@@ -344,7 +344,6 @@ function renderPracticeCards() {
     container.innerHTML = '<div class="node-stop" style="grid-column:1/-1;"><strong>No Practices Match This Combination:</strong> Try resetting Tier 3 to <em>All Active CPS</em> or selecting a broader Primary Resource Concern.</div>';
   }
 }
-
 function startPractice(code) {
   currentPracticeCode = code;
   var practice = PRACTICES[code];
@@ -352,44 +351,94 @@ function startPractice(code) {
   currentNodeId = practice.startNode;
 
   var filterBar = document.getElementById("habitat-filter-bar");
-if (filterBar) filterBar.classList.add("hidden");
-document.getElementById("practice-selector").classList.add("hidden");
-document.getElementById("flow-container").classList.remove("hidden");
-var rcs = getPrimaryRcMap();
-var secRcs = getSecondaryRcMap();
-var primaryLabel = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].label : "Not Pre-Filtered (All Animal Habitat Concerns)";
-var secondaryLabels = activeSecondaryRcs.map(function (k) { return secRcs[k] ? secRcs[k].label : k; });
-var triageSummaryHtml =
-'' +
-'Client Planning Triage (Step 5): Primary RC = ' + primaryLabel + '' +
-(secondaryLabels.length > 0 ? '  |  Secondary RC(s) = ' + secondaryLabels.join(", ") + '' : '') +
-'';
-var altBannerHtml = "";
-if (practice.supportingPractices) {
-var altKeys = Object.keys(practice.supportingPractices).filter(function (g) {
-return /Alternatives$/i.test(g.trim());
-});
-if (altKeys.length > 0) {
-var altBadges = altKeys.map(function (g) {
-var pills = practice.supportingPractices[g].map(function (p) {
-return '' + p + '';
-}).join("");
-return '' + g + ': ' + pills + '';
-}).join("");
-altBannerHtml =
-'' +
-'🔄 Alternative / Preferable Practices (Consider Instead If Another Primary Objective Applies):' +
-altBadges +
-'';
-}
-}
-document.getElementById("flow-practice-banner").innerHTML =
-'CPS ' + practice.code + ' — ' + practice.name + '' +
-'Source: ' + practice.source + '' +
-'Practice Resource Concerns: ' + practice.rcSummary + '' +
-triageSummaryHtml +
-altBannerHtml;
-renderCurrentNode();
+  if (filterBar) filterBar.classList.add("hidden");
+
+  document.getElementById("practice-selector").classList.add("hidden");
+  document.getElementById("flow-container").classList.remove("hidden");
+
+  var rcs = getPrimaryRcMap();
+  var secRcs = getSecondaryRcMap();
+  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : {};
+
+  var primaryLabel = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc])
+    ? rcs[activePrimaryRc].label
+    : "All Animal Habitat Concerns (Unfiltered)";
+
+  var secondaryLabels = activeSecondaryRcs.map(function (k) {
+    return secRcs[k] ? secRcs[k].label : k;
+  });
+
+  var landUseLabel = (activeHabitatFilter !== "ALL" && landUseMap && landUseMap[activeHabitatFilter])
+    ? landUseMap[activeHabitatFilter].label
+    : "All NRCS Land Uses (Unfiltered)";
+
+  // 1. Practice Title & Source Bar
+  var headerBarHtml =
+    '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; padding-bottom:10px; border-bottom:2px solid #e2e8f0;">' +
+      '<div style="font-size:1.25rem; font-weight:800; color:#14532d; letter-spacing:-0.01em;">CPS ' + practice.code + ' &mdash; ' + practice.name + '</div>' +
+      '<div style="font-size:0.78rem; font-weight:600; color:#475569; background:#f1f5f9; padding:3px 9px; border-radius:999px;">' + practice.source + '</div>' +
+    '</div>';
+
+  // 2. 3-Column Client Planning Context Grid (Primary RC, Secondary RCs, Land Use)
+  var secContentHtml = secondaryLabels.length > 0
+    ? secondaryLabels.map(function (lbl) {
+        return '<span style="display:inline-block; background:#dbeafe; color:#1e3a8a; font-size:0.75rem; font-weight:700; padding:2px 7px; border-radius:4px; margin:2px 4px 2px 0;">' + lbl + '</span>';
+      }).join("")
+    : '<span style="font-size:0.80rem; color:#64748b; font-style:italic;">None selected</span>';
+
+  var triageGridHtml =
+    '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:10px;">' +
+      '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-left:4px solid #15803d; border-radius:6px; padding:8px 10px;">' +
+        '<div style="font-size:0.68rem; font-weight:800; color:#166534; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px;">Primary Resource Concern</div>' +
+        '<div style="font-size:0.83rem; font-weight:700; color:#14532d; line-height:1.3;">' + primaryLabel + '</div>' +
+      '</div>' +
+      '<div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:6px; padding:8px 10px;">' +
+        '<div style="font-size:0.68rem; font-weight:800; color:#1e40af; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px;">Secondary Resource Concern(s)</div>' +
+        '<div style="line-height:1.3;">' + secContentHtml + '</div>' +
+      '</div>' +
+      '<div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #475569; border-radius:6px; padding:8px 10px;">' +
+        '<div style="font-size:0.68rem; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px;">Selected NRCS Land Use</div>' +
+        '<div style="font-size:0.83rem; font-weight:700; color:#0f172a; line-height:1.3;">' + landUseLabel + '</div>' +
+      '</div>' +
+    '</div>';
+
+  // 3. Non-Selectable Alternative Practices Note
+  var altBannerHtml = "";
+  if (practice.supportingPractices) {
+    var altKeys = Object.keys(practice.supportingPractices).filter(function (g) {
+      return /Alternatives$/i.test(g.trim());
+    });
+    if (altKeys.length > 0) {
+      var altBadges = altKeys.map(function (g) {
+        var pills = practice.supportingPractices[g].map(function (p) {
+          return '<span style="display:inline-block; background:#ffffff; border:1px dashed #94a3b8; border-radius:4px; padding:2px 8px; margin:2px 5px 2px 0; font-size:0.76rem; font-weight:600; color:#475569; cursor:default; user-select:none;">' + p + '</span>';
+        }).join("");
+        return '<div style="margin-top:4px;"><span style="font-size:0.75rem; font-weight:700; color:#78350f;">' + g + ': </span>' + pills + '</div>';
+      }).join("");
+
+      altBannerHtml =
+        '<div style="margin-top:10px; padding:8px 11px; background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:6px;">' +
+          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;">' +
+            '<span style="font-size:0.76rem; font-weight:800; color:#92400e; text-transform:uppercase; letter-spacing:0.03em;">&#8505;&#65039; Alternative Practices to Consider</span>' +
+            '<span style="font-size:0.72rem; font-style:italic; color:#92400e;">Reference note only (not selectable here &mdash; use &ldquo;&larr; All Practices&rdquo; to switch)</span>' +
+          '</div>' +
+          altBadges +
+        '</div>';
+    }
+  }
+
+  // 4. Collapsible Full CPS Resource Concern Scope (Keeps flowchart compact)
+  var scopeDetailsHtml =
+    '<details style="margin-top:8px; font-size:0.77rem; color:#475569;">' +
+      '<summary style="cursor:pointer; font-weight:700; color:#334155; user-select:none;">View Full CPS ' + practice.code + ' Policy Resource Concerns</summary>' +
+      '<div style="margin-top:5px; padding:6px 9px; background:#f8fafc; border-radius:5px; border:1px solid #e2e8f0; line-height:1.4;">' + practice.rcSummary + '</div>' +
+    '</details>';
+
+  var bannerEl = document.getElementById("flow-practice-banner");
+  bannerEl.style.cssText = "background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:14px 16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05);";
+  bannerEl.innerHTML = headerBarHtml + triageGridHtml + altBannerHtml + scopeDetailsHtml;
+
+  renderCurrentNode();
 }
 
 function resetFlow() {
@@ -495,7 +544,6 @@ function copyPlanSummary() {
   var secRcs = getSecondaryRcMap();
   var primaryLabel = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].label : "Not Pre-Filtered (All Animal Habitat Concerns)";
   var secondaryLabels = activeSecondaryRcs.map(function (k) { return secRcs[k] ? secRcs[k].label : k; });
-
   var lines = [];
   lines.push("NRCS CONSERVATION PRACTICE TA-FA PLAN SUMMARY");
   lines.push("==============================================");
@@ -506,8 +554,10 @@ function copyPlanSummary() {
   if (secondaryLabels.length > 0) {
     lines.push("Client Secondary Resource Concern(s) (Tier 2): " + secondaryLabels.join(", "));
   }
+  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : {};
+  var landUseLabel = (activeHabitatFilter !== "ALL" && landUseMap && landUseMap[activeHabitatFilter]) ? landUseMap[activeHabitatFilter].label : "All NRCS Land Uses (Unfiltered)";
+  lines.push("Selected NRCS Land Use (Tier 3): " + landUseLabel);
   lines.push("");
-
   if (stepHistory.length > 0) {
     lines.push("DECISION PATHWAY:");
     stepHistory.forEach(function (h, i) {
