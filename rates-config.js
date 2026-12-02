@@ -3,6 +3,32 @@ var FISCAL_YEAR_CONFIG = {
   adminPin: "2027",
   defaultState: "NATIONAL",
   fiscalYearLabel: "FY 2027",
+  resourceConcerns: {
+    "ALL": {
+      label: "All Resource Concerns (11)",
+      codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
+    },
+    "TERRESTRIAL": {
+      label: "🦋 Terrestrial Wildlife & Pollinators",
+      codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
+    },
+    "AQUATIC": {
+      label: "🐟 Aquatic & Wetland Habitat",
+      codes: ["390", "422", "643", "646", "647", "649", "657", "658", "659"]
+    },
+    "WATER_HYDRO": {
+      label: "💧 Water Quality, Hydrology & Flood Storage",
+      codes: ["390", "643", "657", "658", "659"]
+    },
+    "PLANT_COND": {
+      label: "🌱 Degraded Plant Condition",
+      codes: ["390", "420", "643"]
+    },
+    "AIR_EROSION": {
+      label: "🌬️ Air Quality & Soil / Bank Erosion",
+      codes: ["390", "422", "643"]
+    }
+  },
 
   habitatSystems: {
     "ALL": { label: "All Active CPS (11)", codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"] },
