@@ -294,22 +294,17 @@ function renderHabitatFilterBar() {
 function renderPracticeCards() {
   var container = document.getElementById("practice-selector");
   container.innerHTML = "";
-
-  var primaryCodes = null;
-  if (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.resourceConcerns && FISCAL_YEAR_CONFIG.resourceConcerns[activePrimaryRc]) {
-    primaryCodes = FISCAL_YEAR_CONFIG.resourceConcerns[activePrimaryRc].codes;
-  }
+  var rcs = getPrimaryRcMap();
+  var secRcs = getSecondaryRcMap();
+  var primaryCodes = (rcs && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].codes : null;
 
   var habitatCodes = null;
   if (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.habitatSystems && FISCAL_YEAR_CONFIG.habitatSystems[activeHabitatFilter]) {
     habitatCodes = FISCAL_YEAR_CONFIG.habitatSystems[activeHabitatFilter].codes;
   }
 
-  var rcs = getPrimaryRcMap();
-  var secRcs = getSecondaryRcMap();
   var count = 0;
-
-  Object.values(PRACTICES).forEach(function (practice) {
+    Object.values(PRACTICES).forEach(function (practice) {
     if (primaryCodes && primaryCodes.indexOf(practice.code) === -1) return;
     if (habitatCodes && habitatCodes.indexOf(practice.code) === -1) return;
     count++;
