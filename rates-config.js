@@ -29,16 +29,50 @@ var FISCAL_YEAR_CONFIG = {
       codes: ["390", "422", "643"]
     }
   },
-
-  habitatSystems: {
-    "ALL": { label: "All Active CPS (11)", codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"] },
-    "PRAIRIE": { label: "🌾 Tallgrass Prairie & Pollinator", codes: ["420", "645", "647", "422", "649"] },
-    "WETLAND": { label: "🦆 Wetland & Hydrology", codes: ["657", "658", "659", "646", "390"] },
-    "RIPARIAN": { label: "🌳 Riparian, Forest & Edge", codes: ["390", "647", "422", "643", "645"] },
-    "STRUCTURES": { label: "🦉 Wildlife Structures & Passage", codes: ["649", "643", "645"] }
+  landUseDesignations: {
+    "ALL": {
+      label: "All Land Uses (11)",
+      codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
+    },
+    "CROP": {
+      label: "Crop",
+      codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658"]
+    },
+    "PASTURE": {
+      label: "Pasture",
+      codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
+    },
+    "RANGE": {
+      label: "Range",
+      codes: ["390", "420", "643", "645", "647", "649", "657", "658", "659"]
+    },
+    "FOREST": {
+      label: "Forest",
+      codes: ["390", "420", "643", "645", "647", "649", "657", "658", "659"]
+    },
+    "ASSOC_AG": {
+      label: "Associated Agricultural Land",
+      codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
+    },
+    "FARMSTEAD": {
+      label: "Farmstead",
+      codes: ["420", "422", "645", "649", "658"]
+    },
+    "DEVELOPED": {
+      label: "Developed Land",
+      codes: ["420", "422", "645", "649"]
+    },
+    "WATER": {
+      label: "Water",
+      codes: ["390", "643", "646", "649", "657", "659"]
+    },
+    "OTHER_RURAL": {
+      label: "Other Rural Land",
+      codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
+    }
   },
 
-  nationalOverrides: {
+    nationalOverrides: {
     "420_1": { stateNote: "Guidance Note: Verify state payment schedule availability for seedlings/potted stock and planting equipment." },
     "420_3": { stateNote: "Guidance Note: Verify state payment schedule availability for herbaceous plugs and planting equipment." },
     "420_4": { stateNote: "Guidance Note: Check state payment schedule for maximum acreage caps on small-scale seeding and plugging." },
