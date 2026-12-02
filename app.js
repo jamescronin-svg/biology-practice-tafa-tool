@@ -2,6 +2,8 @@
 var currentPracticeCode = null;
 var currentNodeId = null;
 var stepHistory = [];
+var activePrimaryRc = "ALL";
+var activeSecondaryRcs = [];
 var activeHabitatFilter = "ALL";
 var activeStateCode = localStorage.getItem("nrcs_selected_state") || "NATIONAL";
 
@@ -59,6 +61,24 @@ function changeStateProfile(code, skipRender) {
   }
 }
 
+function setPrimaryRcFilter(key) {
+  activePrimaryRc = key;
+  activeSecondaryRcs = activeSecondaryRcs.filter(function (k) { return k !== key; });
+  renderHabitatFilterBar();
+  renderPracticeCards();
+}
+
+function toggleSecondaryRcFilter(key) {
+  var idx = activeSecondaryRcs.indexOf(key);
+  if (idx === -1) {
+    activeSecondaryRcs.push(key);
+  } else {
+    activeSecondaryRcs.splice(idx, 1);
+  }
+  renderHabitatFilterBar();
+  renderPracticeCards();
+}
+
 function setHabitatFilter(key) {
   activeHabitatFilter = key;
   renderHabitatFilterBar();
@@ -67,10 +87,70 @@ function setHabitatFilter(key) {
 
 function renderHabitatFilterBar() {
   var bar = document.getElementById("habitat-filter-bar");
-  if (!bar || typeof FISCAL_YEAR_CONFIG === "undefined" || !FISCAL_YEAR_CONFIG.habitatSystems) return;
+  if (!bar || typeof FISCAL_YEAR_CONFIG === "undefined") return;
 
+  bar.style.display = "block";
   bar.innerHTML = "";
-  var systems = FISCAL_YEAR_CONFIG.habitatSystems;
+
+  var rcs = FISCAL_YEAR_CONFIG.resourceConcerns || {};
+  var systems = FISCAL_YEAR_CONFIG.habitatSystems || {};
+
+  // Tier 1: Primary Resource Concern (Single-Select)
+  var tier1Wrap = document.createElement("div");
+  tier1Wrap.style.cssText = "margin-bottom:10px; padding:10px 12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;";
+  tier1Wrap.innerHTML = '<div style="font-size:0.78rem; font-weight:800; color:#14532d; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px;">Tier 1 &mdash; Primary Resource Concern (Client Main Objective)</div>';
+
+  var tier1Grid = document.createElement("div");
+  tier1Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(165px, 1fr)); gap:6px;";
+
+  Object.keys(rcs).forEach(function (key) {
+    var isActive = activePrimaryRc === key;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = rcs[key].label;
+    btn.style.cssText = isActive
+      ? "width:100%; padding:7px 8px; border-radius:6px; border:2px solid #14532d; background:#14532d; color:#ffffff; font-size:0.76rem; font-weight:700; cursor:pointer; text-align:center;"
+      : "width:100%; padding:7px 8px; border-radius:6px; border:1px solid #86efac; background:#ffffff; color:#14532d; font-size:0.76rem; font-weight:600; cursor:pointer; text-align:center;";
+    btn.onclick = function () { setPrimaryRcFilter(key); };
+    tier1Grid.appendChild(btn);
+  });
+  tier1Wrap.appendChild(tier1Grid);
+  bar.appendChild(tier1Wrap);
+
+  // Tier 2: Secondary Resource Concerns (Multi-Select)
+  var tier2Wrap = document.createElement("div");
+  tier2Wrap.style.cssText = "margin-bottom:10px; padding:10px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px;";
+  tier2Wrap.innerHTML = '<div style="font-size:0.78rem; font-weight:800; color:#1e3a8a; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px;">Tier 2 &mdash; Secondary Resource Concerns (Optional &mdash; Select All Additional On-Site Concerns)</div>';
+
+  var tier2Grid = document.createElement("div");
+  tier2Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:6px;";
+
+  Object.keys(rcs).forEach(function (key) {
+    if (key === "ALL") return;
+    var isPrimary = activePrimaryRc === key;
+    var isSelected = activeSecondaryRcs.indexOf(key) !== -1;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.disabled = isPrimary;
+    btn.textContent = (isSelected ? "☑ " : "☐ ") + rcs[key].label;
+    btn.style.cssText = isPrimary
+      ? "width:100%; padding:6px 8px; border-radius:6px; border:1px dashed #93c5fd; background:#e2e8f0; color:#64748b; font-size:0.75rem; font-weight:600; cursor:not-allowed; text-align:center;"
+      : isSelected
+        ? "width:100%; padding:6px 8px; border-radius:6px; border:2px solid #1d4ed8; background:#1d4ed8; color:#ffffff; font-size:0.75rem; font-weight:700; cursor:pointer; text-align:center;"
+        : "width:100%; padding:6px 8px; border-radius:6px; border:1px solid #93c5fd; background:#ffffff; color:#1e3a8a; font-size:0.75rem; font-weight:600; cursor:pointer; text-align:center;";
+    btn.onclick = function () { toggleSecondaryRcFilter(key); };
+    tier2Grid.appendChild(btn);
+  });
+  tier2Wrap.appendChild(tier2Grid);
+  bar.appendChild(tier2Wrap);
+
+  // Tier 3: Finer Filter — Habitat / Landscape System
+  var tier3Wrap = document.createElement("div");
+  tier3Wrap.style.cssText = "padding:8px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;";
+  tier3Wrap.innerHTML = '<div style="font-size:0.75rem; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px;">Tier 3 &mdash; Landscape / Habitat Setting (Optional Finer Filter)</div>';
+
+  var tier3Grid = document.createElement("div");
+  tier3Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:6px;";
 
   Object.keys(systems).forEach(function (key) {
     var isActive = activeHabitatFilter === key;
@@ -78,26 +158,44 @@ function renderHabitatFilterBar() {
     btn.type = "button";
     btn.textContent = systems[key].label;
     btn.style.cssText = isActive
-      ? "width:100%; padding:8px 8px; border-radius:8px; border:2px solid #14532d; background:#14532d; color:#ffffff; font-size:0.78rem; font-weight:700; cursor:pointer; text-align:center;"
-      : "width:100%; padding:8px 8px; border-radius:8px; border:1px solid #9ca3af; background:#ffffff; color:#1f2937; font-size:0.78rem; font-weight:600; cursor:pointer; text-align:center;";
-    btn.onclick = function () {
-      setHabitatFilter(key);
-    };
-    bar.appendChild(btn);
+      ? "width:100%; padding:6px 8px; border-radius:6px; border:2px solid #334155; background:#334155; color:#ffffff; font-size:0.75rem; font-weight:700; cursor:pointer; text-align:center;"
+      : "width:100%; padding:6px 8px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:0.75rem; font-weight:600; cursor:pointer; text-align:center;";
+    btn.onclick = function () { setHabitatFilter(key); };
+    tier3Grid.appendChild(btn);
   });
+  tier3Wrap.appendChild(tier3Grid);
+  bar.appendChild(tier3Wrap);
 }
 
 function renderPracticeCards() {
   var container = document.getElementById("practice-selector");
   container.innerHTML = "";
 
-  var allowedCodes = null;
-  if (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.habitatSystems && FISCAL_YEAR_CONFIG.habitatSystems[activeHabitatFilter]) {
-    allowedCodes = FISCAL_YEAR_CONFIG.habitatSystems[activeHabitatFilter].codes;
+  var primaryCodes = null;
+  if (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.resourceConcerns && FISCAL_YEAR_CONFIG.resourceConcerns[activePrimaryRc]) {
+    primaryCodes = FISCAL_YEAR_CONFIG.resourceConcerns[activePrimaryRc].codes;
   }
 
+  var habitatCodes = null;
+  if (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.habitatSystems && FISCAL_YEAR_CONFIG.habitatSystems[activeHabitatFilter]) {
+    habitatCodes = FISCAL_YEAR_CONFIG.habitatSystems[activeHabitatFilter].codes;
+  }
+
+  var rcs = (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.resourceConcerns) ? FISCAL_YEAR_CONFIG.resourceConcerns : {};
+  var count = 0;
+
   Object.values(PRACTICES).forEach(function (practice) {
-    if (allowedCodes && allowedCodes.indexOf(practice.code) === -1) return;
+    if (primaryCodes && primaryCodes.indexOf(practice.code) === -1) return;
+    if (habitatCodes && habitatCodes.indexOf(practice.code) === -1) return;
+    count++;
+
+    var matchedSecondary = activeSecondaryRcs.filter(function (rcKey) {
+      return rcs[rcKey] && rcs[rcKey].codes.indexOf(practice.code) !== -1;
+    });
+
+    var secBadgeHtml = matchedSecondary.length > 0
+      ? '<div style="margin-top:6px; font-size:0.73rem; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; padding:2px 6px;">+ Addresses ' + matchedSecondary.length + ' Secondary RC' + (matchedSecondary.length > 1 ? 's' : '') + '</div>'
+      : '';
 
     var card = document.createElement("div");
     card.className = "practice-card";
@@ -105,9 +203,14 @@ function renderPracticeCards() {
     card.innerHTML =
       '<span class="practice-code">CPS ' + practice.code + '</span>' +
       '<h3>' + practice.name + '</h3>' +
-      '<p>' + practice.category + '</p>';
+      '<p>' + practice.category + '</p>' +
+      secBadgeHtml;
     container.appendChild(card);
   });
+
+  if (count === 0) {
+    container.innerHTML = '<div class="node-stop" style="grid-column:1/-1;"><strong>No Practices Match This Combination:</strong> Try resetting Tier 3 to <em>All Active CPS</em> or selecting a broader Primary Resource Concern.</div>';
+  }
 }
 
 function startPractice(code) {
@@ -117,40 +220,43 @@ function startPractice(code) {
   currentNodeId = practice.startNode;
 
   var filterBar = document.getElementById("habitat-filter-bar");
-  if (filterBar) filterBar.classList.add("hidden");
-
-  document.getElementById("practice-selector").classList.add("hidden");
-  document.getElementById("flow-container").classList.remove("hidden");
-
-   var altBannerHtml = "";
-  if (practice.supportingPractices) {
-    var altKeys = Object.keys(practice.supportingPractices).filter(function (g) {
-      return /Alternatives$/i.test(g.trim());
-    });
-    if (altKeys.length > 0) {
-      var altBadges = altKeys.map(function (g) {
-        var pills = practice.supportingPractices[g].map(function (p) {
-          return '<span style="display:inline-block; background:#ffffff; border:1px solid #cbd5e1; border-radius:4px; padding:1px 7px; margin:2px 4px 2px 0; font-size:0.78rem; font-weight:600; color:#1e293b;">' + p + '</span>';
-        }).join("");
-        return '<div style="margin-top:4px;"><span style="font-size:0.78rem; font-weight:700; color:#475569;">' + g + ': </span>' + pills + '</div>';
-      }).join("");
-
-      altBannerHtml =
-        '<div style="margin-top:10px; padding:8px 10px; background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #64748b; border-radius:5px;">' +
-          '<div style="font-size:0.80rem; font-weight:700; color:#334155;">&#128260; Alternative / Preferable Practices (Consider Instead If Another Primary Objective Applies):</div>' +
-          altBadges +
-        '</div>';
-    }
-  }
-
-  document.getElementById("flow-practice-banner").innerHTML =
-    '<h2>CPS ' + practice.code + ' &mdash; ' + practice.name + '</h2>' +
-    '<div class="meta"><strong>Source:</strong> ' + practice.source + '</div>' +
-    '<div class="meta"><strong>Priority Resource Concerns:</strong> ' + practice.rcSummary + '</div>' +
-    altBannerHtml;
-
-
-  renderCurrentNode();
+if (filterBar) filterBar.classList.add("hidden");
+document.getElementById("practice-selector").classList.add("hidden");
+document.getElementById("flow-container").classList.remove("hidden");
+var rcs = (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.resourceConcerns) ? FISCAL_YEAR_CONFIG.resourceConcerns : {};
+var primaryLabel = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].label : "Not Pre-Filtered (All Resource Concerns)";
+var secondaryLabels = activeSecondaryRcs.map(function (k) { return rcs[k] ? rcs[k].label : k; });
+var triageSummaryHtml =
+'' +
+'Client Planning Triage (Step 5): Primary RC = ' + primaryLabel + '' +
+(secondaryLabels.length > 0 ? '  |  Secondary RC(s) = ' + secondaryLabels.join(", ") + '' : '') +
+'';
+var altBannerHtml = "";
+if (practice.supportingPractices) {
+var altKeys = Object.keys(practice.supportingPractices).filter(function (g) {
+return /Alternatives$/i.test(g.trim());
+});
+if (altKeys.length > 0) {
+var altBadges = altKeys.map(function (g) {
+var pills = practice.supportingPractices[g].map(function (p) {
+return '' + p + '';
+}).join("");
+return '' + g + ': ' + pills + '';
+}).join("");
+altBannerHtml =
+'' +
+'🔄 Alternative / Preferable Practices (Consider Instead If Another Primary Objective Applies):' +
+altBadges +
+'';
+}
+}
+document.getElementById("flow-practice-banner").innerHTML =
+'CPS ' + practice.code + ' — ' + practice.name + '' +
+'Source: ' + practice.source + '' +
+'Practice Resource Concerns: ' + practice.rcSummary + '' +
+triageSummaryHtml +
+altBannerHtml;
+renderCurrentNode();
 }
 
 function resetFlow() {
