@@ -6,7 +6,6 @@ var activePrimaryRc = "ALL";
 var activeSecondaryRcs = [];
 var activeHabitatFilter = "ALL";
 var activeStateCode = localStorage.getItem("nrcs_selected_state") || "NATIONAL";
-
 document.addEventListener("DOMContentLoaded", function () {
   if (typeof PRACTICES === "undefined") {
     var selector = document.getElementById("practice-selector");
@@ -14,6 +13,9 @@ document.addEventListener("DOMContentLoaded", function () {
       selector.innerHTML = '<div class="node-stop"><strong>Data Error:</strong> Flowchart data failed to load. Check Console (F12).</div>';
     }
     return;
+  }
+  if (typeof hydrateDecoupledCatalogs === "function") {
+    hydrateDecoupledCatalogs();
   }
   initStateSelector();
   renderHabitatFilterBar();
@@ -142,7 +144,7 @@ function getSecondaryRcMap() {
 function setPrimaryRcFilter(key) {
   activePrimaryRc = key;
   activeSecondaryRcs = activeSecondaryRcs.filter(function (k) { return k !== key; });
-  renderHabitatFilterBar();
+  ;
   renderPracticeCards();
 }
 
@@ -153,17 +155,17 @@ function toggleSecondaryRcFilter(key) {
   } else {
     activeSecondaryRcs.splice(idx, 1);
   }
-  renderHabitatFilterBar();
+  ;
   renderPracticeCards();
 }
 
 function setHabitatFilter(key) {
   activeHabitatFilter = key;
-  renderHabitatFilterBar();
+  ;
   renderPracticeCards();
 }
 
-function renderHabitatFilterBar() {
+function  {
   var bar = document.getElementById("habitat-filter-bar");
   if (!bar || typeof FISCAL_YEAR_CONFIG === "undefined") return;
 
@@ -172,27 +174,59 @@ function renderHabitatFilterBar() {
   var rcs = getPrimaryRcMap();
   var secRcs = getSecondaryRcMap();
   var systems = FISCAL_YEAR_CONFIG.habitatSystems || {};
-
-  // Tier 1: Primary Resource Concern — Animal Category (Single-Select)
+  // Tier 1: Primary Resource Concern — Animal Category (Grouped by Upper-Tier Concern)
   var tier1Wrap = document.createElement("div");
   tier1Wrap.style.cssText = "margin-bottom:10px; padding:10px 12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;";
-  tier1Wrap.innerHTML = '<div style="font-size:0.78rem; font-weight:800; color:#14532d; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px;">Tier 1 &mdash; Primary Resource Concern: Animal Category (May 2026 Policy)</div>';
+  tier1Wrap.innerHTML = '<div style="font-size:0.78rem; font-weight:800; color:#14532d; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px;">Tier 1 &mdash; Primary Resource Concern: Animal Category (May 2026 Policy)</div>';
 
-  var tier1Grid = document.createElement("div");
-  tier1Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:6px;";
-
-  Object.keys(rcs).forEach(function (key) {
+  function makeTier1Btn(key, customText) {
     var isActive = activePrimaryRc === key;
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = rcs[key].label;
+    btn.textContent = customText || rcs[key].label;
     btn.style.cssText = isActive
       ? "width:100%; padding:7px 9px; border-radius:6px; border:2px solid #14532d; background:#14532d; color:#ffffff; font-size:0.76rem; font-weight:700; cursor:pointer; text-align:left;"
       : "width:100%; padding:7px 9px; border-radius:6px; border:1px solid #86efac; background:#ffffff; color:#14532d; font-size:0.76rem; font-weight:600; cursor:pointer; text-align:left;";
     btn.onclick = function () { setPrimaryRcFilter(key); };
-    tier1Grid.appendChild(btn);
-  });
-  tier1Wrap.appendChild(tier1Grid);
+    return btn;
+  }
+
+  // Full-width "All Animal Habitat Practices (11)" reset button
+  if (rcs["ALL"]) {
+    var allRow = document.createElement("div");
+    allRow.style.cssText = "margin-bottom:8px;";
+    allRow.appendChild(makeTier1Btn("ALL"));
+    tier1Wrap.appendChild(allRow);
+  }
+
+  // Two-column split: Terrestrial Habitat Concern vs. Aquatic Habitat Concerns
+  var upperSplit = document.createElement("div");
+  upperSplit.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:8px;";
+
+  // Left Box: Terrestrial Habitat Concern
+  var terrBox = document.createElement("div");
+  terrBox.style.cssText = "padding:8px; background:#ffffff; border:1px solid #bbf7d0; border-radius:6px;";
+  terrBox.innerHTML = '<div style="font-size:0.71rem; font-weight:800; color:#166534; text-transform:uppercase; margin-bottom:5px;">Terrestrial Habitat Concern</div>';
+  if (rcs["TERRESTRIAL_WILDLIFE"]) {
+    terrBox.appendChild(makeTier1Btn("TERRESTRIAL_WILDLIFE"));
+  }
+  upperSplit.appendChild(terrBox);
+
+  // Right Box: Aquatic Habitat Concerns (with Elevated Water Temperature indented as subset)
+  var aquaBox = document.createElement("div");
+  aquaBox.style.cssText = "padding:8px; background:#ffffff; border:1px solid #bbf7d0; border-radius:6px;";
+  aquaBox.innerHTML = '<div style="font-size:0.71rem; font-weight:800; color:#166534; text-transform:uppercase; margin-bottom:5px;">Aquatic Habitat Concerns</div>';
+  if (rcs["AQUATIC_ORGANISMS"]) {
+    aquaBox.appendChild(makeTier1Btn("AQUATIC_ORGANISMS"));
+  }
+  if (rcs["ELEVATED_WATER_TEMP"]) {
+    var subWrap = document.createElement("div");
+    subWrap.style.cssText = "margin-top:5px; padding-left:14px; border-left:2px solid #86efac;";
+    subWrap.appendChild(makeTier1Btn("ELEVATED_WATER_TEMP", "↳ " + rcs["ELEVATED_WATER_TEMP"].label));
+    aquaBox.appendChild(subWrap);
+  }
+  upperSplit.appendChild(aquaBox);
+  tier1Wrap.appendChild(upperSplit);
 
   if (rcs[activePrimaryRc]) {
     var rcObj = rcs[activePrimaryRc];
@@ -205,7 +239,6 @@ function renderHabitatFilterBar() {
     tier1Wrap.appendChild(critBox);
   }
   bar.appendChild(tier1Wrap);
-
   // Tier 2: Secondary Resource Concerns (Multi-Select — Animal, Plant, Water, Soil, Air)
   var tier2Wrap = document.createElement("div");
   tier2Wrap.style.cssText = "margin-bottom:10px; padding:10px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px;";
