@@ -355,64 +355,78 @@ function updateSupportingChecklist() {
 }
 
 function copyPlanSummary() {
+  if (!currentPracticeCode) return;
   var practice = PRACTICES[currentPracticeCode];
   var node = practice.nodes[currentNodeId];
-  var lines = [];
 
-  lines.push("NRCS CONSERVATION PLAN SUMMARY (" + (typeof FISCAL_YEAR_CONFIG !== "undefined" ? FISCAL_YEAR_CONFIG.fiscalYearLabel : "FY27") + ")");
+  var rcs = (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.resourceConcerns) ? FISCAL_YEAR_CONFIG.resourceConcerns : {};
+  var primaryLabel = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].label : "Not Pre-Filtered (All Resource Concerns)";
+  var secondaryLabels = activeSecondaryRcs.map(function (k) { return rcs[k] ? rcs[k].label : k; });
+
+  var lines = [];
+  lines.push("NRCS CONSERVATION PRACTICE TA-FA PLAN SUMMARY");
+  lines.push("==============================================");
+  lines.push("State / Schedule Profile: " + (document.getElementById("state-profile-status") ? document.getElementById("state-profile-status").textContent : activeStateCode));
   lines.push("Practice: CPS " + practice.code + " - " + practice.name);
   lines.push("Source: " + practice.source);
+  lines.push("Client Primary Resource Concern (Tier 1): " + primaryLabel);
+  if (secondaryLabels.length > 0) {
+    lines.push("Client Secondary Resource Concern(s) (Tier 2): " + secondaryLabels.join(", "));
+  }
   lines.push("");
 
   if (stepHistory.length > 0) {
-    lines.push("Decision Path:");
+    lines.push("DECISION PATHWAY:");
     stepHistory.forEach(function (h, i) {
-      lines.push("  " + (i + 1) + ". " + h.questionTitle + " -> " + h.chosenLabel);
+      lines.push("  Step " + (i + 1) + ": " + h.questionTitle + " -> " + h.chosenLabel);
     });
     lines.push("");
   }
 
-  if (node.type === "stop") {
-    lines.push("OUTCOME: STOP / ALTERNATE CPS - " + node.title);
-    lines.push("Reason: " + node.text);
-    lines.push("Recommended Action: " + node.action);
-  } else {
-    lines.push("SELECTED SCENARIO: " + node.title);
-    lines.push("Criteria: " + node.criteria);
-    if (node.techSpec) lines.push(node.techSpec);
-    if (node.stateNote) lines.push(node.stateNote);
+  if (node.type === "result") {
+    lines.push("RECOMMENDED PAYMENT SCENARIO:");
+    lines.push("  " + node.title);
+    lines.push("  Criteria: " + node.criteria);
+    if (node.techSpec) lines.push("  State Technical Guardrail: " + node.techSpec);
+    if (node.stateNote) lines.push("  State Cost-List Note: " + node.stateNote);
 
-    var checkboxes = document.querySelectorAll(".rc-support-checkbox:checked");
-    if (checkboxes.length > 0 && practice.supportingPractices) {
+    var checked = document.querySelectorAll(".rc-support-checkbox:checked");
+    if (checked.length > 0 && practice.supportingPractices) {
       lines.push("");
-      lines.push("Secondary Resource Concerns & Supporting Practices:");
-      Array.from(checkboxes).forEach(function (cb) {
-        var groupKey = cb.value;
-        var codes = practice.supportingPractices[groupKey] || [];
-        var prefix = groupKey.toLowerCase().indexOf("alternative") !== -1 ? "[ALTERNATIVE CPS - DO NOT STACK] " : "[COMPANION CPS] ";
-        lines.push("  - " + prefix + groupKey + ": " + codes.join(", "));
+      lines.push("SELECTED COMPANION / SUPPORTING PRACTICES:");
+      checked.forEach(function (cb) {
+        var grp = cb.value;
+        var list = practice.supportingPractices[grp] || [];
+        lines.push("  - " + grp + ": " + list.join(", "));
       });
     }
 
     if (node.om) {
       lines.push("");
-      lines.push("Operation & Maintenance (O&M): " + node.om);
+      lines.push("OPERATION & MAINTENANCE (O&M):");
+      lines.push("  " + node.om);
     }
+  } else if (node.type === "stop") {
+    lines.push("OUTCOME: " + node.title);
+    lines.push("  " + node.text);
+    lines.push("  Recommended Action: " + node.action);
   }
 
-  var textOutput = lines.join("\n");
+  var summaryText = lines.join("\n");
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(textOutput).then(function () {
+    navigator.clipboard.writeText(summaryText).then(function () {
       var btn = document.getElementById("copy-summary-btn");
       if (btn) {
+        var orig = btn.innerHTML;
         btn.innerHTML = "&#9989; Copied to Clipboard!";
-        setTimeout(function () { btn.innerHTML = "&#128203; Copy Plan Summary"; }, 2500);
+        setTimeout(function () { btn.innerHTML = orig; }, 2000);
       }
     });
   } else {
-    prompt("Copy your conservation plan summary below (Ctrl+C):", textOutput);
+    alert(summaryText);
   }
 }
+
 function renderCurrentNode() {
   var practice = PRACTICES[currentPracticeCode];
   var node = practice.nodes[currentNodeId];
