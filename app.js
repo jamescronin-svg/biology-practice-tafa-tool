@@ -142,7 +142,11 @@ function getSecondaryRcMap() {
 }
 function setPrimaryRcFilter(key) {
   activePrimaryRc = key;
-  activeSecondaryRcs = activeSecondaryRcs.filter(function (k) { return k !== key; });
+  if (key === "ALL") {
+    activeSecondaryRcs = [];
+  } else {
+    activeSecondaryRcs = activeSecondaryRcs.filter(function (k) { return k !== key; });
+  }
   renderHabitatFilterBar();
   renderPracticeCards();
 }
