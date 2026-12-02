@@ -122,10 +122,33 @@ function startPractice(code) {
   document.getElementById("practice-selector").classList.add("hidden");
   document.getElementById("flow-container").classList.remove("hidden");
 
+   var altBannerHtml = "";
+  if (practice.supportingPractices) {
+    var altKeys = Object.keys(practice.supportingPractices).filter(function (g) {
+      return /Alternatives$/i.test(g.trim());
+    });
+    if (altKeys.length > 0) {
+      var altBadges = altKeys.map(function (g) {
+        var pills = practice.supportingPractices[g].map(function (p) {
+          return '<span style="display:inline-block; background:#ffffff; border:1px solid #cbd5e1; border-radius:4px; padding:1px 7px; margin:2px 4px 2px 0; font-size:0.78rem; font-weight:600; color:#1e293b;">' + p + '</span>';
+        }).join("");
+        return '<div style="margin-top:4px;"><span style="font-size:0.78rem; font-weight:700; color:#475569;">' + g + ': </span>' + pills + '</div>';
+      }).join("");
+
+      altBannerHtml =
+        '<div style="margin-top:10px; padding:8px 10px; background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #64748b; border-radius:5px;">' +
+          '<div style="font-size:0.80rem; font-weight:700; color:#334155;">&#128260; Alternative / Preferable Practices (Consider Instead If Another Primary Objective Applies):</div>' +
+          altBadges +
+        '</div>';
+    }
+  }
+
   document.getElementById("flow-practice-banner").innerHTML =
     '<h2>CPS ' + practice.code + ' &mdash; ' + practice.name + '</h2>' +
     '<div class="meta"><strong>Source:</strong> ' + practice.source + '</div>' +
-    '<div class="meta"><strong>Priority Resource Concerns:</strong> ' + practice.rcSummary + '</div>';
+    '<div class="meta"><strong>Priority Resource Concerns:</strong> ' + practice.rcSummary + '</div>' +
+    altBannerHtml;
+
 
   renderCurrentNode();
 }
@@ -419,23 +442,27 @@ function renderCurrentNode() {
         actionButtonsHtml +
       '</div>';
 
-    if (practice.supportingPractices) {
+       if (practice.supportingPractices) {
       var cbList = document.getElementById("supporting-checkbox-list");
-      Object.keys(practice.supportingPractices).forEach(function (groupName) {
-        var lbl = document.createElement("label");
-        lbl.style.cssText = "display:flex; align-items:flex-start; gap:8px; margin-bottom:6px; cursor:pointer; font-weight:500;";
-        var cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.className = "rc-support-checkbox";
-        cb.value = groupName;
-        cb.style.cssText = "margin-top:4px; transform:scale(1.15);";
-        cb.onchange = updateSupportingChecklist;
-        var span = document.createElement("span");
-        span.innerHTML = "Secondary <strong>" + groupName + "</strong> concerns on site?";
-        lbl.appendChild(cb);
-        lbl.appendChild(span);
-        cbList.appendChild(lbl);
-      });
+      if (cbList) {
+        Object.keys(practice.supportingPractices)
+          .filter(function (groupName) { return !/Alternatives$/i.test(groupName.trim()); })
+          .forEach(function (groupName) {
+            var lbl = document.createElement("label");
+            lbl.style.cssText = "display:flex; align-items:flex-start; gap:8px; margin-bottom:6px; cursor:pointer; font-weight:500;";
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.className = "rc-support-checkbox";
+            cb.value = groupName;
+            cb.style.cssText = "margin-top:4px; transform:scale(1.15);";
+            cb.onchange = updateSupportingChecklist;
+            var span = document.createElement("span");
+            span.innerHTML = "Secondary <strong>" + groupName + "</strong> concerns on site?";
+            lbl.appendChild(cb);
+            lbl.appendChild(span);
+            cbList.appendChild(lbl);
+          });
+      }
     }
   }
 }
