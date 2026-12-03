@@ -355,7 +355,7 @@ function startPractice(code) {
 
   document.getElementById("practice-selector").classList.add("hidden");
   document.getElementById("flow-container").classList.remove("hidden");
-
+  renderCappDrawer(code);
   var rcs = getPrimaryRcMap();
   var secRcs = getSecondaryRcMap();
   var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : {};
