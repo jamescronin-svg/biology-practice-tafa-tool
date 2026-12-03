@@ -426,390 +426,159 @@ function startPractice(code) {
         '</div>';
     }
   }
-  // 4. Collapsible Drawer: Planner-Selected Resource Concerns Treated by This Practice
-  var treatedPrimaryHtml = "";
-  if (activePrimaryRc !== "ALL" && rcs[activePrimaryRc]) {
-    var isPrimarySupported = rcs[activePrimaryRc].codes && rcs[activePrimaryRc].codes.indexOf(practice.code) !== -1;
-    treatedPrimaryHtml = isPrimarySupported
-      ? '<span style="display:inline-block; background:#dcfce7; color:#14532d; border:1px solid #86efac; font-weight:700; padding:2px 8px; border-radius:4px;">&#9989; ' + rcs[activePrimaryRc].label + '</span>'
-      : '<span style="color:#b91c1c; font-weight:600;">Selected Primary RC (' + rcs[activePrimaryRc].label + ') is not treated by CPS ' + practice.code + '.</span>';
-  } else {
-    treatedPrimaryHtml = '<span style="color:#64748b; font-style:italic;">None specified on landing page (Tier 1 left unfiltered).</span>';
-  }
+// ============================================================================
+// FY27 National CAPP Drawer Renderer & One-Click Copy Utility (app.js)
+// Requires: data-capp.js (CAPP_DATA, CAPP_LAND_USES)
+// ============================================================================
 
-  var treatedSecList = [];
-  var untreatedSecList = [];
-  activeSecondaryRcs.forEach(function (k) {
-    if (!secRcs[k]) return;
-    if (secRcs[k].codes && secRcs[k].codes.indexOf(practice.code) !== -1) {
-      treatedSecList.push(secRcs[k].label);
-    } else {
-      untreatedSecList.push(secRcs[k].label);
-    }
-  });
+let currentCappState = {
+  practiceCode: null,
+  landUse: "ALL",
+  narrativeCode: null
+};
 
-  var treatedSecHtml = treatedSecList.length > 0
-    ? treatedSecList.map(function (lbl) {
-        return '<span style="display:inline-block; background:#dbeafe; color:#1e3a8a; border:1px solid #93c5fd; font-weight:700; padding:2px 8px; border-radius:4px; margin:2px 4px 2px 0;">&#9989; ' + lbl + '</span>';
-      }).join("")
-    : '<span style="color:#64748b; font-style:italic;">None selected (or none treated by CPS ' + practice.code + ').</span>';
+function renderCappDrawer(practiceCode, selectedLandUse = "ALL", selectedNarrative = null) {
+  const container = document.getElementById("capp-drawer-body");
+  if (!container) return;
 
-  var untreatedSecHtml = untreatedSecList.length > 0
-    ? '<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #cbd5e1; color:#92400e;">' +
-        '<strong>Requires Supporting / Companion Practice (Not Treated by CPS ' + practice.code + '):</strong> ' +
-        untreatedSecList.join("; ") +
-      '</div>'
-    : '';
+  const codeStr = String(practiceCode);
+  const practice = (typeof CAPP_DATA !== "undefined") ? CAPP_DATA[codeStr] : null;
 
-  var treatedCount = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc] && rcs[activePrimaryRc].codes.indexOf(practice.code) !== -1 ? 1 : 0) + treatedSecList.length;
-
-  var scopeDetailsHtml =
-    '<details style="margin-top:8px; font-size:0.77rem; color:#475569;">' +
-      '<summary style="cursor:pointer; font-weight:700; color:#334155; user-select:none;">View Resource Concerns Treated by CPS ' + practice.code + ' Based on Planner Inputs (' + treatedCount + ')</summary>' +
-      '<div style="margin-top:5px; padding:8px 10px; background:#f8fafc; border-radius:5px; border:1px solid #e2e8f0; line-height:1.45;">' +
-        '<div><strong style="color:#14532d;">Primary Resource Concern Treated:</strong> ' + treatedPrimaryHtml + '</div>' +
-        '<div style="margin-top:6px;"><strong style="color:#1e3a8a;">Secondary Resource Concern(s) Treated by CPS ' + practice.code + ':</strong> ' + treatedSecHtml + '</div>' +
-        untreatedSecHtml +
-      '</div>' +
-    '</details>';
-  
-  var bannerEl = document.getElementById("flow-practice-banner");
-  bannerEl.style.cssText = "background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:14px 16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05);";
-  bannerEl.innerHTML = headerBarHtml + triageGridHtml + altBannerHtml + scopeDetailsHtml;
-
-  renderCurrentNode();
-}
-
-function resetFlow() {
-  currentPracticeCode = null;
-  currentNodeId = null;
-  stepHistory = [];
-  document.getElementById("flow-container").classList.add("hidden");
-  var filterBar = document.getElementById("habitat-filter-bar");
-  if (filterBar) filterBar.classList.remove("hidden");
-  document.getElementById("practice-selector").classList.remove("hidden");
-}
-
-function restartCurrentPractice() {
-  if (currentPracticeCode) {
-    startPractice(currentPracticeCode);
-  }
-}
-
-function undoStep() {
-  if (stepHistory.length === 0) return;
-  var prev = stepHistory.pop();
-  currentNodeId = prev.nodeId;
-  renderCurrentNode();
-}
-
-function selectOption(optionLabel, nextNodeId, cappCode) {
-  var practice = PRACTICES[currentPracticeCode];
-  var node = practice.nodes[currentNodeId];
-  stepHistory.push({
-    nodeId: currentNodeId,
-    questionTitle: node.title,
-    chosenLabel: optionLabel,
-    cappCode: cappCode || null
-  });
-  currentNodeId = nextNodeId;
-  renderCurrentNode();
-}
-
-function updateSupportingChecklist() {
-  var practice = PRACTICES[currentPracticeCode];
-  if (!practice || !practice.supportingPractices) return;
-
-  document.querySelectorAll(".rc-support-checkbox").forEach(function (cb) {
-    if (cb.parentElement) {
-      cb.parentElement.classList.toggle("is-checked", cb.checked);
-    }
-  });
-
-  var checkboxes = document.querySelectorAll(".rc-support-checkbox:checked");
-  var outputEl = document.getElementById("selected-supporting-output");
-  if (!outputEl) return;
-
-  if (checkboxes.length === 0) {
-    outputEl.innerHTML = '<em style="color:#4b5563;">No secondary resource concerns selected. Primary practice alone is sufficient.</em>';
+  if (!practice) {
+    container.innerHTML = `
+      <div class="capp-empty">
+        No FY27 CAPP matrix data available for <strong>CPS-${codeStr}</strong>.
+      </div>`;
     return;
   }
 
-  var companionHtml = "";
-  var alternativeHtml = "";
+  const narrativeCodes = Object.keys(practice.narratives);
+  const activeNarrativeCode = (selectedNarrative && practice.narratives[selectedNarrative])
+    ? selectedNarrative
+    : narrativeCodes[0];
 
-  Array.from(checkboxes).forEach(function (cb) {
-    var groupKey = cb.value;
-    var codes = practice.supportingPractices[groupKey] || [];
-    var isAlternative = groupKey.toLowerCase().indexOf("alternative") !== -1;
+  currentCappState = {
+    practiceCode: codeStr,
+    landUse: selectedLandUse,
+    narrativeCode: activeNarrativeCode
+  };
 
-    if (isAlternative) {
-      alternativeHtml +=
-        '<div class="node-card node-stop" style="margin-top:10px; padding:12px;">' +
-          '<span class="badge-red-hexagon">&#128721; STOP &mdash; USE PREFERABLE ALTERNATIVE CPS</span>' +
-          '<div style="font-weight:700; margin-bottom:4px;">' + groupKey + '</div>' +
-          '<p style="font-size:0.86rem; margin-bottom:6px;">' +
-            'Do <strong>not</strong> stack these practices with CPS ' + practice.code + ' on the same footprint. Replace CPS ' + practice.code + ' with the applicable primary practice below:' +
-          '</p>' +
-          '<div class="action-box" style="font-size:0.86rem;">' +
-            'Preferable Alternative CPS Codes: ' + codes.join(", ") +
-          '</div>' +
-        '</div>';
-    } else {
-      companionHtml +=
-        '<div style="margin-top:8px; padding:10px; background:#ecfdf5; border-left:5px solid #15803d; border-radius:6px;">' +
-          '<div style="font-weight:700; color:#14532d; margin-bottom:2px;">&#9989; Companion Supporting Practices &mdash; ' + groupKey + ':</div>' +
-          '<div style="font-size:0.86rem; color:#1f2937;">Add to plan alongside CPS ' + practice.code + ': <strong>' + codes.join(", ") + '</strong></div>' +
-        '</div>';
-    }
-  });
+  const narrative = practice.narratives[activeNarrativeCode];
 
-  if (alternativeHtml && companionHtml) {
-    companionHtml =
-      '<div style="margin-top:12px; padding:8px 10px; background:#fef3c7; border-left:4px solid #d97706; border-radius:4px; font-size:0.84rem; color:#92400e;">' +
-        '<strong>Note:</strong> Resolve the alternative practice selection above first before adding CPS ' + practice.code + ' companion practices.' +
-      '</div>' +
-      companionHtml;
-  }
-
-  outputEl.innerHTML = alternativeHtml + companionHtml;
-}
-
-function copyPlanSummary() {
-  if (!currentPracticeCode) return;
-  var practice = PRACTICES[currentPracticeCode];
-  var node = practice.nodes[currentNodeId];
-  var rcs = getPrimaryRcMap();
-  var secRcs = getSecondaryRcMap();
-  var primaryLabel = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].label : "Not Pre-Filtered (All Animal Habitat Concerns)";
-  var secondaryLabels = activeSecondaryRcs.map(function (k) { return secRcs[k] ? secRcs[k].label : k; });
-  var lines = [];
-  lines.push("NRCS CONSERVATION PRACTICE TA-FA PLAN SUMMARY");
-  lines.push("==============================================");
-  lines.push("State / Schedule Profile: " + (document.getElementById("state-profile-status") ? document.getElementById("state-profile-status").textContent : activeStateCode));
-  lines.push("Practice: CPS " + practice.code + " - " + practice.name);
-  lines.push("Source: " + practice.source);
-  lines.push("Client Primary Resource Concern (Tier 1): " + primaryLabel);
-  if (secondaryLabels.length > 0) {
-    lines.push("Client Secondary Resource Concern(s) (Tier 2): " + secondaryLabels.join(", "));
-  }
-  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : {};
-  var landUseLabel = (activeHabitatFilter !== "ALL" && landUseMap && landUseMap[activeHabitatFilter]) ? landUseMap[activeHabitatFilter].label : "All NRCS Land Uses (Unfiltered)";
-  lines.push("Selected NRCS Land Use (Tier 3): " + landUseLabel);
-  lines.push("");
-  if (stepHistory.length > 0) {
-    lines.push("DECISION PATHWAY:");
-    stepHistory.forEach(function (h, i) {
-      lines.push("  Step " + (i + 1) + ": " + h.questionTitle + " -> " + h.chosenLabel);
-    });
-    lines.push("");
-  }
-
-  if (node.type === "result") {
-    lines.push("RECOMMENDED PAYMENT SCENARIO:");
-    lines.push("  " + node.title);
-    lines.push("  Criteria: " + node.criteria);
-    if (node.techSpec) lines.push("  State Technical Guardrail: " + node.techSpec);
-    if (node.stateNote) lines.push("  State Cost-List Note: " + node.stateNote);
-
-    var checked = document.querySelectorAll(".rc-support-checkbox:checked");
-    if (checked.length > 0 && practice.supportingPractices) {
-      lines.push("");
-      lines.push("SELECTED COMPANION / SUPPORTING PRACTICES:");
-      checked.forEach(function (cb) {
-        var grp = cb.value;
-        var list = practice.supportingPractices[grp] || [];
-        lines.push("  - " + grp + ": " + list.join(", "));
-      });
-    }
-
-    if (node.om) {
-      lines.push("");
-      lines.push("OPERATION & MAINTENANCE (O&M):");
-      lines.push("  " + node.om);
-    }
-  } else if (node.type === "stop") {
-    lines.push("OUTCOME: " + node.title);
-    lines.push("  " + node.text);
-    lines.push("  Recommended Action: " + node.action);
-  }
-
-  var summaryText = lines.join("\n");
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(summaryText).then(function () {
-      var btn = document.getElementById("copy-summary-btn");
-      if (btn) {
-        var orig = btn.innerHTML;
-        btn.innerHTML = "&#9989; Copied to Clipboard!";
-        setTimeout(function () { btn.innerHTML = orig; }, 2000);
-      }
-    });
-  } else {
-    alert(summaryText);
-  }
-}
-
-function renderCurrentNode() {
-  var practice = PRACTICES[currentPracticeCode];
-  var node = practice.nodes[currentNodeId];
-
-  document.getElementById("btn-undo").disabled = stepHistory.length === 0;
-
-  var activeCapp = practice.cappCode || null;
-  stepHistory.forEach(function (h) {
-    if (h.cappCode) activeCapp = h.cappCode;
-  });
-
-  var historyEl = document.getElementById("flow-history");
-  historyEl.innerHTML = stepHistory
-    .map(function (h, i) {
-      return '<div class="history-item"><strong>Step ' + (i + 1) + ':</strong> ' + h.questionTitle + ' &rarr; <em>' + h.chosenLabel + '</em></div>';
+  const rows = narrative.concerns
+    .map(item => {
+      const score = selectedLandUse === "ALL"
+        ? Math.max(...Object.values(item.scores))
+        : item.scores[selectedLandUse];
+      return { ...item, displayScore: score };
     })
-    .join("");
-  var yellowDiamondIcon = '<span style="display:inline-block; width:9px; height:9px; background:#f59e0b; border:1px solid #b45309; transform:rotate(45deg); margin-right:6px; vertical-align:middle;"></span>';
+    .filter(item => item.displayScore !== undefined)
+    .sort((a, b) => b.displayScore - a.displayScore);
 
-  var activeCappPillHtml = activeCapp
-    ? '<div style="display:inline-block; margin-bottom:8px; padding:4px 10px; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:999px; font-size:0.78rem; font-weight:700;">' + yellowDiamondIcon + 'Active FY27 CAPP Narrative: ' + activeCapp + '</div><br>'
-    : '';
-    var actionButtonsHtml =
-    '<div class="no-print-actions" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">' +
-      '<button class="print-btn" type="button" onclick="window.print()" style="margin-top:0; padding:10px 18px; background-color:#14532d; color:#ffffff; border:none; border-radius:6px; font-size:0.95rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">&#128424; Print Plan Summary</button>' +
-      '<button id="copy-summary-btn" class="print-btn" type="button" onclick="copyPlanSummary()" style="margin-top:0; padding:10px 18px; background-color:#1e3a8a; color:#ffffff; border:none; border-radius:6px; font-size:0.95rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">&#128203; Copy Plan Summary</button>' +
-    '</div>';
+  const getBadgeClass = (val) => {
+    if (val >= 40) return "capp-score-high";
+    if (val >= 20) return "capp-score-med";
+    if (val > 0)   return "capp-score-low";
+    return "capp-score-zero";
+  };
 
-  var qEl = document.getElementById("current-question");
+  container.innerHTML = `
+    <div class="capp-toolbar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+      <div class="capp-narrative-tabs" role="tablist" style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+        ${narrativeCodes.map(nCode => `
+          <button type="button"
+            class="capp-tab ${nCode === activeNarrativeCode ? "active" : ""}"
+            onclick="renderCappDrawer('${codeStr}', '${selectedLandUse}', '${nCode}')">
+            <strong>${nCode}</strong> — ${practice.narratives[nCode].title}
+          </button>
+        `).join("")}
+      </div>
 
-  if (node.type === "gate") {
-    qEl.innerHTML =
-      '<div class="node-card node-gate">' +
-        '<span class="badge-black-diamond">&#9670; PRE-CONDITION GATE</span>' +
-        '<h3 style="display:block; font-size:1.08rem; font-weight:700; color:#111827; margin:8px 0 6px 0;">' + node.title + '</h3>' +
-        '<p>' + node.text + '</p>' +
-        '<div id="node-options-container" class="option-list"></div>' +
-      '</div>';
+      <div class="capp-actions" style="display:flex; align-items:center; gap:0.5rem;">
+        <label class="capp-landuse-filter" style="display:flex; align-items:center; gap:0.4rem; font-size:0.875rem;">
+          <span>Land Use:</span>
+          <select onchange="renderCappDrawer('${codeStr}', this.value, '${activeNarrativeCode}')">
+            <option value="ALL" ${selectedLandUse === "ALL" ? "selected" : ""}>All Land Uses (Max Score)</option>
+            ${CAPP_LAND_USES.map(lu => `
+              <option value="${lu}" ${selectedLandUse === lu ? "selected" : ""}>${lu}</option>
+            `).join("")}
+          </select>
+        </label>
 
-    var gateContainer = document.getElementById("node-options-container");
-    node.options.forEach(function (opt) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "option-btn";
-      btn.textContent = opt.label;
-      btn.onclick = function () { selectOption(opt.label, opt.next, opt.cappCode); };
-      gateContainer.appendChild(btn);
-    });
-  } else if (node.type === "stop") {
-    qEl.innerHTML =
-      '<div class="node-card node-stop">' +
-        '<span class="badge-red-hexagon">&#128721; STOP / ALTERNATE CPS</span>' +
-        '<h3 style="display:block; font-size:1.08rem; font-weight:700; color:#111827; margin:8px 0 6px 0;">' + node.title + '</h3>' +
-        '<p>' + node.text + '</p>' +
-        '<div class="action-box">Recommended Action: ' + node.action + '</div>' +
-        actionButtonsHtml +
-      '</div>';
-  } else if (node.type === "capp" || node.type === "question") {
-    qEl.innerHTML =
-      '<div class="node-card node-question">' +
-        '<span class="badge-yellow-diamond">' + yellowDiamondIcon + 'CAPP NARRATIVE SELECTION</span>' +
-        '<h3 style="display:block; font-size:1.08rem; font-weight:700; color:#111827; margin:8px 0 6px 0;">' + node.title + '</h3>' +
-        '<p>' + node.text + '</p>' +
-        '<div id="node-options-container" class="option-list"></div>' +
-      '</div>';
+        <button type="button" id="btn-copy-capp" class="capp-copy-btn" onclick="copyCappSummary(this)">
+          Copy CAPP Table
+        </button>
+      </div>
+    </div>
 
-    var cappContainer = document.getElementById("node-options-container");
-    node.options.forEach(function (opt) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "option-btn";
-      btn.textContent = opt.label;
-      btn.onclick = function () { selectOption(opt.label, opt.next, opt.cappCode); };
-      cappContainer.appendChild(btn);
-    });
-  } else if (node.type === "scenario_gate") {
-    qEl.innerHTML =
-      '<div class="node-card node-scenario-gate" style="border-left: 6px solid #1d4ed8;">' +
-        activeCappPillHtml +
-        '<span class="badge-blue-diamond" style="display:inline-block; background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; padding:3px 10px; border-radius:999px; font-size:0.75rem; font-weight:800; letter-spacing:0.03em;">&#128311; PAYMENT SCENARIO GATE</span>' +
-        '<h3 style="display:block; font-size:1.08rem; font-weight:700; color:#111827; margin:8px 0 6px 0;">' + node.title + '</h3>' +
-        '<p>' + node.text + '</p>' +
-        '<div id="node-options-container" class="option-list"></div>' +
-      '</div>';
+    <div class="capp-narrative-desc" style="margin-bottom:0.75rem; padding:0.65rem 0.85rem; border-radius:6px; background:rgba(0,0,0,0.03); font-size:0.9rem;">
+      <strong>Narrative ${activeNarrativeCode} (${practice.name}):</strong> ${narrative.description}
+    </div>
 
-    var sgContainer = document.getElementById("node-options-container");
-    node.options.forEach(function (opt) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "option-btn";
-      btn.textContent = opt.label;
-      btn.onclick = function () { selectOption(opt.label, opt.next, opt.cappCode); };
-      sgContainer.appendChild(btn);
-    });
-  } else if (node.type === "result") {
-      var supportingHtml = "";
-    if (practice.supportingPractices) {
-      var companionGroups = Object.keys(practice.supportingPractices).filter(function (g) {
-        return !/Alternatives$/i.test(g.trim());
-      });
-      if (companionGroups.length > 0) {
-        supportingHtml =
-          '<div class="supporting-box" style="border: 2px solid #0284c7; background: #f0f9ff; margin-top:12px;">' +
-            '<div id="supporting-checklist-controls">' +
-              '<h4 style="color:#0369a1; margin-bottom:8px;">&#128309; Site Implementation Needs &amp; Supporting Practices (Check all required to support CPS ' + practice.code + ')</h4>' +
-              '<div id="supporting-checkbox-list"></div>' +
-            '</div>' +
-            '<div id="selected-supporting-output" style="margin-top:8px; font-size:0.86rem;">' +
-              '<em style="color:#4b5563;">No supporting practices selected. Primary practice alone is sufficient.</em>' +
-            '</div>' +
-          '</div>';
-      }
+    ${rows.length === 0
+      ? `<p class="capp-empty">No positive CAPP scores for <strong>${selectedLandUse}</strong> under Narrative <strong>${activeNarrativeCode}</strong>.</p>`
+      : `<div style="overflow-x:auto;">
+          <table class="capp-table" style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th style="text-align:left; padding:0.5rem;">Resource Concern Component</th>
+                <th style="text-align:left; padding:0.5rem;">Resource Concern &amp; Category</th>
+                <th style="text-align:right; padding:0.5rem; white-space:nowrap;">
+                  ${selectedLandUse === "ALL" ? "Max CAPP" : selectedLandUse}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td style="padding:0.5rem; vertical-align:top;"><strong>${r.component}</strong></td>
+                  <td style="padding:0.5rem; vertical-align:top;">
+                    <div>${r.concern}</div>
+                    <small style="opacity:0.75;">${r.category}</small>
+                  </td>
+                  <td style="padding:0.5rem; text-align:right; vertical-align:top;">
+                    <span class="capp-badge ${getBadgeClass(r.displayScore)}">${r.displayScore}</span>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>`
     }
-    var techSpecHtml = node.techSpec
-      ? '<div style="margin-top:10px; padding:10px 12px; background:#f3e8ff; border-left:4px solid #7e22ce; border-radius:4px; font-size:0.88rem; color:#581c87;"><strong>&#128208; ' + node.techSpec + '</strong></div>'
-      : '';
+  `;
+}
 
-    var stateNoteHtml = node.stateNote
-      ? '<div style="margin-top:10px; padding:10px 12px; background:#fefce8; border-left:4px solid #ca8a04; border-radius:4px; font-size:0.88rem; color:#854d0e;"><strong>&#128204; ' + node.stateNote + '</strong></div>'
-      : '';
+function copyCappSummary(btnEl) {
+  const { practiceCode, landUse, narrativeCode } = currentCappState;
+  const practice = CAPP_DATA?.[practiceCode];
+  const narrative = practice?.narratives?.[narrativeCode];
+  if (!practice || !narrative) return;
 
-    var omHtml = node.om
-      ? '<div class="om-box" style="margin-top:14px;"><strong>Operation &amp; Maintenance (O&amp;M):</strong> ' + node.om + '</div>'
-      : '';
+  const rows = narrative.concerns
+    .map(item => ({
+      component: item.component,
+      concern: item.concern,
+      score: landUse === "ALL" ? Math.max(...Object.values(item.scores)) : item.scores[landUse]
+    }))
+    .filter(item => item.score !== undefined)
+    .sort((a, b) => b.score - a.score);
 
-    qEl.innerHTML =
-      '<div class="node-card node-result">' +
-        activeCappPillHtml +
-        '<span class="badge-green-result">&#9989; RECOMMENDED PAYMENT SCENARIO</span>' +
-        '<h3 style="display:block; font-size:1.08rem; font-weight:700; color:#111827; margin:8px 0 6px 0;">' + node.title + '</h3>' +
-        '<p><strong>Criteria:</strong> ' + node.criteria + '</p>' +
-        techSpecHtml +
-        stateNoteHtml +
-        supportingHtml +
-        omHtml +
-        actionButtonsHtml +
-      '</div>';
+  const header = `FY27 CAPP Values — CPS-${practiceCode}: ${practice.name} | Narrative ${narrativeCode}: ${narrative.title} | Land Use: ${landUse === "ALL" ? "All Land Uses (Max)" : landUse}`;
+  const lines = rows.map(r => `• ${r.component} (${r.concern}): ${r.score}`);
+  const clipboardText = [header, narrative.description, "", ...lines].join("\n");
 
-       if (practice.supportingPractices) {
-      var cbList = document.getElementById("supporting-checkbox-list");
-      if (cbList) {
-        Object.keys(practice.supportingPractices)
-          .filter(function (groupName) { return !/Alternatives$/i.test(groupName.trim()); })
-          .forEach(function (groupName) {
-            var lbl = document.createElement("label");
-            lbl.style.cssText = "display:flex; align-items:flex-start; gap:8px; margin-bottom:6px; cursor:pointer; font-weight:500;";
-            var cb = document.createElement("input");
-            cb.type = "checkbox";
-            cb.className = "rc-support-checkbox";
-            cb.value = groupName;
-            cb.style.cssText = "margin-top:4px; transform:scale(1.15);";
-            cb.onchange = updateSupportingChecklist;
-            var span = document.createElement("span");
-            span.innerHTML = "Secondary <strong>" + groupName + "</strong> concerns on site?";
-            lbl.appendChild(cb);
-            lbl.appendChild(span);
-            cbList.appendChild(lbl);
-          });
-      }
-    }
-  }
+  navigator.clipboard.writeText(clipboardText).then(() => {
+    if (!btnEl) return;
+    const originalLabel = btnEl.textContent;
+    btnEl.textContent = "Copied!";
+    btnEl.disabled = true;
+    setTimeout(() => {
+      btnEl.textContent = originalLabel;
+      btnEl.disabled = false;
+    }, 1800);
+  }).catch(() => {
+    alert("Unable to copy to clipboard. Please check browser permissions.");
+  });
 }
 
 // ==========================================
