@@ -426,6 +426,7 @@ function startPractice(code) {
         '</div>';
     }
   }
+}
 // ============================================================================
 // FY27 National CAPP Drawer Renderer & One-Click Copy Utility (app.js)
 // Requires: data-capp.js (CAPP_DATA, CAPP_LAND_USES)
