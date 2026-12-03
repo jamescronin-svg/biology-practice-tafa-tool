@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#14532d">
   <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
   <title>NRCS Biology Practice TA-FA Flowchart &amp; FY27 Scenarios</title>
-  <link rel="stylesheet" href="styles.css?v=237">
+  <link rel="stylesheet" href="styles.css?v=238">
     <style>
     /* Shape Legend Bar */
     .legend-bar {
@@ -171,6 +171,13 @@
         <div id="flow-history" class="history-trail"></div>
         <div id="current-question"></div>
       </div>
+        <details class="capp-drawer" style="margin-top:1.25rem; border:1px solid #cbd5e1; border-radius:8px; background:#ffffff;">
+      <summary style="padding:0.85rem 1rem; font-weight:700; cursor:pointer; color:#14532d; background:#f0fdf4; border-radius:8px;">
+        FY27 National CAPP Values (Resource Concern Scores by Land Use)
+      </summary>
+      <div id="capp-drawer-body" style="padding:1rem;"></div>
+    </details>
+
     </div>
   </main>
     <footer class="no-print-actions" style="max-width:900px; margin:28px auto 0 auto; padding:12px 16px; text-align:right; border-top:1px solid #e5e7eb;">
@@ -253,13 +260,13 @@
       </div>
     </div>
   </div>
-  <script src="data-resource-concerns.js?v=237"></script>
-  <script src="data-practices.js?v=237"></script>
-  <script src="data-capp.js?v=237"></script>
-  <script src="data-payment-schedules.js?v=237"></script>
-  <script src="data-flowcharts.js?v=237"></script>
-  <script src="rates-config.js?v=237"></script>
-  <script src="app.js?v=237"></script>
+  <script src="data-resource-concerns.js?v=238"></script>
+  <script src="data-practices.js?v=238"></script>
+  <script src="data-capp.js?v=238"></script>
+  <script src="data-payment-schedules.js?v=238"></script>
+  <script src="data-flowcharts.js?v=238"></script>
+  <script src="rates-config.js?v=238"></script>
+  <script src="app.js?v=238"></script>
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js");
