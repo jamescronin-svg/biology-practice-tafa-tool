@@ -27,7 +27,7 @@ const RESOURCE_CONCERNS = {
       upperTier: "Aquatic Habitat Concerns",
       objective: "Provide water that is sufficient in quality and extent to meet identified species or guild habitat requirements, remove barriers to enable aquatic species movement, and improve associated riparian habitat to meet identified species or guild habitat requirements.",
       criteria: "SVAP2: Fish habitat complexity, Aquatic Invertebrate habitat, and Barriers to aquatic species movement element is 7 or more, > 8 aquatic habitat features (AHF), unimpeded aquatic organism passage, and water sufficient in quality and extent (or specialist/planner documentation).",
-      codes: ["390", "422", "643", "646", "647", "649", "657", "658", "659"]
+      codes: ["390", "422", "643", "646", "649", "657", "658", "659"]
     },
     "ELEVATED_WATER_TEMP": {
       label: "Elevated Water Temperature",
@@ -50,7 +50,7 @@ const RESOURCE_CONCERNS = {
     "AQUATIC_ORGANISMS": {
       label: "Aquatic Habitat for Fish and Other Organisms",
       category: "Animal Category — Aquatic Habitat Concerns",
-      codes: ["390", "422", "643", "646", "647", "649", "657", "658", "659"]
+      codes: ["390", "422", "643", "646", "649", "657", "658", "659"]
     },
     "ELEVATED_WATER_TEMP": {
       label: "Elevated Water Temperature",
