@@ -426,14 +426,53 @@ function startPractice(code) {
         '</div>';
     }
   }
+  // 4. Collapsible Drawer: Planner-Selected Resource Concerns Treated by This Practice
+  var treatedPrimaryHtml = "";
+  if (activePrimaryRc !== "ALL" && rcs[activePrimaryRc]) {
+    var isPrimarySupported = rcs[activePrimaryRc].codes && rcs[activePrimaryRc].codes.indexOf(practice.code) !== -1;
+    treatedPrimaryHtml = isPrimarySupported
+      ? '<span style="display:inline-block; background:#dcfce7; color:#14532d; border:1px solid #86efac; font-weight:700; padding:2px 8px; border-radius:4px;">&#9989; ' + rcs[activePrimaryRc].label + '</span>'
+      : '<span style="color:#b91c1c; font-weight:600;">Selected Primary RC (' + rcs[activePrimaryRc].label + ') is not treated by CPS ' + practice.code + '.</span>';
+  } else {
+    treatedPrimaryHtml = '<span style="color:#64748b; font-style:italic;">None specified on landing page (Tier 1 left unfiltered).</span>';
+  }
 
-  // 4. Collapsible Full CPS Resource Concern Scope (Keeps flowchart compact)
+  var treatedSecList = [];
+  var untreatedSecList = [];
+  activeSecondaryRcs.forEach(function (k) {
+    if (!secRcs[k]) return;
+    if (secRcs[k].codes && secRcs[k].codes.indexOf(practice.code) !== -1) {
+      treatedSecList.push(secRcs[k].label);
+    } else {
+      untreatedSecList.push(secRcs[k].label);
+    }
+  });
+
+  var treatedSecHtml = treatedSecList.length > 0
+    ? treatedSecList.map(function (lbl) {
+        return '<span style="display:inline-block; background:#dbeafe; color:#1e3a8a; border:1px solid #93c5fd; font-weight:700; padding:2px 8px; border-radius:4px; margin:2px 4px 2px 0;">&#9989; ' + lbl + '</span>';
+      }).join("")
+    : '<span style="color:#64748b; font-style:italic;">None selected (or none treated by CPS ' + practice.code + ').</span>';
+
+  var untreatedSecHtml = untreatedSecList.length > 0
+    ? '<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #cbd5e1; color:#92400e;">' +
+        '<strong>Requires Supporting / Companion Practice (Not Treated by CPS ' + practice.code + '):</strong> ' +
+        untreatedSecList.join("; ") +
+      '</div>'
+    : '';
+
+  var treatedCount = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc] && rcs[activePrimaryRc].codes.indexOf(practice.code) !== -1 ? 1 : 0) + treatedSecList.length;
+
   var scopeDetailsHtml =
     '<details style="margin-top:8px; font-size:0.77rem; color:#475569;">' +
-      '<summary style="cursor:pointer; font-weight:700; color:#334155; user-select:none;">View Full CPS ' + practice.code + ' Policy Resource Concerns</summary>' +
-      '<div style="margin-top:5px; padding:6px 9px; background:#f8fafc; border-radius:5px; border:1px solid #e2e8f0; line-height:1.4;">' + practice.rcSummary + '</div>' +
+      '<summary style="cursor:pointer; font-weight:700; color:#334155; user-select:none;">View Resource Concerns Treated by CPS ' + practice.code + ' Based on Planner Inputs (' + treatedCount + ')</summary>' +
+      '<div style="margin-top:5px; padding:8px 10px; background:#f8fafc; border-radius:5px; border:1px solid #e2e8f0; line-height:1.45;">' +
+        '<div><strong style="color:#14532d;">Primary Resource Concern Treated:</strong> ' + treatedPrimaryHtml + '</div>' +
+        '<div style="margin-top:6px;"><strong style="color:#1e3a8a;">Secondary Resource Concern(s) Treated by CPS ' + practice.code + ':</strong> ' + treatedSecHtml + '</div>' +
+        untreatedSecHtml +
+      '</div>' +
     '</details>';
-
+  
   var bannerEl = document.getElementById("flow-practice-banner");
   bannerEl.style.cssText = "background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:14px 16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.05);";
   bannerEl.innerHTML = headerBarHtml + triageGridHtml + altBannerHtml + scopeDetailsHtml;
