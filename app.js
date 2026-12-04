@@ -651,7 +651,7 @@ function renderNode() {
   }
 
   questionEl.appendChild(wrapper);
-  var backBtn = document.getElementById("btn-back");
+  var backBtn = document.getElementById("back-btn");
   if (backBtn) backBtn.disabled = (stepHistory.length === 0);
 }
 
