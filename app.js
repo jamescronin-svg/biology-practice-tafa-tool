@@ -550,10 +550,21 @@ function renderNode() {
 
   if (historyEl) {
     historyEl.innerHTML = "";
-    stepHistory.forEach(function (step) {
+       stepHistory.forEach(function (step) {
+      var icon = "◆";
+      if (step.nodeType === "capp") icon = "🟡";
+      if (step.nodeType === "scenario") icon = "🔷";
+
+      var titlePrefix = step.title
+        ? '<strong style="color:#1e293b;">' + step.title + ':</strong> '
+        : '';
+
       var crumb = document.createElement("div");
       crumb.className = "history-step";
-      crumb.innerHTML = '<span class="q">' + step.question + '</span> &rarr; <span class="a">' + step.answer + '</span>';
+      crumb.innerHTML =
+        '<span class="history-symbol" style="margin-right:5px;">' + icon + '</span>' +
+        titlePrefix +
+        '<span class="q">' + step.question + '</span> &rarr; <span class="a">' + step.answer + '</span>';
       historyEl.appendChild(crumb);
     });
   }
@@ -664,8 +675,10 @@ function selectOption(optionIndex) {
   var chosen = node.options[optionIndex];
   var displayLabel = chosen.label || chosen.cappCode || "";
 
-  stepHistory.push({
+    stepHistory.push({
     nodeId: currentNodeId,
+    nodeType: node.type,
+    title: node.title || "",
     question: getNodePromptText(node),
     answer: displayLabel
   });
