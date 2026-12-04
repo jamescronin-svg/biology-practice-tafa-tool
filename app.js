@@ -1,4 +1,4 @@
-// app.js — National/State Profile Selector, Single-Row Habitat Filter, CAPP Drawer, Admin Panel & Flowchart Controller
+// app.js — National/State Profile Selector, 3-Tier Filter, Synced CAPP/CPPE Drawer, Admin Panel & Flowchart Controller
 var currentPracticeCode = null;
 var currentNodeId = null;
 var stepHistory = [];
@@ -52,7 +52,34 @@ function hydrateDecoupledCatalogs() {
       p.source = (meta.cpsRevision || p.source) + ", " + cappFy + " CAPP & " + schedFy + " Scenarios";
     }
 
-    // 2. Hydrate Annual CAPP Narratives from data-capp.js
+    // 2. Hydrate Annual CAPP Narratives from data-capp.js (supports both CAPP_DATA and CAPP_CATALOG)
+    var cappPrac = (typeof CAPP_DATA !== "undefined" && CAPP_DATA[code]) ? CAPP_DATA[code] : null;
+    if (cappPrac && cappPrac.narratives) {
+      var nKeys = Object.keys(cappPrac.narratives);
+      if (!p.cappCode && nKeys.length > 0) {
+        p.cappCode = nKeys[0] + " — " + cappPrac.narratives[nKeys[0]].title;
+      }
+      if (p.nodes) {
+        Object.keys(p.nodes).forEach(function (nodeKey) {
+          var node = p.nodes[nodeKey];
+          if (node.type === "capp" && Array.isArray(node.options)) {
+            node.options.forEach(function (opt) {
+              if (!opt.label && opt.cappCode) {
+                var cleanCode = opt.cappCode.split("/")[0].trim();
+                if (cappPrac.narratives[opt.cappCode]) {
+                  opt.label = opt.cappCode + " — " + cappPrac.narratives[opt.cappCode].title;
+                } else if (cappPrac.narratives[cleanCode]) {
+                  opt.label = opt.cappCode + " — " + cappPrac.narratives[cleanCode].title;
+                } else {
+                  opt.label = opt.cappCode;
+                }
+              }
+            });
+          }
+        });
+      }
+    }
+
     if (typeof CAPP_CATALOG !== "undefined" && CAPP_CATALOG.narratives && CAPP_CATALOG.narratives[code]) {
       var cappEntry = CAPP_CATALOG.narratives[code];
       if (cappEntry.defaultCapp) {
@@ -176,6 +203,60 @@ function setHabitatFilter(key) {
   activeHabitatFilter = key;
   renderHabitatFilterBar();
   renderPracticeCards();
+}
+
+function resolveCappLandUseFromFilter() {
+  if (!activeHabitatFilter || activeHabitatFilter === "ALL") return "ALL";
+  var validList = (typeof CAPP_LAND_USES !== "undefined") ? CAPP_LAND_USES : [];
+  if (validList.indexOf(activeHabitatFilter) !== -1) return activeHabitatFilter;
+
+  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined")
+    ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems)
+    : {};
+  var rawLabel = (landUseMap && landUseMap[activeHabitatFilter] && landUseMap[activeHabitatFilter].label)
+    ? landUseMap[activeHabitatFilter].label
+    : String(activeHabitatFilter);
+
+  var norm = (activeHabitatFilter + " " + rawLabel).toLowerCase();
+  if (norm.indexOf("associated") !== -1) return "Associated Ag Land";
+  if (norm.indexOf("crop") !== -1) return "Crop";
+  if (norm.indexOf("develop") !== -1) return "Developed Land";
+  if (norm.indexOf("farmstead") !== -1) return "Farmstead";
+  if (norm.indexOf("forest") !== -1) return "Forest";
+  if (norm.indexOf("other rural") !== -1 || norm.indexOf("rural") !== -1) return "Other Rural Land";
+  if (norm.indexOf("pasture") !== -1) return "Pasture";
+  if (norm.indexOf("range") !== -1) return "Range";
+  if (norm.indexOf("water") !== -1) return "Water";
+
+  for (var i = 0; i < validList.length; i++) {
+    if (norm.indexOf(validList[i].toLowerCase()) !== -1) return validList[i];
+  }
+  return "ALL";
+}
+
+function getSelectedConcernKeywords() {
+  var keywords = [];
+  var rcs = getPrimaryRcMap();
+  var secRcs = getSecondaryRcMap();
+  if (activePrimaryRc && activePrimaryRc !== "ALL" && rcs[activePrimaryRc]) {
+    keywords.push(rcs[activePrimaryRc].label.toLowerCase());
+  }
+  activeSecondaryRcs.forEach(function (k) {
+    if (secRcs[k] && secRcs[k].label) {
+      keywords.push(secRcs[k].label.toLowerCase());
+    }
+  });
+  return keywords;
+}
+
+function matchesSelectedResourceConcern(row) {
+  var keywords = getSelectedConcernKeywords();
+  if (keywords.length === 0) return false;
+  var haystack = ((row.concern || "") + " " + (row.component || "") + " " + (row.category || "")).toLowerCase();
+  return keywords.some(function (kw) {
+    var cleanKw = kw.replace(/\(.*?\)/g, "").trim();
+    return cleanKw.length > 3 && haystack.indexOf(cleanKw) !== -1;
+  });
 }
 
 function renderHabitatFilterBar() {
@@ -368,8 +449,9 @@ function startPractice(code) {
   document.getElementById("practice-selector").classList.add("hidden");
   document.getElementById("flow-container").classList.remove("hidden");
 
-  // Hydrate the FY27 National CAPP Drawer inside #flow-container
-  renderCappDrawer(code);
+  // Sync CAPP Drawer to the Tier 3 Land Use Filter automatically
+  var syncedLandUse = resolveCappLandUseFromFilter();
+  renderCappDrawer(code, syncedLandUse, null);
 
   var rcs = getPrimaryRcMap();
   var secRcs = getSecondaryRcMap();
@@ -449,6 +531,11 @@ function startPractice(code) {
   renderNode();
 }
 
+function getNodePromptText(node) {
+  if (!node) return "";
+  return node.question || node.text || node.title || "";
+}
+
 function renderNode() {
   var practice = PRACTICES[currentPracticeCode];
   var node = practice.nodes[currentNodeId];
@@ -473,11 +560,12 @@ function renderNode() {
   wrapper.className = "flow-node";
 
   if (node.type === "stop") {
+    var recAction = node.action || node.altPractice || "";
     wrapper.innerHTML =
       '<div class="node-stop">' +
         '<h3>🛑 ' + node.title + '</h3>' +
-        '<p>' + node.text + '</p>' +
-        (node.altPractice ? '<p><strong>Recommended Alternative:</strong> ' + node.altPractice + '</p>' : '') +
+        '<p>' + (node.text || "") + '</p>' +
+        (recAction ? '<p><strong>Recommended Alternative / Action:</strong> ' + recAction + '</p>' : '') +
       '</div>';
   } else if (node.type === "result") {
     var supportHtml = "";
@@ -510,38 +598,53 @@ function renderNode() {
         '</div>';
     }
 
+    var activeCappLabel = node.capp || (currentCappState.narrativeCode ? (currentCappState.narrativeCode + " (Selected in Flowchart)") : practice.cappCode);
+
     wrapper.innerHTML =
       '<div class="node-result">' +
         '<h3>✅ ' + node.title + '</h3>' +
-        '<div class="capp-badge"><strong>CAPP Narrative:</strong> ' + (node.capp || practice.cappCode) + '</div>' +
+        '<div class="capp-badge"><strong>CAPP Narrative:</strong> ' + activeCappLabel + '</div>' +
         stateGuardrailHtml +
         stateNoteHtml +
         '<p><strong>Required Criteria &amp; Specs:</strong> ' + node.criteria + '</p>' +
         '<p><strong>Operation &amp; Maintenance (O&amp;M):</strong> ' + node.om + '</p>' +
         supportHtml +
       '</div>';
+
+    // Automatically open the CAPP/CPPE drawer at the Result step so planner sees their tailored CAPP matrix
+    var drawerDetails = document.querySelector("details.capp-drawer");
+    if (drawerDetails) drawerDetails.open = true;
   } else {
     var badgeClass = "badge-black";
-    var badgeLabel = "◆ Pre-Condition Gate";
-    if (node.type === "capp") { badgeClass = "badge-yellow"; badgeLabel = "🟡 CAPP Narrative Gate"; }
-    if (node.type === "scenario") { badgeClass = "badge-blue"; badgeLabel = "🔷 Payment Scenario Gate"; }
+    var badgeLabel = node.title ? ("◆ " + node.title) : "◆ Pre-Condition Gate";
+    if (node.type === "capp") {
+      badgeClass = "badge-yellow";
+      badgeLabel = node.title ? ("🟡 " + node.title) : "🟡 CAPP Narrative Gate";
+    }
+    if (node.type === "scenario_gate" || node.type === "scenario") {
+      badgeClass = "badge-blue";
+      badgeLabel = node.title ? ("🔷 " + node.title) : "🔷 Payment Scenario Gate";
+    }
 
     var optsHtml = '<div class="options-grid">';
     var visibleCount = 0;
     node.options.forEach(function (opt, idx) {
       if (opt.disabledInState) return;
       visibleCount++;
-      optsHtml += '<button class="option-btn" onclick="selectOption(' + idx + ')">' + opt.label + '</button>';
+      var displayLabel = opt.label || opt.cappCode || "Select";
+      optsHtml += '<button class="option-btn" onclick="selectOption(' + idx + ')">' + displayLabel + '</button>';
     });
     if (visibleCount === 0) {
       optsHtml += '<div class="node-stop"><strong>No Active Scenarios in Selected State:</strong> All scenarios under this gate are disabled in the active State Profile.</div>';
     }
     optsHtml += '</div>';
 
+    var promptText = getNodePromptText(node);
+
     wrapper.innerHTML =
       '<div class="node-decision">' +
         '<span class="node-type-badge ' + badgeClass + '">' + badgeLabel + '</span>' +
-        '<div class="node-question">' + node.question + '</div>' +
+        '<div class="node-question">' + promptText + '</div>' +
         (node.hint ? '<div class="node-hint">' + node.hint + '</div>' : '') +
         optsHtml +
       '</div>';
@@ -556,12 +659,19 @@ function selectOption(optionIndex) {
   var practice = PRACTICES[currentPracticeCode];
   var node = practice.nodes[currentNodeId];
   var chosen = node.options[optionIndex];
+  var displayLabel = chosen.label || chosen.cappCode || "";
 
   stepHistory.push({
     nodeId: currentNodeId,
-    question: node.question,
-    answer: chosen.label
+    question: getNodePromptText(node),
+    answer: displayLabel
   });
+
+  // Sync CAPP drawer tab if planner selected a CAPP Narrative gate option
+  if (chosen.cappCode) {
+    var cleanCode = chosen.cappCode.split("/")[0].trim();
+    renderCappDrawer(currentPracticeCode, currentCappState.landUse, cleanCode);
+  }
 
   currentNodeId = chosen.next;
   renderNode();
@@ -593,16 +703,21 @@ function backToMenu() {
 }
 
 // ============================================================================
-// FY27 National CAPP Drawer Renderer & One-Click Copy Utility
-// Requires: data-capp.js (CAPP_DATA, CAPP_LAND_USES)
+// FY27 National CAPP / CPPE Drawer Renderer & One-Click Copy Utility
+// Requires: data-capp.js (CAPP_DATA, CAPP_LAND_USES) & optional data-cppe.js (CPPE_DATA)
 // ============================================================================
 
-function renderCappDrawer(practiceCode, selectedLandUse = "ALL", selectedNarrative = null) {
+function renderCappDrawer(practiceCode, selectedLandUse, selectedNarrative) {
   const container = document.getElementById("capp-drawer-body");
   if (!container) return;
 
+  const resolvedLu = (selectedLandUse !== undefined && selectedLandUse !== null)
+    ? selectedLandUse
+    : resolveCappLandUseFromFilter();
+
   const codeStr = String(practiceCode);
   const practice = (typeof CAPP_DATA !== "undefined") ? CAPP_DATA[codeStr] : null;
+  const cppePractice = (typeof CPPE_DATA !== "undefined") ? CPPE_DATA[codeStr] : null;
 
   if (!practice) {
     container.innerHTML = `
@@ -619,7 +734,7 @@ function renderCappDrawer(practiceCode, selectedLandUse = "ALL", selectedNarrati
 
   currentCappState = {
     practiceCode: codeStr,
-    landUse: selectedLandUse,
+    landUse: resolvedLu,
     narrativeCode: activeNarrativeCode
   };
 
@@ -627,22 +742,46 @@ function renderCappDrawer(practiceCode, selectedLandUse = "ALL", selectedNarrati
 
   const rows = narrative.concerns
     .map(item => {
-      const score = selectedLandUse === "ALL"
+      const score = resolvedLu === "ALL"
         ? Math.max(...Object.values(item.scores))
-        : item.scores[selectedLandUse];
-      return { ...item, displayScore: score };
+        : item.scores[resolvedLu];
+      const isPlannerRc = matchesSelectedResourceConcern(item);
+      return { ...item, displayScore: score, isPlannerRc };
     })
     .filter(item => item.displayScore !== undefined)
-    .sort((a, b) => b.displayScore - a.displayScore);
+    .sort((a, b) => {
+      if (a.isPlannerRc !== b.isPlannerRc) return a.isPlannerRc ? -1 : 1;
+      return b.displayScore - a.displayScore;
+    });
 
-  const getBadgeClass = (val) => {
-    if (val >= 40) return "capp-score-high";
-    if (val >= 20) return "capp-score-med";
-    if (val > 0)   return "capp-score-low";
-    return "capp-score-zero";
+  const getBadgeStyle = (val) => {
+    if (val >= 40) return "background:#14532d; color:#ffffff; padding:2px 8px; border-radius:999px; font-weight:700; font-size:0.8rem;";
+    if (val >= 20) return "background:#1d4ed8; color:#ffffff; padding:2px 8px; border-radius:999px; font-weight:700; font-size:0.8rem;";
+    if (val > 0)   return "background:#e2e8f0; color:#1e293b; padding:2px 8px; border-radius:999px; font-weight:700; font-size:0.8rem;";
+    return "background:#f8fafc; color:#64748b; padding:2px 8px; border-radius:999px; font-weight:600; font-size:0.8rem;";
+  };
+
+  const getCppeBadge = (rcName, compName) => {
+    if (!cppePractice || !Array.isArray(cppePractice.effects)) {
+      return '<span style="font-size:0.74rem; color:#94a3b8; font-style:italic;">Pending CPPE file</span>';
+    }
+    const target = ((rcName || "") + " " + (compName || "")).toLowerCase();
+    const match = cppePractice.effects.find(ef => {
+      const k = (ef.concern || "").toLowerCase();
+      return k && (target.indexOf(k) !== -1 || k.indexOf(target) !== -1);
+    });
+    if (!match) return '<span style="font-size:0.74rem; color:#94a3b8;">&mdash;</span>';
+    const rating = Number(match.rating);
+    const label = match.label || (rating > 0 ? "+" + rating : String(rating));
+    const bg = rating >= 3 ? "#dcfce7" : (rating > 0 ? "#eff6ff" : (rating < 0 ? "#fee2e2" : "#f1f5f9"));
+    const fg = rating >= 3 ? "#14532d" : (rating > 0 ? "#1e3a8a" : (rating < 0 ? "#991b1b" : "#475569"));
+    return `<span style="display:inline-block; background:${bg}; color:${fg}; padding:2px 7px; border-radius:4px; font-weight:700; font-size:0.76rem;">${label}</span>`;
   };
 
   const landUsesList = (typeof CAPP_LAND_USES !== "undefined") ? CAPP_LAND_USES : [];
+  const syncTag = (activeHabitatFilter !== "ALL" && resolvedLu !== "ALL")
+    ? `<span style="font-size:0.72rem; font-weight:700; color:#15803d; background:#dcfce7; border:1px solid #86efac; padding:2px 6px; border-radius:4px;">Synced to Tier 3 Filter</span>`
+    : "";
 
   container.innerHTML = `
     <div class="capp-toolbar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
@@ -650,25 +789,26 @@ function renderCappDrawer(practiceCode, selectedLandUse = "ALL", selectedNarrati
         ${narrativeCodes.map(nCode => `
           <button type="button"
             class="capp-tab ${nCode === activeNarrativeCode ? "active" : ""}"
-            onclick="renderCappDrawer('${codeStr}', '${selectedLandUse}', '${nCode}')">
+            onclick="renderCappDrawer('${codeStr}', '${resolvedLu}', '${nCode}')">
             <strong>${nCode}</strong> — ${practice.narratives[nCode].title}
           </button>
         `).join("")}
       </div>
 
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+        ${syncTag}
         <label class="capp-landuse-filter" style="display:flex; align-items:center; gap:0.4rem; font-size:0.875rem;">
           <span>Land Use:</span>
           <select onchange="renderCappDrawer('${codeStr}', this.value, '${activeNarrativeCode}')">
-            <option value="ALL" ${selectedLandUse === "ALL" ? "selected" : ""}>All Land Uses (Max Score)</option>
+            <option value="ALL" ${resolvedLu === "ALL" ? "selected" : ""}>All Land Uses (Max Score)</option>
             ${landUsesList.map(lu => `
-              <option value="${lu}" ${selectedLandUse === lu ? "selected" : ""}>${lu}</option>
+              <option value="${lu}" ${resolvedLu === lu ? "selected" : ""}>${lu}</option>
             `).join("")}
           </select>
         </label>
 
         <button type="button" id="btn-copy-capp" class="capp-copy-btn" onclick="copyCappSummary(this)">
-          Copy CAPP Table
+          Copy CAPP / CPPE Summary
         </button>
       </div>
     </div>
@@ -678,28 +818,35 @@ function renderCappDrawer(practiceCode, selectedLandUse = "ALL", selectedNarrati
     </div>
 
     ${rows.length === 0
-      ? `<p class="capp-empty">No positive CAPP scores for <strong>${selectedLandUse}</strong> under Narrative <strong>${activeNarrativeCode}</strong>.</p>`
+      ? `<p class="capp-empty">No positive CAPP scores for <strong>${resolvedLu}</strong> under Narrative <strong>${activeNarrativeCode}</strong>.</p>`
       : `<div style="overflow-x:auto;">
           <table class="capp-table" style="width:100%; border-collapse:collapse;">
             <thead>
-              <tr>
+              <tr style="border-bottom:2px solid #cbd5e1;">
                 <th style="text-align:left; padding:0.5rem;">Resource Concern Component</th>
                 <th style="text-align:left; padding:0.5rem;">Resource Concern &amp; Category</th>
+                <th style="text-align:center; padding:0.5rem; white-space:nowrap;">CPPE Effect</th>
                 <th style="text-align:right; padding:0.5rem; white-space:nowrap;">
-                  ${selectedLandUse === "ALL" ? "Max CAPP" : selectedLandUse}
+                  ${resolvedLu === "ALL" ? "Max CAPP" : resolvedLu + " CAPP"}
                 </th>
               </tr>
             </thead>
             <tbody>
               ${rows.map(r => `
-                <tr>
-                  <td style="padding:0.5rem; vertical-align:top;"><strong>${r.component}</strong></td>
+                <tr style="border-bottom:1px solid #e2e8f0; ${r.isPlannerRc ? "background:#f0fdf4;" : ""}">
+                  <td style="padding:0.5rem; vertical-align:top;">
+                    <strong>${r.component}</strong>
+                    ${r.isPlannerRc ? '<div style="display:inline-block; margin-left:6px; font-size:0.68rem; font-weight:800; color:#14532d; background:#bbf7d0; padding:1px 6px; border-radius:4px;">Selected RC</div>' : ''}
+                  </td>
                   <td style="padding:0.5rem; vertical-align:top;">
                     <div>${r.concern}</div>
                     <small style="opacity:0.75;">${r.category}</small>
                   </td>
+                  <td style="padding:0.5rem; text-align:center; vertical-align:top;">
+                    ${getCppeBadge(r.concern, r.component)}
+                  </td>
                   <td style="padding:0.5rem; text-align:right; vertical-align:top;">
-                    <span class="capp-badge ${getBadgeClass(r.displayScore)}">${r.displayScore}</span>
+                    <span style="${getBadgeStyle(r.displayScore)}">${r.displayScore}</span>
                   </td>
                 </tr>
               `).join("")}
@@ -725,9 +872,9 @@ function copyCappSummary(btnEl) {
     .filter(item => item.score !== undefined)
     .sort((a, b) => b.score - a.score);
 
-  const header = `FY27 CAPP Values — CPS-${practiceCode}: ${practice.name} | Narrative ${narrativeCode}: ${narrative.title} | Land Use: ${landUse === "ALL" ? "All Land Uses (Max)" : landUse}`;
-  const lines = rows.map(r => `• ${r.component} (${r.concern}): ${r.score}`);
-const clipboardText = [header, narrative.description, "", ...lines].join("\n");
+  const header = `FY27 CAPP / CPPE Summary — CPS-${practiceCode}: ${practice.name} | Narrative ${narrativeCode}: ${narrative.title} | Land Use: ${landUse === "ALL" ? "All Land Uses (Max)" : landUse}`;
+  const lines = rows.map(r => `• ${r.component} (${r.concern}): CAPP ${r.score}`);
+  const clipboardText = [header, narrative.description, "", ...lines].join("\n");
 
   navigator.clipboard.writeText(clipboardText).then(() => {
     if (!btnEl) return;
