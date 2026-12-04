@@ -449,9 +449,13 @@ function startPractice(code) {
   document.getElementById("practice-selector").classList.add("hidden");
   document.getElementById("flow-container").classList.remove("hidden");
 
+  var drawerDetails = document.querySelector("details.capp-drawer");
+  if (drawerDetails) drawerDetails.open = false;
+
   // Sync CAPP Drawer to the Tier 3 Land Use Filter automatically
   var syncedLandUse = resolveCappLandUseFromFilter();
   renderCappDrawer(code, syncedLandUse, null);
+
 
   var rcs = getPrimaryRcMap();
   var secRcs = getSecondaryRcMap();
@@ -611,10 +615,7 @@ function renderNode() {
         supportHtml +
       '</div>';
 
-    // Automatically open the CAPP/CPPE drawer at the Result step so planner sees their tailored CAPP matrix
-    var drawerDetails = document.querySelector("details.capp-drawer");
-    if (drawerDetails) drawerDetails.open = true;
-  } else {
+     } else {
     var badgeClass = "badge-black";
     var badgeLabel = node.title ? ("◆ " + node.title) : "◆ Pre-Condition Gate";
     if (node.type === "capp") {
@@ -684,6 +685,7 @@ function goBack() {
   renderNode();
 }
 var stepBack = goBack;
+var undoStep = goBack;
 
 function restartFlow() {
   if (!currentPracticeCode) return;
