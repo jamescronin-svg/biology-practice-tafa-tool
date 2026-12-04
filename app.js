@@ -156,7 +156,7 @@ function changeStateProfile(code, skipRender) {
   }
   if (!skipRender) {
     if (currentPracticeCode) {
-      startPractice(currentPracticeCode);
+      (currentPracticeCode);
     } else {
       renderPracticeCards();
     }
@@ -517,14 +517,16 @@ function startPractice(code) {
         return '<div style="margin-top:4px;"><span style="font-size:0.75rem; font-weight:700; color:#78350f;">' + g + ': </span>' + pills + '</div>';
       }).join("");
 
-      altBannerHtml =
-        '<div style="margin-top:10px; padding:8px 11px; background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:6px;">' +
-          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;">' +
-            '<span style="font-size:0.76rem; font-weight:800; color:#92400e; text-transform:uppercase; letter-spacing:0.03em;">&#8505;&#65039; Alternative Practices to Consider</span>' +
-            '<span style="font-size:0.72rem; font-style:italic; color:#92400e;">Reference note only (not selectable here &mdash; use &ldquo;&larr; All Practices&rdquo; to switch)</span>' +
+            altBannerHtml =
+        '<details class="alt-practices-drawer" style="margin-top:10px; padding:8px 11px; background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:6px;">' +
+          '<summary style="cursor:pointer; font-size:0.78rem; font-weight:800; color:#92400e; text-transform:uppercase; letter-spacing:0.03em; user-select:none;">' +
+            '&#8505;&#65039; Alternative Practices to Consider (Click to Expand)' +
+          '</summary>' +
+          '<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #fcd34d;">' +
+            '<div style="font-size:0.72rem; font-style:italic; color:#92400e; margin-bottom:4px;">Reference note only (not selectable here &mdash; use &ldquo;&larr; All Practices&rdquo; to switch)</div>' +
+            altBadges +
           '</div>' +
-          altBadges +
-        '</div>';
+        '</details>';
     }
   }
 
