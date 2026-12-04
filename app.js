@@ -650,8 +650,8 @@ function renderNode() {
       '</div>';
   }
 
-  questionEl.appendChild(wrapper);
-  var backBtn = document.getElementById("back-btn");
+    questionEl.appendChild(wrapper);
+  var backBtn = document.getElementById("back-btn") || document.getElementById("undo-btn") || document.getElementById("btn-back") || Array.from(document.querySelectorAll("#flow-container button")).find(function (b) { return b.textContent.indexOf("Back") !== -1; });
   if (backBtn) backBtn.disabled = (stepHistory.length === 0);
 }
 
