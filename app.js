@@ -487,19 +487,19 @@ function startPractice(code) {
       }).join("")
     : '<span style="font-size:0.80rem; color:#64748b; font-style:italic;">None selected</span>';
 
-  var triageGridHtml =
+    var triageGridHtml =
     '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:10px;">' +
       '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-left:4px solid #15803d; border-radius:6px; padding:8px 10px;">' +
-        '<div style="font-size:0.68rem; font-weight:800; color:#166534; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px;">Primary Resource Concern</div>' +
-        '<div style="font-size:0.83rem; font-weight:700; color:#14532d; line-height:1.3;">' + primaryLabel + '</div>' +
+        '<div style="font-size:0.78rem; font-weight:800; color:#166534; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:4px;">Primary Resource Concern</div>' +
+        '<div style="font-size:0.83rem; font-weight:400; color:#14532d; line-height:1.3;">' + primaryLabel + '</div>' +
       '</div>' +
       '<div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:6px; padding:8px 10px;">' +
-        '<div style="font-size:0.68rem; font-weight:800; color:#1e40af; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px;">Secondary Resource Concern(s)</div>' +
-        '<div style="line-height:1.3;">' + secContentHtml + '</div>' +
+        '<div style="font-size:0.78rem; font-weight:800; color:#1e40af; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:4px;">Secondary Resource Concern(s)</div>' +
+        '<div style="font-weight:400; line-height:1.3;">' + secContentHtml + '</div>' +
       '</div>' +
       '<div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #475569; border-radius:6px; padding:8px 10px;">' +
-        '<div style="font-size:0.68rem; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px;">Selected NRCS Land Use</div>' +
-        '<div style="font-size:0.83rem; font-weight:700; color:#0f172a; line-height:1.3;">' + landUseLabel + '</div>' +
+        '<div style="font-size:0.78rem; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:4px;">Selected NRCS Land Use</div>' +
+        '<div style="font-size:0.83rem; font-weight:400; color:#0f172a; line-height:1.3;">' + landUseLabel + '</div>' +
       '</div>' +
     '</div>';
 
@@ -555,11 +555,14 @@ function renderNode() {
       var c = String(step.gateColor || "").toLowerCase();
       var titleLower = String(step.title || "").toLowerCase();
       var icon = "◆";
+      var iconSize = "1.2rem";
 
       if (c === "yellow" || t.indexOf("capp") !== -1 || titleLower.indexOf("capp") !== -1) {
         icon = "🟡";
+        iconSize = "0.95rem";
       } else if (c === "blue" || t.indexOf("scen") !== -1 || t.indexOf("pay") !== -1 || (t === "gate" && c !== "black" && titleLower.indexOf("pre-condition") === -1)) {
         icon = "🔷";
+        iconSize = "0.95rem";
       }
 
       var titlePrefix = step.title
@@ -569,7 +572,7 @@ function renderNode() {
       var crumb = document.createElement("div");
       crumb.className = "history-step";
       crumb.innerHTML =
-        '<span class="history-symbol" style="margin-right:5px;">' + icon + '</span>' +
+        '<span class="history-symbol" style="display:inline-block; width:1.3em; text-align:center; font-size:' + iconSize + '; line-height:1; vertical-align:-1px; margin-right:4px;">' + icon + '</span>' +
         titlePrefix +
         '<span class="q">' + step.question + '</span> &rarr; <span class="a">' + step.answer + '</span>';
       historyEl.appendChild(crumb);
