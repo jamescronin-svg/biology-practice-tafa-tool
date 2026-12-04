@@ -683,11 +683,13 @@ function goBack() {
   currentNodeId = last.nodeId;
   renderNode();
 }
+var stepBack = goBack;
 
 function restartFlow() {
   if (!currentPracticeCode) return;
   startPractice(currentPracticeCode);
 }
+var restartCurrentPractice = restartFlow;
 
 function backToMenu() {
   currentPracticeCode = null;
@@ -701,6 +703,7 @@ function backToMenu() {
   document.getElementById("practice-selector").classList.remove("hidden");
   renderPracticeCards();
 }
+var resetFlow = backToMenu;
 
 // ============================================================================
 // FY27 National CAPP / CPPE Drawer Renderer & One-Click Copy Utility
