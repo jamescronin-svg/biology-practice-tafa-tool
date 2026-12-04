@@ -286,12 +286,15 @@ function renderHabitatFilterBar() {
     return btn;
   }
 
-  if (rcs["ALL"]) {
+   if (rcs["ALL"]) {
     var allRow = document.createElement("div");
     allRow.style.cssText = "margin-bottom:8px;";
     var tier1ResetBtn = makeTier1Btn("ALL");
+    tier1ResetBtn.textContent = tier1ResetBtn.textContent.replace(/\s*\(Show All \d+ Practices\)/i, "");
     tier1ResetBtn.style.width = "50%";
     tier1ResetBtn.style.minWidth = "260px";
+    tier1ResetBtn.style.fontSize = "clamp(0.84rem, 1.4vw, 0.96rem)";
+    tier1ResetBtn.style.fontWeight = "800";
     allRow.appendChild(tier1ResetBtn);
     tier1Wrap.appendChild(allRow);
   }
@@ -364,11 +367,11 @@ function renderHabitatFilterBar() {
   tier3Wrap.style.cssText = "padding:10px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;";
   tier3Wrap.innerHTML = '<div style="font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tier 3 &mdash; NRCS Official Land Use Designation (NPPH Part 600 &mdash; Optional Filter)</div>';
 
-  function makeTier3Btn(key) {
+    function makeTier3Btn(key) {
     var isActive = activeHabitatFilter === key;
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.textContent = (key === "ALL") ? "🔄 Reset Land Use Filter (Show All 11 Practices)" : systems[key].label;
+    btn.textContent = (key === "ALL") ? "🔄 Reset Land Use Filter" : systems[key].label;
     btn.style.cssText = isActive
       ? "width:100%; padding:7px 9px; border-radius:6px; border:2px solid #334155; background:#334155; color:#ffffff; font-size:0.75rem; font-weight:700; cursor:pointer; text-align:left;"
       : "width:100%; padding:7px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:0.75rem; font-weight:600; cursor:pointer; text-align:left;";
@@ -382,8 +385,8 @@ function renderHabitatFilterBar() {
     var tier3ResetBtn = makeTier3Btn("ALL");
     var isLuAllActive = activeHabitatFilter === "ALL";
     tier3ResetBtn.style.cssText = isLuAllActive
-      ? "width:50%; min-width:260px; padding:7px 9px; border-radius:6px; border:2px solid #14532d; background:#14532d; color:#ffffff; font-size:0.76rem; font-weight:700; cursor:pointer; text-align:left;"
-      : "width:50%; min-width:260px; padding:7px 9px; border-radius:6px; border:2px solid #15803d; background:#dcfce7; color:#14532d; font-size:0.76rem; font-weight:700; cursor:pointer; text-align:left;";
+      ? "width:50%; min-width:260px; padding:7px 9px; border-radius:6px; border:2px solid #14532d; background:#14532d; color:#ffffff; font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; cursor:pointer; text-align:left;"
+      : "width:50%; min-width:260px; padding:7px 9px; border-radius:6px; border:2px solid #15803d; background:#dcfce7; color:#14532d; font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; cursor:pointer; text-align:left;";
     allLuRow.appendChild(tier3ResetBtn);
     tier3Wrap.appendChild(allLuRow);
   }
