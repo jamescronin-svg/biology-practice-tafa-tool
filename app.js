@@ -727,8 +727,7 @@ function copyCappSummary(btnEl) {
 
   const header = `FY27 CAPP Values — CPS-${practiceCode}: ${practice.name} | Narrative ${narrativeCode}: ${narrative.title} | Land Use: ${landUse === "ALL" ? "All Land Uses (Max)" : landUse}`;
   const lines = rows.map(r => `• ${r.component} (${r.concern}): ${r.score}`);
-  const clipboardText = [header, narrative.description, "", ...lines].join("
-");
+const clipboardText = [header, narrative.description, "", ...lines].join("\n");
 
   navigator.clipboard.writeText(clipboardText).then(() => {
     if (!btnEl) return;
