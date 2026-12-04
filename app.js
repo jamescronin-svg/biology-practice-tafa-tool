@@ -1,4 +1,4 @@
-// app.js — National/State Profile Selector, Single-Row Habitat Filter, Admin Panel & Flowchart Controller
+// app.js — National/State Profile Selector, Single-Row Habitat Filter, CAPP Drawer, Admin Panel & Flowchart Controller
 var currentPracticeCode = null;
 var currentNodeId = null;
 var stepHistory = [];
@@ -6,6 +6,13 @@ var activePrimaryRc = "ALL";
 var activeSecondaryRcs = [];
 var activeHabitatFilter = "ALL";
 var activeStateCode = localStorage.getItem("nrcs_selected_state") || "NATIONAL";
+
+var currentCappState = {
+  practiceCode: null,
+  landUse: "ALL",
+  narrativeCode: null
+};
+
 document.addEventListener("DOMContentLoaded", function () {
   if (typeof PRACTICES === "undefined") {
     var selector = document.getElementById("practice-selector");
@@ -21,6 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
   renderHabitatFilterBar();
   renderPracticeCards();
 });
+
 function formatCurrencyAmount(num) {
   if (typeof num !== "number" || isNaN(num)) return "";
   return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -127,6 +135,7 @@ function changeStateProfile(code, skipRender) {
     }
   }
 }
+
 function getPrimaryRcMap() {
   if (typeof RESOURCE_CONCERNS !== "undefined" && RESOURCE_CONCERNS.primary) {
     return RESOURCE_CONCERNS.primary;
@@ -140,6 +149,7 @@ function getSecondaryRcMap() {
   }
   return (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.secondaryResourceConcerns) ? FISCAL_YEAR_CONFIG.secondaryResourceConcerns : getPrimaryRcMap();
 }
+
 function setPrimaryRcFilter(key) {
   activePrimaryRc = key;
   if (key === "ALL") {
@@ -150,6 +160,7 @@ function setPrimaryRcFilter(key) {
   renderHabitatFilterBar();
   renderPracticeCards();
 }
+
 function toggleSecondaryRcFilter(key) {
   var idx = activeSecondaryRcs.indexOf(key);
   if (idx === -1) {
@@ -169,7 +180,6 @@ function setHabitatFilter(key) {
 
 function renderHabitatFilterBar() {
   var bar = document.getElementById("habitat-filter-bar");
-
   if (!bar || typeof FISCAL_YEAR_CONFIG === "undefined") return;
 
   bar.style.display = "block";
@@ -177,10 +187,12 @@ function renderHabitatFilterBar() {
   var rcs = getPrimaryRcMap();
   var secRcs = getSecondaryRcMap();
   var systems = FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems || {};
-  // Tier 1: Primary Resource Concern — Animal Category (Grouped by Upper-Tier Concern)
+
+  // Tier 1: Primary Resource Concern — Animal Category
   var tier1Wrap = document.createElement("div");
   tier1Wrap.style.cssText = "margin-bottom:10px; padding:10px 12px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;";
   tier1Wrap.innerHTML = '<div style="font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; color:#14532d; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tier 1 &mdash; Primary Resource Concern: Animal Category (May 2026 Policy)</div>';
+
   function makeTier1Btn(key, customText) {
     var isActive = activePrimaryRc === key;
     var btn = document.createElement("button");
@@ -192,7 +204,7 @@ function renderHabitatFilterBar() {
     btn.onclick = function () { setPrimaryRcFilter(key); };
     return btn;
   }
-  // Half-width "Reset Resource Concern Filters" button
+
   if (rcs["ALL"]) {
     var allRow = document.createElement("div");
     allRow.style.cssText = "margin-bottom:8px;";
@@ -202,11 +214,10 @@ function renderHabitatFilterBar() {
     allRow.appendChild(tier1ResetBtn);
     tier1Wrap.appendChild(allRow);
   }
-  // Two-column split: Terrestrial Habitat Concern vs. Aquatic Habitat Concerns
+
   var upperSplit = document.createElement("div");
   upperSplit.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:8px;";
 
-  // Left Box: Terrestrial Habitat Concern
   var terrBox = document.createElement("div");
   terrBox.style.cssText = "padding:8px; background:#ffffff; border:1px solid #bbf7d0; border-radius:6px;";
   terrBox.innerHTML = '<div style="font-size:0.71rem; font-weight:800; color:#166534; text-transform:uppercase; margin-bottom:5px;">Terrestrial Habitat Concern</div>';
@@ -215,7 +226,6 @@ function renderHabitatFilterBar() {
   }
   upperSplit.appendChild(terrBox);
 
-  // Right Box: Aquatic Habitat Concerns (with Elevated Water Temperature indented as subset)
   var aquaBox = document.createElement("div");
   aquaBox.style.cssText = "padding:8px; background:#ffffff; border:1px solid #bbf7d0; border-radius:6px;";
   aquaBox.innerHTML = '<div style="font-size:0.71rem; font-weight:800; color:#166534; text-transform:uppercase; margin-bottom:5px;">Aquatic Habitat Concerns</div>';
@@ -228,485 +238,507 @@ function renderHabitatFilterBar() {
     subWrap.appendChild(makeTier1Btn("ELEVATED_WATER_TEMP", "↳ " + rcs["ELEVATED_WATER_TEMP"].label));
     aquaBox.appendChild(subWrap);
   }
-  upperSplit.appendChild(aquaBox);
-  tier1Wrap.appendChild(upperSplit);
-
-  if (rcs[activePrimaryRc]) {
-    var rcObj = rcs[activePrimaryRc];
-    var critBox = document.createElement("div");
-    critBox.style.cssText = "margin-top:8px; padding:7px 10px; background:#ffffff; border-left:4px solid #15803d; border-radius:4px; font-size:0.77rem; color:#1f2937; line-height:1.35;";
-    critBox.innerHTML =
-      '<div><strong>Hierarchy:</strong> ' + (rcObj.category || "Animal Category") + ' &rarr; <em>' + (rcObj.upperTier || "") + '</em></div>' +
-      (rcObj.objective ? '<div style="margin-top:2px;"><strong>Objective:</strong> ' + rcObj.objective + '</div>' : '') +
-      (rcObj.criteria ? '<div style="margin-top:2px;"><strong>Planning Criteria:</strong> ' + rcObj.criteria + '</div>' : '');
-    tier1Wrap.appendChild(critBox);
-  }
-  bar.appendChild(tier1Wrap);
-  // Tier 2: Secondary Resource Concerns (Multi-Select — Animal, Plant, Water, Soil, Air)
-  var tier2Wrap = document.createElement("div");
-  tier2Wrap.style.cssText = "margin-bottom:10px; padding:10px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px;";
-  tier2Wrap.innerHTML = '<div style="font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; color:#1e3a8a; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tier 2 &mdash; Secondary Resource Concerns (May 2026 Official List &mdash; Optional Multi-Select)</div>';
-  var tier2Grid = document.createElement("div");
-  tier2Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:6px;";
-
-  Object.keys(secRcs).forEach(function (key) {
-    var isPrimary = activePrimaryRc === key;
-    var isSelected = activeSecondaryRcs.indexOf(key) !== -1;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.disabled = isPrimary;
-    btn.textContent = (isSelected ? "☑ " : "☐ ") + secRcs[key].label;
-    btn.style.cssText = isPrimary
-      ? "width:100%; padding:6px 8px; border-radius:6px; border:1px dashed #93c5fd; background:#e2e8f0; color:#64748b; font-size:0.74rem; font-weight:600; cursor:not-allowed; text-align:left;"
-      : isSelected
-        ? "width:100%; padding:6px 8px; border-radius:6px; border:2px solid #1d4ed8; background:#1d4ed8; color:#ffffff; font-size:0.74rem; font-weight:700; cursor:pointer; text-align:left;"
-        : "width:100%; padding:6px 8px; border-radius:6px; border:1px solid #93c5fd; background:#ffffff; color:#1e3a8a; font-size:0.74rem; font-weight:600; cursor:pointer; text-align:left;";
-    btn.onclick = function () { toggleSecondaryRcFilter(key); };
-    tier2Grid.appendChild(btn);
-  });
-  tier2Wrap.appendChild(tier2Grid);
-  bar.appendChild(tier2Wrap);
-  // Tier 3: Finer Filter — NRCS Official Land Use Designations (NPPH Part 600)
-  var tier3Wrap = document.createElement("div");
-  tier3Wrap.style.cssText = "padding:10px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;";
-  tier3Wrap.innerHTML = '<div style="font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tier 3 &mdash; NRCS Official Land Use Designation (NPPH Part 600 &mdash; Optional Filter)</div>';
-
-  function makeTier3Btn(key) {
-    var isActive = activeHabitatFilter === key;
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = (key === "ALL") ? "🔄 Reset Land Use Filter (Show All 11 Practices)" : systems[key].label;
-    btn.style.cssText = isActive
-      ? "width:100%; padding:7px 9px; border-radius:6px; border:2px solid #334155; background:#334155; color:#ffffff; font-size:0.75rem; font-weight:700; cursor:pointer; text-align:left;"
-      : "width:100%; padding:7px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:0.75rem; font-weight:600; cursor:pointer; text-align:left;";
-    btn.onclick = function () { setHabitatFilter(key); };
-    return btn;
-  }
-
-  // Highlighted half-width "Reset Land Use Filter" button on top
-  if (systems["ALL"]) {
-    var allLuRow = document.createElement("div");
-    allLuRow.style.cssText = "margin-bottom:8px;";
-    var tier3ResetBtn = makeTier3Btn("ALL");
-    var isLuAllActive = activeHabitatFilter === "ALL";
-    tier3ResetBtn.style.cssText = isLuAllActive
-      ? "width:50%; min-width:260px; padding:7px 9px; border-radius:6px; border:2px solid #14532d; background:#14532d; color:#ffffff; font-size:0.76rem; font-weight:700; cursor:pointer; text-align:left;"
-      : "width:50%; min-width:260px; padding:7px 9px; border-radius:6px; border:2px solid #15803d; background:#dcfce7; color:#14532d; font-size:0.76rem; font-weight:700; cursor:pointer; text-align:left;";
-    allLuRow.appendChild(tier3ResetBtn);
-    tier3Wrap.appendChild(allLuRow);
-  }
-
-  var tier3Grid = document.createElement("div");
-  tier3Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:6px;";
-
-  Object.keys(systems).forEach(function (key) {
-    if (key === "ALL") return;
-    tier3Grid.appendChild(makeTier3Btn(key));
-  });
-  tier3Wrap.appendChild(tier3Grid);
-  bar.appendChild(tier3Wrap);
+upperSplit.appendChild(aquaBox);
+tier1Wrap.appendChild(upperSplit);
+if (rcs[activePrimaryRc]) {
+var rcObj = rcs[activePrimaryRc];
+var critBox = document.createElement("div");
+critBox.style.cssText = "margin-top:8px; padding:7px 10px; background:#ffffff; border-left:4px solid #15803d; border-radius:4px; font-size:0.77rem; color:#1f2937; line-height:1.35;";
+critBox.innerHTML =
+'Hierarchy: ' + (rcObj.category || "Animal Category") + ' → ' + (rcObj.upperTier || "") + '' +
+(rcObj.objective ? 'Objective: ' + rcObj.objective + '' : '') +
+(rcObj.criteria ? 'Planning Criteria: ' + rcObj.criteria + '' : '');
+tier1Wrap.appendChild(critBox);
 }
-
-function renderPracticeCards() {
-  var container = document.getElementById("practice-selector");
-  container.innerHTML = "";
-  var rcs = getPrimaryRcMap();
-  var secRcs = getSecondaryRcMap();
-  var primaryCodes = (rcs && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].codes : null;
-  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : null;
-  var habitatCodes = (landUseMap && landUseMap[activeHabitatFilter]) ? landUseMap[activeHabitatFilter].codes : null;
-
-    var count = 0;
-    Object.values(PRACTICES).forEach(function (practice) {
-    if (primaryCodes && primaryCodes.indexOf(practice.code) === -1) return;
-    if (habitatCodes && habitatCodes.indexOf(practice.code) === -1) return;
-    count++;
-    var matchedSecondary = activeSecondaryRcs.filter(function (rcKey) {
-  return secRcs[rcKey] && secRcs[rcKey].codes.indexOf(practice.code) !== -1;
+bar.appendChild(tier1Wrap);
+// Tier 2: Secondary Resource Concerns
+var tier2Wrap = document.createElement("div");
+tier2Wrap.style.cssText = "margin-bottom:10px; padding:10px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px;";
+tier2Wrap.innerHTML = 'Tier 2 — Secondary Resource Concerns (May 2026 Official List — Optional Multi-Select)';
+var tier2Grid = document.createElement("div");
+tier2Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:6px;";
+Object.keys(secRcs).forEach(function (key) {
+var isPrimary = activePrimaryRc === key;
+var isSelected = activeSecondaryRcs.indexOf(key) !== -1;
+var btn = document.createElement("button");
+btn.type = "button";
+btn.disabled = isPrimary;
+btn.textContent = (isSelected ? "☑ " : "☐ ") + secRcs[key].label;
+btn.style.cssText = isPrimary
+? "width:100%; padding:6px 8px; border-radius:6px; border:1px dashed #93c5fd; background:#e2e8f0; color:#64748b; font-size:0.74rem; font-weight:600; cursor:not-allowed; text-align:left;"
+: isSelected
+? "width:100%; padding:6px 8px; border-radius:6px; border:2px solid #1d4ed8; background:#1d4ed8; color:#ffffff; font-size:0.74rem; font-weight:700; cursor:pointer; text-align:left;"
+: "width:100%; padding:6px 8px; border-radius:6px; border:1px solid #93c5fd; background:#ffffff; color:#1e3a8a; font-size:0.74rem; font-weight:600; cursor:pointer; text-align:left;";
+btn.onclick = function () { toggleSecondaryRcFilter(key); };
+tier2Grid.appendChild(btn);
 });
-
-    var secBadgeHtml = matchedSecondary.length > 0
-      ? '<div style="margin-top:6px; font-size:0.73rem; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; padding:2px 6px;">+ Addresses ' + matchedSecondary.length + ' Secondary RC' + (matchedSecondary.length > 1 ? 's' : '') + '</div>'
-      : '';
-
-    var card = document.createElement("div");
-    card.className = "practice-card";
-    card.onclick = function () { startPractice(practice.code); };
-    card.innerHTML =
-      '<span class="practice-code">CPS ' + practice.code + '</span>' +
-      '<h3>' + practice.name + '</h3>' +
-      '<p>' + practice.category + '</p>' +
-      secBadgeHtml;
-    container.appendChild(card);
-  });
-
-  if (count === 0) {
-    container.innerHTML = '<div class="node-stop" style="grid-column:1/-1;"><strong>No Practices Match This Combination:</strong> Try resetting Tier 3 to <em>All Active CPS</em> or selecting a broader Primary Resource Concern.</div>';
-  }
+tier2Wrap.appendChild(tier2Grid);
+bar.appendChild(tier2Wrap);
+// Tier 3: NRCS Official Land Use Designations
+var tier3Wrap = document.createElement("div");
+tier3Wrap.style.cssText = "padding:10px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;";
+tier3Wrap.innerHTML = 'Tier 3 — NRCS Official Land Use Designation (NPPH Part 600 — Optional Filter)';
+function makeTier3Btn(key) {
+var isActive = activeHabitatFilter === key;
+var btn = document.createElement("button");
+btn.type = "button";
+btn.textContent = (key === "ALL") ? "🔄 Reset Land Use Filter (Show All 11 Practices)" : systems[key].label;
+btn.style.cssText = isActive
+? "width:100%; padding:7px 9px; border-radius:6px; border:2px solid #334155; background:#334155; color:#ffffff; font-size:0.75rem; font-weight:700; cursor:pointer; text-align:left;"
+: "width:100%; padding:7px 9px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:0.75rem; font-weight:600; cursor:pointer; text-align:left;";
+btn.onclick = function () { setHabitatFilter(key); };
+return btn;
+}
+if (systems["ALL"]) {
+var allLuRow = document.createElement("div");
+allLuRow.style.cssText = "margin-bottom:8px;";
+var tier3ResetBtn = makeTier3Btn("ALL");
+var isLuAllActive = activeHabitatFilter === "ALL";
+tier3ResetBtn.style.cssText = isLuAllActive
+? "width:50%; min-width:260px; padding:7px 9px; border-radius:6px; border:2px solid #14532d; background:#14532d; color:#ffffff; font-size:0.76rem; font-weight:700; cursor:pointer; text-align:left;"
+: "width:50%; min-width:260px; padding:7px 9px; border-radius:6px; border:2px solid #15803d; background:#dcfce7; color:#14532d; font-size:0.76rem; font-weight:700; cursor:pointer; text-align:left;";
+allLuRow.appendChild(tier3ResetBtn);
+tier3Wrap.appendChild(allLuRow);
+}
+var tier3Grid = document.createElement("div");
+tier3Grid.style.cssText = "display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:6px;";
+Object.keys(systems).forEach(function (key) {
+if (key === "ALL") return;
+tier3Grid.appendChild(makeTier3Btn(key));
+});
+tier3Wrap.appendChild(tier3Grid);
+bar.appendChild(tier3Wrap);
+}
+function renderPracticeCards() {
+var container = document.getElementById("practice-selector");
+container.innerHTML = "";
+var rcs = getPrimaryRcMap();
+var secRcs = getSecondaryRcMap();
+var primaryCodes = (rcs && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].codes : null;
+var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : null;
+var habitatCodes = (landUseMap && landUseMap[activeHabitatFilter]) ? landUseMap[activeHabitatFilter].codes : null;
+var count = 0;
+Object.values(PRACTICES).forEach(function (practice) {
+if (primaryCodes && primaryCodes.indexOf(practice.code) === -1) return;
+if (habitatCodes && habitatCodes.indexOf(practice.code) === -1) return;
+count++;
+var matchedSecondary = activeSecondaryRcs.filter(function (rcKey) {
+return secRcs[rcKey] && secRcs[rcKey].codes.indexOf(practice.code) !== -1;
+});
+var secBadgeHtml = matchedSecondary.length > 0
+? '+ Addresses ' + matchedSecondary.length + ' Secondary RC' + (matchedSecondary.length > 1 ? 's' : '') + ''
+: '';
+var card = document.createElement("div");
+card.className = "practice-card";
+card.onclick = function () { startPractice(practice.code); };
+card.innerHTML =
+'CPS ' + practice.code + '' +
+'' + practice.name + '' +
+'' + practice.category + '' +
+secBadgeHtml;
+container.appendChild(card);
+});
+if (count === 0) {
+container.innerHTML = 'No Practices Match This Combination: Try resetting Tier 3 to All Active CPS or selecting a broader Primary Resource Concern.';
+}
 }
 function startPractice(code) {
-  currentPracticeCode = code;
-  var practice = PRACTICES[code];
-  stepHistory = [];
-  currentNodeId = practice.startNode;
-
-  var filterBar = document.getElementById("habitat-filter-bar");
-  if (filterBar) filterBar.classList.add("hidden");
-
-  document.getElementById("practice-selector").classList.add("hidden");
-  document.getElementById("flow-container").classList.remove("hidden");
-  renderCappDrawer(code);
-  var rcs = getPrimaryRcMap();
-  var secRcs = getSecondaryRcMap();
-  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : {};
-
-  var primaryLabel = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc])
-    ? rcs[activePrimaryRc].label
-    : "All Animal Habitat Concerns (Unfiltered)";
-
-  var secondaryLabels = activeSecondaryRcs.map(function (k) {
-    return secRcs[k] ? secRcs[k].label : k;
-  });
-
-  var landUseLabel = (activeHabitatFilter !== "ALL" && landUseMap && landUseMap[activeHabitatFilter])
-    ? landUseMap[activeHabitatFilter].label
-    : "All NRCS Land Uses (Unfiltered)";
-
-  // 1. Practice Title & Source Bar
-  var headerBarHtml =
-    '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:8px; padding-bottom:10px; border-bottom:2px solid #e2e8f0;">' +
-      '<div style="font-size:1.25rem; font-weight:800; color:#14532d; letter-spacing:-0.01em;">CPS ' + practice.code + ' &mdash; ' + practice.name + '</div>' +
-      '<div style="font-size:0.78rem; font-weight:600; color:#475569; background:#f1f5f9; padding:3px 9px; border-radius:999px;">' + practice.source + '</div>' +
-    '</div>';
-
-  // 2. 3-Column Client Planning Context Grid (Primary RC, Secondary RCs, Land Use)
-  var secContentHtml = secondaryLabels.length > 0
-    ? secondaryLabels.map(function (lbl) {
-        return '<span style="display:inline-block; background:#dbeafe; color:#1e3a8a; font-size:0.75rem; font-weight:700; padding:2px 7px; border-radius:4px; margin:2px 4px 2px 0;">' + lbl + '</span>';
-      }).join("")
-    : '<span style="font-size:0.80rem; color:#64748b; font-style:italic;">None selected</span>';
-
-  var triageGridHtml =
-    '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:10px;">' +
-      '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-left:4px solid #15803d; border-radius:6px; padding:8px 10px;">' +
-        '<div style="font-size:0.68rem; font-weight:800; color:#166534; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px;">Primary Resource Concern</div>' +
-        '<div style="font-size:0.83rem; font-weight:700; color:#14532d; line-height:1.3;">' + primaryLabel + '</div>' +
-      '</div>' +
-      '<div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #1d4ed8; border-radius:6px; padding:8px 10px;">' +
-        '<div style="font-size:0.68rem; font-weight:800; color:#1e40af; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px;">Secondary Resource Concern(s)</div>' +
-        '<div style="line-height:1.3;">' + secContentHtml + '</div>' +
-      '</div>' +
-      '<div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #475569; border-radius:6px; padding:8px 10px;">' +
-        '<div style="font-size:0.68rem; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:3px;">Selected NRCS Land Use</div>' +
-        '<div style="font-size:0.83rem; font-weight:700; color:#0f172a; line-height:1.3;">' + landUseLabel + '</div>' +
-      '</div>' +
-    '</div>';
-
-  // 3. Non-Selectable Alternative Practices Note
-  var altBannerHtml = "";
-  if (practice.supportingPractices) {
-    var altKeys = Object.keys(practice.supportingPractices).filter(function (g) {
-      return /Alternatives$/i.test(g.trim());
-    });
-    if (altKeys.length > 0) {
-      var altBadges = altKeys.map(function (g) {
-        var pills = practice.supportingPractices[g].map(function (p) {
-          return '<span style="display:inline-block; background:#ffffff; border:1px dashed #94a3b8; border-radius:4px; padding:2px 8px; margin:2px 5px 2px 0; font-size:0.76rem; font-weight:600; color:#475569; cursor:default; user-select:none;">' + p + '</span>';
-        }).join("");
-        return '<div style="margin-top:4px;"><span style="font-size:0.75rem; font-weight:700; color:#78350f;">' + g + ': </span>' + pills + '</div>';
-      }).join("");
-
-      altBannerHtml =
-        '<div style="margin-top:10px; padding:8px 11px; background:#fffbeb; border:1px solid #fde68a; border-left:4px solid #d97706; border-radius:6px;">' +
-          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px;">' +
-            '<span style="font-size:0.76rem; font-weight:800; color:#92400e; text-transform:uppercase; letter-spacing:0.03em;">&#8505;&#65039; Alternative Practices to Consider</span>' +
-            '<span style="font-size:0.72rem; font-style:italic; color:#92400e;">Reference note only (not selectable here &mdash; use &ldquo;&larr; All Practices&rdquo; to switch)</span>' +
-          '</div>' +
-          altBadges +
-        '</div>';
-    }
-  }
+currentPracticeCode = code;
+var practice = PRACTICES[code];
+stepHistory = [];
+currentNodeId = practice.startNode;
+var filterBar = document.getElementById("habitat-filter-bar");
+if (filterBar) filterBar.classList.add("hidden");
+document.getElementById("practice-selector").classList.add("hidden");
+document.getElementById("flow-container").classList.remove("hidden");
+// Show & hydrate the FY27 National CAPP Drawer
+var cappDrawer = document.getElementById("capp-drawer");
+if (cappDrawer) cappDrawer.classList.remove("hidden");
+renderCappDrawer(code);
+var rcs = getPrimaryRcMap();
+var secRcs = getSecondaryRcMap();
+var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : {};
+var primaryLabel = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc])
+? rcs[activePrimaryRc].label
+: "All Animal Habitat Concerns (Unfiltered)";
+var secondaryLabels = activeSecondaryRcs.map(function (k) {
+return secRcs[k] ? secRcs[k].label : k;
+});
+var landUseLabel = (activeHabitatFilter !== "ALL" && landUseMap && landUseMap[activeHabitatFilter])
+? landUseMap[activeHabitatFilter].label
+: "All NRCS Land Uses (Unfiltered)";
+// 1. Practice Title & Source Bar
+var headerBarHtml =
+'' +
+'CPS ' + practice.code + ' — ' + practice.name + '' +
+'' + practice.source + '' +
+'';
+// 2. 3-Column Client Planning Context Grid
+var secContentHtml = secondaryLabels.length > 0
+? secondaryLabels.map(function (lbl) {
+return '' + lbl + '';
+}).join("")
+: 'None selected';
+var triageGridHtml =
+'' +
+'' +
+'Primary Resource Concern' +
+'' + primaryLabel + '' +
+'' +
+'' +
+'Secondary Resource Concern(s)' +
+'' + secContentHtml + '' +
+'' +
+'' +
+'Selected NRCS Land Use' +
+'' + landUseLabel + '' +
+'' +
+'';
+// 3. Non-Selectable Alternative Practices Note
+var altBannerHtml = "";
+if (practice.supportingPractices) {
+var altKeys = Object.keys(practice.supportingPractices).filter(function (g) {
+return /Alternatives$/i.test(g.trim());
+});
+if (altKeys.length > 0) {
+var altBadges = altKeys.map(function (g) {
+var pills = practice.supportingPractices[g].map(function (p) {
+return '' + p + '';
+}).join("");
+return '' + g + ': ' + pills + '';
+}).join("");
+altBannerHtml =
+'' +
+'' +
+'ℹ️ Alternative Practices to Consider' +
+'Reference note only (not selectable here — use “← All Practices” to switch)' +
+'' +
+altBadges +
+'';
+}
+}
+document.getElementById("practice-header").innerHTML = headerBarHtml + triageGridHtml + altBannerHtml;
+renderNode();
+}
+function renderNode() {
+var practice = PRACTICES[currentPracticeCode];
+var node = practice.nodes[currentNodeId];
+var stage = document.getElementById("flowchart-stage");
+stage.innerHTML = "";
+// Render completed steps as compact history breadcrumbs
+stepHistory.forEach(function (step) {
+var crumb = document.createElement("div");
+crumb.className = "history-step";
+crumb.innerHTML = '' + step.question + ' → ' + step.answer + '';
+stage.appendChild(crumb);
+});
+// Render active flowchart node
+var wrapper = document.createElement("div");
+wrapper.className = "flow-node";
+if (node.type === "stop") {
+wrapper.innerHTML =
+'' +
+'🛑 ' + node.title + '' +
+'' + node.text + '' +
+(node.altPractice ? 'Recommended Alternative: ' + node.altPractice + '' : '') +
+'';
+} else if (node.type === "result") {
+var supportHtml = "";
+if (practice.supportingPractices) {
+var nonAltKeys = Object.keys(practice.supportingPractices).filter(function (grp) {
+return !/Alternatives$/i.test(grp.trim());
+});
+if (nonAltKeys.length > 0) {
+supportHtml = 'Supporting & Facilitating Practices:';
+nonAltKeys.forEach(function (grp) {
+supportHtml += '' + grp + ': ' + practice.supportingPractices[grp].join(", ") + '';
+});
+supportHtml += '';
+}
+}
+var stateGuardrailHtml = "";
+if (node.stateGuardrail) {
+stateGuardrailHtml =
+'' +
+'⚠️ State Technical Guardrail: ' + node.stateGuardrail +
+'';
+}
+var stateNoteHtml = "";
+if (node.stateNote) {
+stateNoteHtml =
+'' +
+'📋 State Cost-List Note: ' + node.stateNote +
+'';
+}
+wrapper.innerHTML =
+'' +
+'✅ ' + node.title + '' +
+'CAPP Narrative: ' + (node.capp || practice.cappCode) + '' +
+stateGuardrailHtml +
+stateNoteHtml +
+'Required Criteria & Specs: ' + node.criteria + '' +
+'Operation & Maintenance (O&M): ' + node.om + '' +
+supportHtml +
+'';
+} else {
+var badgeClass = "badge-black";
+var badgeLabel = "◆ Pre-Condition Gate";
+if (node.type === "capp") { badgeClass = "badge-yellow"; badgeLabel = "🟡 CAPP Narrative Gate"; }
+if (node.type === "scenario") { badgeClass = "badge-blue"; badgeLabel = "🔷 Payment Scenario Gate"; }
+var optsHtml = '';
+var visibleCount = 0;
+node.options.forEach(function (opt, idx) {
+if (opt.disabledInState) return;
+visibleCount++;
+optsHtml += '' + opt.label + '';
+});
+if (visibleCount === 0) {
+optsHtml += 'No Active Scenarios in Selected State: All scenarios under this gate are disabled in the active State Profile.';
+}
+optsHtml += '';
+wrapper.innerHTML =
+'' +
+'' + badgeLabel + '' +
+'' + node.question + '' +
+(node.hint ? '' + node.hint + '' : '') +
+optsHtml +
+'';
+}
+stage.appendChild(wrapper);
+document.getElementById("btn-back").disabled = (stepHistory.length === 0);
+}
+function selectOption(optionIndex) {
+var practice = PRACTICES[currentPracticeCode];
+var node = practice.nodes[currentNodeId];
+var chosen = node.options[optionIndex];
+stepHistory.push({
+nodeId: currentNodeId,
+question: node.question,
+answer: chosen.label
+});
+currentNodeId = chosen.next;
+renderNode();
+}
+function goBack() {
+if (stepHistory.length === 0) return;
+var last = stepHistory.pop();
+currentNodeId = last.nodeId;
+renderNode();
+}
+function restartFlow() {
+if (!currentPracticeCode) return;
+startPractice(currentPracticeCode);
+}
+function backToMenu() {
+currentPracticeCode = null;
+currentNodeId = null;
+stepHistory = [];
+document.getElementById("flow-container").classList.add("hidden");
+var cappDrawer = document.getElementById("capp-drawer");
+if (cappDrawer) cappDrawer.classList.add("hidden");
+var filterBar = document.getElementById("habitat-filter-bar");
+if (filterBar) filterBar.classList.remove("hidden");
+document.getElementById("practice-selector").classList.remove("hidden");
+renderPracticeCards();
 }
 // ============================================================================
-// FY27 National CAPP Drawer Renderer & One-Click Copy Utility (app.js)
+// FY27 National CAPP Drawer Renderer & One-Click Copy Utility
 // Requires: data-capp.js (CAPP_DATA, CAPP_LAND_USES)
 // ============================================================================
-
-let currentCappState = {
-  practiceCode: null,
-  landUse: "ALL",
-  narrativeCode: null
-};
-
 function renderCappDrawer(practiceCode, selectedLandUse = "ALL", selectedNarrative = null) {
-  const container = document.getElementById("capp-drawer-body");
-  if (!container) return;
-
-  const codeStr = String(practiceCode);
-  const practice = (typeof CAPP_DATA !== "undefined") ? CAPP_DATA[codeStr] : null;
-
-  if (!practice) {
-    container.innerHTML = `
-      <div class="capp-empty">
-        No FY27 CAPP matrix data available for <strong>CPS-${codeStr}</strong>.
-      </div>`;
-    return;
-  }
-
-  const narrativeCodes = Object.keys(practice.narratives);
-  const activeNarrativeCode = (selectedNarrative && practice.narratives[selectedNarrative])
-    ? selectedNarrative
-    : narrativeCodes[0];
-
-  currentCappState = {
-    practiceCode: codeStr,
-    landUse: selectedLandUse,
-    narrativeCode: activeNarrativeCode
-  };
-
-  const narrative = practice.narratives[activeNarrativeCode];
-
-  const rows = narrative.concerns
-    .map(item => {
-      const score = selectedLandUse === "ALL"
-        ? Math.max(...Object.values(item.scores))
-        : item.scores[selectedLandUse];
-      return { ...item, displayScore: score };
-    })
-    .filter(item => item.displayScore !== undefined)
-    .sort((a, b) => b.displayScore - a.displayScore);
-
-  const getBadgeClass = (val) => {
-    if (val >= 40) return "capp-score-high";
-    if (val >= 20) return "capp-score-med";
-    if (val > 0)   return "capp-score-low";
-    return "capp-score-zero";
-  };
-
-  container.innerHTML = `
-    <div class="capp-toolbar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
-      <div class="capp-narrative-tabs" role="tablist" style="display:flex; flex-wrap:wrap; gap:0.4rem;">
-        ${narrativeCodes.map(nCode => `
-          <button type="button"
-            class="capp-tab ${nCode === activeNarrativeCode ? "active" : ""}"
-            onclick="renderCappDrawer('${codeStr}', '${selectedLandUse}', '${nCode}')">
-            <strong>${nCode}</strong> — ${practice.narratives[nCode].title}
-          </button>
-        `).join("")}
-      </div>
-
-      <div class="capp-actions" style="display:flex; align-items:center; gap:0.5rem;">
-        <label class="capp-landuse-filter" style="display:flex; align-items:center; gap:0.4rem; font-size:0.875rem;">
-          <span>Land Use:</span>
-          <select onchange="renderCappDrawer('${codeStr}', this.value, '${activeNarrativeCode}')">
-            <option value="ALL" ${selectedLandUse === "ALL" ? "selected" : ""}>All Land Uses (Max Score)</option>
-            ${CAPP_LAND_USES.map(lu => `
-              <option value="${lu}" ${selectedLandUse === lu ? "selected" : ""}>${lu}</option>
-            `).join("")}
-          </select>
-        </label>
-
-        <button type="button" id="btn-copy-capp" class="capp-copy-btn" onclick="copyCappSummary(this)">
-          Copy CAPP Table
-        </button>
-      </div>
-    </div>
-
-    <div class="capp-narrative-desc" style="margin-bottom:0.75rem; padding:0.65rem 0.85rem; border-radius:6px; background:rgba(0,0,0,0.03); font-size:0.9rem;">
-      <strong>Narrative ${activeNarrativeCode} (${practice.name}):</strong> ${narrative.description}
-    </div>
-
-    ${rows.length === 0
-      ? `<p class="capp-empty">No positive CAPP scores for <strong>${selectedLandUse}</strong> under Narrative <strong>${activeNarrativeCode}</strong>.</p>`
-      : `<div style="overflow-x:auto;">
-          <table class="capp-table" style="width:100%; border-collapse:collapse;">
-            <thead>
-              <tr>
-                <th style="text-align:left; padding:0.5rem;">Resource Concern Component</th>
-                <th style="text-align:left; padding:0.5rem;">Resource Concern &amp; Category</th>
-                <th style="text-align:right; padding:0.5rem; white-space:nowrap;">
-                  ${selectedLandUse === "ALL" ? "Max CAPP" : selectedLandUse}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map(r => `
-                <tr>
-                  <td style="padding:0.5rem; vertical-align:top;"><strong>${r.component}</strong></td>
-                  <td style="padding:0.5rem; vertical-align:top;">
-                    <div>${r.concern}</div>
-                    <small style="opacity:0.75;">${r.category}</small>
-                  </td>
-                  <td style="padding:0.5rem; text-align:right; vertical-align:top;">
-                    <span class="capp-badge ${getBadgeClass(r.displayScore)}">${r.displayScore}</span>
-                  </td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>`
-    }
-  `;
+const container = document.getElementById("capp-drawer-body");
+if (!container) return;
+const codeStr = String(practiceCode);
+const practice = (typeof CAPP_DATA !== "undefined") ? CAPP_DATA[codeStr] : null;
+if (!practice) {
+container.innerHTML =  <div class="capp-empty"> No FY27 CAPP matrix data available for <strong>CPS-${codeStr}</strong>. </div>;
+return;
 }
+const narrativeCodes = Object.keys(practice.narratives);
+const activeNarrativeCode = (selectedNarrative && practice.narratives[selectedNarrative])
+? selectedNarrative
+: narrativeCodes[0];
+currentCappState = {
+practiceCode: codeStr,
+landUse: selectedLandUse,
+narrativeCode: activeNarrativeCode
+};
+const narrative = practice.narratives[activeNarrativeCode];
+const rows = narrative.concerns
+.map(item => {
+const score = selectedLandUse === "ALL"
+? Math.max(...Object.values(item.scores))
+: item.scores[selectedLandUse];
+return { ...item, displayScore: score };
+})
+.filter(item => item.displayScore !== undefined)
+.sort((a, b) => b.displayScore - a.displayScore);
+const getBadgeClass = (val) => {
+if (val >= 40) return "capp-score-high";
+if (val >= 20) return "capp-score-med";
+if (val > 0)   return "capp-score-low";
+return "capp-score-zero";
+};
+const landUsesList = (typeof CAPP_LAND_USES !== "undefined") ? CAPP_LAND_USES : [];
+container.innerHTML = <div class="capp-toolbar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.75rem;"> <div class="capp-narrative-tabs" role="tablist" style="display:flex; flex-wrap:wrap; gap:0.4rem;"> ${narrativeCodes.map(nCode =>
+<button type="button"
+class="capp-tab ${nCode === activeNarrativeCode ? "active" : ""}"
+onclick="renderCappDrawer('${codeStr}', '${selectedLandUse}', '${nCode}')">
+${nCode} — ${practice.narratives[nCode].title}
 
+`).join("")}
+Copy CAPP Table
+
+
+Narrative ${activeNarrativeCode} (${practice.name}): ${narrative.description}
+${rows.length === 0
+? <p class="capp-empty">No positive CAPP scores for <strong>${selectedLandUse}</strong> under Narrative <strong>${activeNarrativeCode}</strong>.</p>
+: `
+${rows.map(r => `
+`).join("")}
+
+Resource Concern Component	Resource Concern & Category	${selectedLandUse === "ALL" ? "Max CAPP" : selectedLandUse}
+${r.component}		
+
+};
+}
 function copyCappSummary(btnEl) {
-  const { practiceCode, landUse, narrativeCode } = currentCappState;
-  const practice = CAPP_DATA?.[practiceCode];
-  const narrative = practice?.narratives?.[narrativeCode];
-  if (!practice || !narrative) return;
-
-  const rows = narrative.concerns
-    .map(item => ({
-      component: item.component,
-      concern: item.concern,
-      score: landUse === "ALL" ? Math.max(...Object.values(item.scores)) : item.scores[landUse]
-    }))
-    .filter(item => item.score !== undefined)
-    .sort((a, b) => b.score - a.score);
-
-  const header = `FY27 CAPP Values — CPS-${practiceCode}: ${practice.name} | Narrative ${narrativeCode}: ${narrative.title} | Land Use: ${landUse === "ALL" ? "All Land Uses (Max)" : landUse}`;
-  const lines = rows.map(r => `• ${r.component} (${r.concern}): ${r.score}`);
-  const clipboardText = [header, narrative.description, "", ...lines].join("\n");
-
-  navigator.clipboard.writeText(clipboardText).then(() => {
-    if (!btnEl) return;
-    const originalLabel = btnEl.textContent;
-    btnEl.textContent = "Copied!";
-    btnEl.disabled = true;
-    setTimeout(() => {
-      btnEl.textContent = originalLabel;
-      btnEl.disabled = false;
-    }, 1800);
-  }).catch(() => {
-    alert("Unable to copy to clipboard. Please check browser permissions.");
-  });
+const { practiceCode, landUse, narrativeCode } = currentCappState;
+const practice = (typeof CAPP_DATA !== "undefined") ? CAPP_DATA[practiceCode] : null;
+const narrative = practice && practice.narratives ? practice.narratives[narrativeCode] : null;
+if (!practice || !narrative) return;
+const rows = narrative.concerns
+.map(item => ({
+component: item.component,
+concern: item.concern,
+score: landUse === "ALL" ? Math.max(...Object.values(item.scores)) : item.scores[landUse]
+}))
+.filter(item => item.score !== undefined)
+.sort((a, b) => b.score - a.score);
+const header = FY27 CAPP Values — CPS-${practiceCode}: ${practice.name} | Narrative ${narrativeCode}: ${narrative.title} | Land Use: ${landUse === "ALL" ? "All Land Uses (Max)" : landUse};
+const lines = rows.map(r => • ${r.component} (${r.concern}): ${r.score});
+const clipboardText = [header, narrative.description, "", ...lines].join("\n");
+navigator.clipboard.writeText(clipboardText).then(() => {
+if (!btnEl) return;
+const originalLabel = btnEl.textContent;
+btnEl.textContent = "Copied!";
+btnEl.disabled = true;
+setTimeout(() => {
+btnEl.textContent = originalLabel;
+btnEl.disabled = false;
+}, 1800);
+}).catch(() => {
+alert("Unable to copy to clipboard. Please check browser permissions.");
+});
 }
-
 // ==========================================
 // PIN-PROTECTED ADMINISTRATOR PANEL LOGIC
 // ==========================================
 function openAdminModal() {
-  var modal = document.getElementById("admin-modal");
-  if (!modal) return;
-  modal.classList.remove("hidden");
-  document.getElementById("admin-pin-input").value = "";
-  document.getElementById("admin-pin-error").textContent = "";
+var modal = document.getElementById("admin-modal");
+if (!modal) return;
+modal.classList.remove("hidden");
+document.getElementById("admin-pin-input").value = "";
+document.getElementById("admin-pin-error").textContent = "";
 }
-
 function closeAdminModal() {
-  var modal = document.getElementById("admin-modal");
-  if (modal) modal.classList.add("hidden");
+var modal = document.getElementById("admin-modal");
+if (modal) modal.classList.add("hidden");
 }
-
 function verifyAdminPin() {
-  var entered = document.getElementById("admin-pin-input").value.trim();
-  var expected = (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.adminPin) ? FISCAL_YEAR_CONFIG.adminPin : "2027";
-  if (entered !== expected) {
-    document.getElementById("admin-pin-error").textContent = "Incorrect PIN. Please try again.";
-    return;
-  }
-  document.getElementById("admin-pin-gate").classList.add("hidden");
-  document.getElementById("admin-controls").classList.remove("hidden");
-  populateAdminDropdowns();
+var entered = document.getElementById("admin-pin-input").value.trim();
+var expected = (typeof FISCAL_YEAR_CONFIG !== "undefined" && FISCAL_YEAR_CONFIG.adminPin) ? FISCAL_YEAR_CONFIG.adminPin : "2027";
+if (entered !== expected) {
+document.getElementById("admin-pin-error").textContent = "Incorrect PIN. Please try again.";
+return;
 }
-
+document.getElementById("admin-pin-gate").classList.add("hidden");
+document.getElementById("admin-controls").classList.remove("hidden");
+populateAdminDropdowns();
+}
 function populateAdminDropdowns() {
-  document.getElementById("admin-fy-input").value = FISCAL_YEAR_CONFIG.fiscalYearLabel || "FY 2027";
-
-  var stSelect = document.getElementById("admin-state-select");
-  stSelect.innerHTML = "";
-  Object.keys(FISCAL_YEAR_CONFIG.stateProfiles).forEach(function (code) {
-    var opt = document.createElement("option");
-    opt.value = code;
-    opt.textContent = FISCAL_YEAR_CONFIG.stateProfiles[code].label;
-    if (code === activeStateCode) opt.selected = true;
-    stSelect.appendChild(opt);
-  });
-
-  var scSelect = document.getElementById("admin-scenario-select");
-  scSelect.innerHTML = "";
-  var sourceList = BASE_SCENARIOS_CLONE || SCENARIOS || [];
-  sourceList.forEach(function (sc) {
-    var opt = document.createElement("option");
-    opt.value = sc.id;
-    opt.textContent = "CPS " + sc.code + " | Scen " + sc.scenarioNum + " - " + sc.name;
-    scSelect.appendChild(opt);
-  });
-
-  loadAdminScenarioFields();
+document.getElementById("admin-fy-input").value = FISCAL_YEAR_CONFIG.fiscalYearLabel || "FY 2027";
+var stSelect = document.getElementById("admin-state-select");
+stSelect.innerHTML = "";
+Object.keys(FISCAL_YEAR_CONFIG.stateProfiles).forEach(function (code) {
+var opt = document.createElement("option");
+opt.value = code;
+opt.textContent = FISCAL_YEAR_CONFIG.stateProfiles[code].label;
+if (code === activeStateCode) opt.selected = true;
+stSelect.appendChild(opt);
+});
+var scSelect = document.getElementById("admin-scenario-select");
+scSelect.innerHTML = "";
+var sourceList = BASE_SCENARIOS_CLONE || SCENARIOS || [];
+sourceList.forEach(function (sc) {
+var opt = document.createElement("option");
+opt.value = sc.id;
+opt.textContent = "CPS " + sc.code + " | Scen " + sc.scenarioNum + " - " + sc.name;
+scSelect.appendChild(opt);
+});
+loadAdminScenarioFields();
 }
-
 function loadAdminScenarioFields() {
-  var stateCode = document.getElementById("admin-state-select").value;
-  var scenId = document.getElementById("admin-scenario-select").value;
-  var sourceList = BASE_SCENARIOS_CLONE || SCENARIOS || [];
-  var baseScen = sourceList.find(function (s) { return s.id === scenId; }) || {};
-
-  var profile = FISCAL_YEAR_CONFIG.stateProfiles[stateCode] || { overrides: {} };
-  var patch = (profile.overrides && profile.overrides[scenId]) || {};
-  var natPatch = (FISCAL_YEAR_CONFIG.nationalOverrides && FISCAL_YEAR_CONFIG.nationalOverrides[scenId]) || {};
-
-  document.getElementById("admin-scen-enabled").checked = (patch.enabled !== false);
-  document.getElementById("admin-scen-rate").value = patch.rate || baseScen.rate || "";
-  document.getElementById("admin-scen-total").value = patch.typicalTotal || baseScen.typicalTotal || "";
-  document.getElementById("admin-scen-capp").value = patch.capp || baseScen.capp || "";
-  document.getElementById("admin-scen-techspec").value = patch.techSpec || natPatch.techSpec || "";
-  document.getElementById("admin-scen-statenote").value = patch.stateNote || natPatch.stateNote || "";
-  document.getElementById("admin-save-status").textContent = "";
+var stateCode = document.getElementById("admin-state-select").value;
+var scenId = document.getElementById("admin-scenario-select").value;
+var sourceList = BASE_SCENARIOS_CLONE || SCENARIOS || [];
+var baseScen = sourceList.find(function (s) { return s.id === scenId; }) || {};
+var profile = FISCAL_YEAR_CONFIG.stateProfiles[stateCode] || { overrides: {} };
+var patch = (profile.overrides && profile.overrides[scenId]) || {};
+var natPatch = (FISCAL_YEAR_CONFIG.nationalOverrides && FISCAL_YEAR_CONFIG.nationalOverrides[scenId]) || {};
+document.getElementById("admin-scen-enabled").checked = (patch.enabled !== false);
+document.getElementById("admin-scen-rate").value = patch.rate || baseScen.rate || "";
+document.getElementById("admin-scen-total").value = patch.typicalTotal || baseScen.typicalTotal || "";
+document.getElementById("admin-scen-capp").value = patch.capp || baseScen.capp || "";
+document.getElementById("admin-scen-techspec").value = patch.techSpec || natPatch.techSpec || "";
+document.getElementById("admin-scen-statenote").value = patch.stateNote || natPatch.stateNote || "";
+document.getElementById("admin-save-status").textContent = "";
 }
-
 function applyAdminChangeInBrowser() {
-  var newFy = document.getElementById("admin-fy-input").value.trim();
-  if (newFy) {
-    FISCAL_YEAR_CONFIG.fiscalYearLabel = newFy;
-    var fySub = document.getElementById("header-fy-subtitle");
-    if (fySub) fySub.textContent = newFy;
-  }
-
-  var stateCode = document.getElementById("admin-state-select").value;
-  var scenId = document.getElementById("admin-scenario-select").value;
-  if (!FISCAL_YEAR_CONFIG.stateProfiles[stateCode].overrides) {
-    FISCAL_YEAR_CONFIG.stateProfiles[stateCode].overrides = {};
-  }
-
-  var entry = {};
-  if (!document.getElementById("admin-scen-enabled").checked) {
-    entry.enabled = false;
-  }
-  var r = document.getElementById("admin-scen-rate").value.trim();
-  var t = document.getElementById("admin-scen-total").value.trim();
-  var c = document.getElementById("admin-scen-capp").value.trim();
-  var ts = document.getElementById("admin-scen-techspec").value.trim();
-  var sn = document.getElementById("admin-scen-statenote").value.trim();
-
-  if (r) entry.rate = r;
-  if (t) entry.typicalTotal = t;
-  if (c) entry.capp = c;
-  if (ts) entry.techSpec = ts;
-  if (sn) entry.stateNote = sn;
-
-  FISCAL_YEAR_CONFIG.stateProfiles[stateCode].overrides[scenId] = entry;
-  changeStateProfile(stateCode, false);
-  document.getElementById("admin-save-status").textContent = "Applied to live preview! Click 'Export rates-config.js' to download the updated file for GitHub.";
+var newFy = document.getElementById("admin-fy-input").value.trim();
+if (newFy) {
+FISCAL_YEAR_CONFIG.fiscalYearLabel = newFy;
+var fySub = document.getElementById("header-fy-subtitle");
+if (fySub) fySub.textContent = newFy;
 }
-
+var stateCode = document.getElementById("admin-state-select").value;
+var scenId = document.getElementById("admin-scenario-select").value;
+if (!FISCAL_YEAR_CONFIG.stateProfiles[stateCode].overrides) {
+FISCAL_YEAR_CONFIG.stateProfiles[stateCode].overrides = {};
+}
+var entry = {};
+if (!document.getElementById("admin-scen-enabled").checked) {
+entry.enabled = false;
+}
+var r = document.getElementById("admin-scen-rate").value.trim();
+var t = document.getElementById("admin-scen-total").value.trim();
+var c = document.getElementById("admin-scen-capp").value.trim();
+var ts = document.getElementById("admin-scen-techspec").value.trim();
+var sn = document.getElementById("admin-scen-statenote").value.trim();
+if (r) entry.rate = r;
+if (t) entry.typicalTotal = t;
+if (c) entry.capp = c;
+if (ts) entry.techSpec = ts;
+if (sn) entry.stateNote = sn;
+FISCAL_YEAR_CONFIG.stateProfiles[stateCode].overrides[scenId] = entry;
+changeStateProfile(stateCode, false);
+document.getElementById("admin-save-status").textContent = "Applied to live preview! Click 'Export rates-config.js' to download the updated file for GitHub.";
+}
 function downloadUpdatedRatesConfig() {
-  applyAdminChangeInBrowser();
-  var fileContent =
-    "// rates-config.js — Exported from NRCS Biology Practice TA-FA Flowchart Maker Admin Panel\n" +
-    "var FISCAL_YEAR_CONFIG = " + JSON.stringify(FISCAL_YEAR_CONFIG, null, 2) + ";\n\n" +
-    "var BASE_PRACTICES_CLONE = null;\n" +
-    "var BASE_SCENARIOS_CLONE = null;\n\n" +
-    applyStateProfile.toString() + "\n";
-
-  var blob = new Blob([fileContent], { type: "application/javascript" });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url;
-  a.download = "rates-config.js";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+applyAdminChangeInBrowser();
+var fileContent =
+"// rates-config.js — Exported from NRCS Biology Practice TA-FA Flowchart Maker Admin Panel\n" +
+"var FISCAL_YEAR_CONFIG = " + JSON.stringify(FISCAL_YEAR_CONFIG, null, 2) + ";\n\n" +
+"var BASE_PRACTICES_CLONE = null;\n" +
+"var BASE_SCENARIOS_CLONE = null;\n\n" +
+applyStateProfile.toString() + "\n";
+var blob = new Blob([fileContent], { type: "application/javascript" });
+var url = URL.createObjectURL(blob);
+var a = document.createElement("a");
+a.href = url;
+a.download = "rates-config.js";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
 }
-
