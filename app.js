@@ -548,12 +548,16 @@ function renderNode() {
   var historyEl = document.getElementById("flow-history");
   var questionEl = document.getElementById("current-question");
 
-  if (historyEl) {
+    if (historyEl) {
     historyEl.innerHTML = "";
-       stepHistory.forEach(function (step) {
+    stepHistory.forEach(function (step) {
+      var t = String(step.nodeType || "").toLowerCase();
       var icon = "◆";
-      if (step.nodeType === "capp") icon = "🟡";
-      if (step.nodeType === "scenario") icon = "🔷";
+      if (t.indexOf("capp") !== -1) {
+        icon = "🟡";
+      } else if (t === "gate" || t.indexOf("scen") !== -1 || t.indexOf("pay") !== -1) {
+        icon = "🔷";
+      }
 
       var titlePrefix = step.title
         ? '<strong style="color:#1e293b;">' + step.title + ':</strong> '
