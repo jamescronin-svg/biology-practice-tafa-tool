@@ -1,5 +1,5 @@
 // sw.js - Offline Field Cache for NRCS Conservation Field Guide
-var CACHE_NAME = "nrcs-tafa-v241";
+var CACHE_NAME = "nrcs-tafa-v242";
 var ASSETS = [
   "./",
   "./index.html",
