@@ -351,9 +351,7 @@ var filterBar = document.getElementById("habitat-filter-bar");
 if (filterBar) filterBar.classList.add("hidden");
 document.getElementById("practice-selector").classList.add("hidden");
 document.getElementById("flow-container").classList.remove("hidden");
-// Show & hydrate the FY27 National CAPP Drawer
-var cappDrawer = document.getElementById("capp-drawer");
-if (cappDrawer) cappDrawer.classList.remove("hidden");
+// Hydrate the FY27 National CAPP Drawer inside #flow-container
 renderCappDrawer(code);
 var rcs = getPrimaryRcMap();
 var secRcs = getSecondaryRcMap();
@@ -417,21 +415,28 @@ altBadges +
 '';
 }
 }
-document.getElementById("practice-header").innerHTML = headerBarHtml + triageGridHtml + altBannerHtml;
+var bannerEl = document.getElementById("flow-practice-banner") || document.getElementById("practice-header");
+if (bannerEl) {
+bannerEl.innerHTML = headerBarHtml + triageGridHtml + altBannerHtml;
+}
 renderNode();
 }
 function renderNode() {
 var practice = PRACTICES[currentPracticeCode];
 var node = practice.nodes[currentNodeId];
-var stage = document.getElementById("flowchart-stage");
-stage.innerHTML = "";
-// Render completed steps as compact history breadcrumbs
+var historyEl = document.getElementById("flow-history");
+var questionEl = document.getElementById("current-question");
+if (historyEl) {
+historyEl.innerHTML = "";
 stepHistory.forEach(function (step) {
 var crumb = document.createElement("div");
 crumb.className = "history-step";
 crumb.innerHTML = '' + step.question + ' → ' + step.answer + '';
-stage.appendChild(crumb);
+historyEl.appendChild(crumb);
 });
+}
+if (!questionEl) return;
+questionEl.innerHTML = "";
 // Render active flowchart node
 var wrapper = document.createElement("div");
 wrapper.className = "flow-node";
@@ -504,8 +509,9 @@ wrapper.innerHTML =
 optsHtml +
 '';
 }
-stage.appendChild(wrapper);
-document.getElementById("btn-back").disabled = (stepHistory.length === 0);
+questionEl.appendChild(wrapper);
+var backBtn = document.getElementById("btn-back");
+if (backBtn) backBtn.disabled = (stepHistory.length === 0);
 }
 function selectOption(optionIndex) {
 var practice = PRACTICES[currentPracticeCode];
@@ -534,8 +540,6 @@ currentPracticeCode = null;
 currentNodeId = null;
 stepHistory = [];
 document.getElementById("flow-container").classList.add("hidden");
-var cappDrawer = document.getElementById("capp-drawer");
-if (cappDrawer) cappDrawer.classList.add("hidden");
 var filterBar = document.getElementById("habitat-filter-bar");
 if (filterBar) filterBar.classList.remove("hidden");
 document.getElementById("practice-selector").classList.remove("hidden");
@@ -598,8 +602,8 @@ ${rows.map(r => `
 `).join("")}
 
 Resource Concern Component	Resource Concern & Category	${selectedLandUse === "ALL" ? "Max CAPP" : selectedLandUse}
-${r.component}		
-
+${r.component}
+		
 };
 }
 function copyCappSummary(btnEl) {
