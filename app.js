@@ -548,14 +548,17 @@ function renderNode() {
   var historyEl = document.getElementById("flow-history");
   var questionEl = document.getElementById("current-question");
 
-    if (historyEl) {
+     if (historyEl) {
     historyEl.innerHTML = "";
     stepHistory.forEach(function (step) {
       var t = String(step.nodeType || "").toLowerCase();
+      var c = String(step.gateColor || "").toLowerCase();
+      var titleLower = String(step.title || "").toLowerCase();
       var icon = "◆";
-      if (t.indexOf("capp") !== -1) {
+
+      if (c === "yellow" || t.indexOf("capp") !== -1 || titleLower.indexOf("capp") !== -1) {
         icon = "🟡";
-      } else if (t === "gate" || t.indexOf("scen") !== -1 || t.indexOf("pay") !== -1) {
+      } else if (c === "blue" || t.indexOf("scen") !== -1 || t.indexOf("pay") !== -1 || (t === "gate" && c !== "black" && titleLower.indexOf("pre-condition") === -1)) {
         icon = "🔷";
       }
 
@@ -679,9 +682,10 @@ function selectOption(optionIndex) {
   var chosen = node.options[optionIndex];
   var displayLabel = chosen.label || chosen.cappCode || "";
 
-    stepHistory.push({
+      stepHistory.push({
     nodeId: currentNodeId,
     nodeType: node.type,
+    gateColor: node.gateColor || node.color || "",
     title: node.title || "",
     question: getNodePromptText(node),
     answer: displayLabel
