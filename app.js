@@ -402,19 +402,53 @@ function renderHabitatFilterBar() {
   bar.appendChild(tier3Wrap);
 }
 
+function isPracticeEligibleForLandUse(practiceCode, filterKey) {
+  if (!filterKey || filterKey === "ALL") return true;
+
+  var codeStr = String(practiceCode);
+
+  if (typeof CPPE_DATA !== "undefined" && CPPE_DATA[codeStr] && Array.isArray(CPPE_DATA[codeStr].landUses)) {
+    var cppeMap = {
+      "CROP": "Crop",
+      "PASTURE": "Pasture",
+      "RANGE": "Range",
+      "FOREST": "Forest",
+      "ASSOC_AG": "Associated Ag. Land",
+      "FARMSTEAD": "Farmstead",
+      "DEVELOPED": "Developed Land",
+      "WATER": "Water",
+      "OTHER_RURAL": "Other"
+    };
+
+    var targetCppeLu = cppeMap[filterKey];
+    if (targetCppeLu) {
+      return CPPE_DATA[codeStr].landUses.indexOf(targetCppeLu) !== -1;
+    }
+
+    var normKey = filterKey.toLowerCase().replace(/_/g, " ");
+    return CPPE_DATA[codeStr].landUses.some(function (lu) {
+      return lu.toLowerCase().indexOf(normKey) !== -1 || normKey.indexOf(lu.toLowerCase()) !== -1;
+    });
+  }
+
+  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined")
+    ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems)
+    : null;
+  var habitatCodes = (landUseMap && landUseMap[filterKey]) ? landUseMap[filterKey].codes : null;
+  return !habitatCodes || habitatCodes.indexOf(codeStr) !== -1;
+}
+
 function renderPracticeCards() {
   var container = document.getElementById("practice-selector");
   container.innerHTML = "";
   var rcs = getPrimaryRcMap();
   var secRcs = getSecondaryRcMap();
   var primaryCodes = (rcs && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].codes : null;
-  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : null;
-  var habitatCodes = (landUseMap && landUseMap[activeHabitatFilter]) ? landUseMap[activeHabitatFilter].codes : null;
 
   var count = 0;
   Object.values(PRACTICES).forEach(function (practice) {
     if (primaryCodes && primaryCodes.indexOf(practice.code) === -1) return;
-    if (habitatCodes && habitatCodes.indexOf(practice.code) === -1) return;
+    if (!isPracticeEligibleForLandUse(practice.code, activeHabitatFilter)) return;
     count++;
     var matchedSecondary = activeSecondaryRcs.filter(function (rcKey) {
       return secRcs[rcKey] && secRcs[rcKey].codes.indexOf(practice.code) !== -1;
