@@ -8,6 +8,7 @@ const PRACTICE_CATALOG = {
     name: "Riparian Herbaceous Cover",
     category: "Water Quality / Hydrology",
     cpsRevision: "CPS 390 (Nov 2022)",
+    lifespan: "5 years",
     rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms; Elevated Water Temperature | Plant: Plant Structure and Composition | Water: Sediment & Nutrients Transported to Surface Water | Soil: Bank Erosion from Streams, Shorelines, or Water Conveyance Channels",
     supportingPractices: {
       "Livestock & Access Control": ["382 Fence", "472 Access Control", "528 Prescribed Grazing", "578 Stream Crossing", "614 Watering Facility", "561 Heavy Use Area Protection"],
@@ -21,6 +22,7 @@ const PRACTICE_CATALOG = {
     name: "Wildlife Habitat Planting",
     category: "Wildlife / Habitat",
     cpsRevision: "CPS 420 (May 2019)",
+    lifespan: "5 years",
     rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates (WHEG >= 0.50) | Plant: Plant Structure and Composition; Plant Productivity and Health",
     supportingPractices: {
       "Site Prep & Invasive Control": ["314 Brush Management", "315 Herbaceous Weed Treatment", "338 Prescribed Burning", "340 Cover Crop"],
@@ -34,6 +36,7 @@ const PRACTICE_CATALOG = {
     name: "Hedgerow Planting",
     category: "Wildlife / Habitat",
     cpsRevision: "CPS 422 (Nov 2024)",
+    lifespan: "5 years",
     rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms | Air: Air Emissions | Water: Pesticides & Sediment Transported to Surface Water",
     supportingPractices: {
       "Establishment & Site Prep": ["490 Tree/Shrub Site Preparation", "484 Mulching", "441 Irrigation System, Microirrigation", "382 Fence", "472 Access Control"],
@@ -46,6 +49,7 @@ const PRACTICE_CATALOG = {
     name: "Restoration of Rare or Declining Natural Communities",
     category: "Wildlife / Habitat",
     cpsRevision: "CPS 643 (Mar 2017)",
+    lifespan: "1 year",
     rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms; Elevated Water Temperature | Plant: Plant Structure and Composition; Plant Productivity and Health | Water: Ponding and Flooding; Sediment Transported to Surface Water",
     supportingPractices: {
       "Engineering & Hydrology": ["356 Dike and Levee", "362 Diversion", "378 Pond", "410 Grade Stabilization Structure", "580 Streambank and Shoreline Protection", "584 Channel Bed Stabilization", "587 Structure for Water Control"],
@@ -59,6 +63,7 @@ const PRACTICE_CATALOG = {
     name: "Wildlife Habitat Management",
     category: "Wildlife / Habitat",
     cpsRevision: "CPS 645 (2026 - NHCP Notice 179)",
+    lifespan: "1 year",
     rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates | Plant: Plant Structure and Composition; Plant Pest Pressure",
     supportingPractices: {
       "Fencing, Watering & Access": ["382 Fence", "472 Access Control", "614 Watering Facility"],
@@ -72,6 +77,7 @@ const PRACTICE_CATALOG = {
     name: "Seasonal Water Management for Wildlife",
     category: "Wildlife / Habitat",
     cpsRevision: "CPS 646 (Nov 2024)",
+    lifespan: "1 year",
     rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms; Elevated Water Temperature | Water: Ponding and Flooding",
     supportingPractices: {
       "Water Control & Infrastructure": ["356 Dike and Levee", "587 Structure for Water Control", "533 Pumping Plant", "362 Diversion", "430 Irrigation Pipeline"],
@@ -84,6 +90,7 @@ const PRACTICE_CATALOG = {
     name: "Early Successional Habitat Development-Management",
     category: "Wildlife / Habitat",
     cpsRevision: "CPS 647 (Nov 2022)",
+    lifespan: "1 year",
     rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms | Plant: Plant Structure and Composition; Plant Productivity and Health",
     supportingPractices: {
       "Disturbance & Invasive Control": ["338 Prescribed Burning", "394 Firebreak", "314 Brush Management", "315 Herbaceous Weed Treatment", "384 Woody Residue Treatment"],
@@ -96,6 +103,7 @@ const PRACTICE_CATALOG = {
     name: "Structures for Wildlife",
     category: "Wildlife / Habitat",
     cpsRevision: "CPS 649 (Sep 2014)",
+    lifespan: "5 years",
     rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms",
     supportingPractices: {
       "Habitat & Food/Cover Establishment": ["386 Field Border", "420 Wildlife Habitat Planting", "645 Wildlife Habitat Management", "647 Early Successional Habitat Development-Management"],
@@ -109,6 +117,7 @@ const PRACTICE_CATALOG = {
     name: "Wetland Restoration",
     category: "Water Quality / Hydrology",
     cpsRevision: "CPS 657 (Nov 2024)",
+    lifespan: "15 years",
     rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms; Elevated Water Temperature | Plant: Plant Structure and Composition | Water: Ponding and Flooding; Sediment & Nutrients Transported to Surface Water | Soil: Subsidence",
     supportingPractices: {
       "Hydraulic & Structural Practices": ["587 Structure for Water Control", "356 Dike and Levee", "410 Grade Stabilization Structure", "362 Diversion", "606 Subsurface Drain"],
@@ -122,6 +131,7 @@ const PRACTICE_CATALOG = {
     name: "Wetland Creation",
     category: "Water Quality / Hydrology",
     cpsRevision: "CPS 658 (2026 - NHCP Notice 179)",
+    lifespan: "15 years",
     rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms | Plant: Plant Structure and Composition | Water: Ponding and Flooding; Sediment & Nutrients Transported to Surface Water",
     supportingPractices: {
       "Water Control & Embankment Practices": ["356 Dike and Levee", "587 Structure for Water Control", "362 Diversion", "520/521 Pond Sealing or Lining", "410 Grade Stabilization Structure"],
@@ -135,6 +145,7 @@ code: "659",
 name: "Wetland Enhancement",
 category: "Water Quality / Hydrology",
 cpsRevision: "CPS 659 (Nov 2022)",
+lifespan: "15 years",
 rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms; Elevated Water Temperature | Plant: Plant Structure and Composition | Water: Ponding and Flooding; Sediment & Nutrients Transported to Surface Water",
 supportingPractices: {
 "Hydraulic & Structural Practices": ["587 Structure for Water Control", "356 Dike and Levee", "410 Grade Stabilization Structure", "362 Diversion", "606 Subsurface Drain"],
