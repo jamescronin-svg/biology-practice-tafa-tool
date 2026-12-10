@@ -457,15 +457,21 @@ function renderPracticeCards() {
     var secBadgeHtml = matchedSecondary.length > 0
       ? '<div style="margin-top:6px; font-size:0.73rem; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; padding:2px 6px;">+ Addresses ' + matchedSecondary.length + ' Secondary RC' + (matchedSecondary.length > 1 ? 's' : '') + '</div>'
       : '';
+    var lifespanHtml = practice.lifespan
+      ? '<div style="margin-top:auto; padding-top:8px; border-top:1px solid #e2e8f0; font-size:0.78rem; color:#475569; font-weight:600;">Practice Lifespan: ' + practice.lifespan + '</div>'
+      : '';
 
     var card = document.createElement("div");
     card.className = "practice-card";
+    card.style.display = "flex";
+    card.style.flexDirection = "column";
     card.onclick = function () { startPractice(practice.code); };
     card.innerHTML =
       '<span class="practice-code">CPS ' + practice.code + '</span>' +
       '<h3>' + practice.name + '</h3>' +
       '<p>' + practice.category + '</p>' +
-      secBadgeHtml;
+      secBadgeHtml +
+      lifespanHtml;
     container.appendChild(card);
   });
 
