@@ -78,6 +78,53 @@ concerns: [
 }
 }
 },
+
+"391": {
+    name: "Riparian Forest Buffer",
+    narratives: {
+      "00N": { title: "Riparian Forest Buffer", description: "Establish woody riparian vegetation along streams, lakes, or wetlands.", concerns: [] },
+      "00N-CRP-R": { title: "Riparian Forest Buffer (CRP)", description: "CRP-aligned woody riparian buffer establishment.", concerns: [] },
+      "03N": { title: "Increase Width of Existing Riparian Forest Buffer", description: "Expand existing buffer width for habitat, shade, and filtration.", concerns: [] }
+    }
+  },
+  "395": {
+    name: "Stream Habitat Improvement",
+    narratives: {
+      "00N": { title: "Stream Habitat Improvement", description: "Improve instream and riparian habitat in degraded reaches (SVAP < 5).", concerns: [] },
+      "01N": { title: "Stream Habitat Improvement (Targeted Variant)", description: "Targeted instream complexity, refuge, or native-species isolation.", concerns: [] }
+    }
+  },
+  "396": {
+    name: "Aquatic Organism Passage",
+    narratives: {
+      "00N": { title: "Aquatic Organism Passage", description: "Restore longitudinal movement for fish and aquatic organisms.", concerns: [] }
+    }
+  },
+  "397": {
+    name: "Aquaculture Pond",
+    narratives: {
+      "00N": { title: "Aquaculture Pond", description: "Construct an earthen pond for aquaculture production.", concerns: [] }
+    }
+  },
+  "398": {
+    name: "Fish Raceway or Tank",
+    narratives: {
+      "00N": { title: "Fish Raceway or Tank", description: "Install intensive tank or raceway production units.", concerns: [] }
+    }
+  },
+  "399": {
+    name: "Fishpond Management",
+    narratives: {
+      "00N": { title: "Fishpond Management", description: "Improve water quality, depth diversity, or habitat in an existing pond.", concerns: [] }
+    }
+  },
+  "400": {
+    name: "Bivalve Aquaculture Gear and Biofouling Control",
+    narratives: {
+      "00N": { title: "Bivalve Aquaculture Gear and Biofouling Control", description: "Manage marine bivalve culture gear and biofouling onshore.", concerns: [] }
+    }
+  },
+  
 "420": {
 name: "Wildlife Habitat Planting",
 narratives: {
@@ -146,6 +193,22 @@ concerns: [
 }
 }
 },
+
+"578": {
+    name: "Stream Crossing",
+    narratives: {
+      "00N": { title: "Stream Crossing", description: "Controlled livestock or equipment crossing.", concerns: [] },
+      "01N": { title: "Stream Crossing (Variant 01N)", description: "Site-specific crossing configuration.", concerns: [] },
+      "02N": { title: "Stream Crossing (Variant 02N)", description: "Site-specific crossing configuration.", concerns: [] }
+    }
+  },
+  "614": {
+    name: "Watering Facility",
+    narratives: {
+      "00N": { title: "Watering Facility", description: "Provide off-stream or controlled water for livestock and wildlife.", concerns: [] }
+    }
+  },
+  
 "643": {
 name: "Restoration of Rare or Declining Natural Communities",
 narratives: {
