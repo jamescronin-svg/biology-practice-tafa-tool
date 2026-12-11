@@ -73,6 +73,168 @@ const PRACTICES = {
     }
   },
 
+  "391": {
+    code: "391",
+    name: "Riparian Forest Buffer",
+    startNode: "g1",
+    nodes: {
+      g1: { type: "gate", title: "Woody riparian corridor?", text: "Does the site support trees/shrubs rather than herbaceous cover only?", yes: "c1", no: "s_390" },
+      s_390: { type: "stop", title: "Route to CPS 390", text: "Herbaceous-only corridors belong under Riparian Herbaceous Cover.", action: "Switch to CPS 390." },
+      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select standard buffer (00N), CRP-R (00N-CRP-R), or width expansion (03N).", next: "sc1" },
+      sc1: {
+        type: "scenario_gate",
+        title: "Establishment method & browse",
+        text: "Match footprint and wildlife browse pressure (ESD-For & ESD-WBio concurrence).",
+        options: [
+          { label: "<= 1 acre corridor", next: "r1" },
+          { label: "Bareroot seedlings (> 1 ac)", next: "r2" },
+          { label: "Natural regeneration + fill-in", next: "r3" },
+          { label: "Small containers + shelters", next: "r4" },
+          { label: "Severe beaver/elk/moose browse (per stem)", next: "r5" }
+        ]
+      },
+      r1: { type: "result", scenarioId: "391_1" },
+      r2: { type: "result", scenarioId: "391_2" },
+      r3: { type: "result", scenarioId: "391_3" },
+      r4: { type: "result", scenarioId: "391_4" },
+      r5: { type: "result", scenarioId: "391_5" }
+    }
+  },
+  "395": {
+    code: "395",
+    name: "Stream Habitat Improvement",
+    startNode: "g1",
+    nodes: {
+      g1: { type: "gate", title: "Isolating intact native habitat (SVAP > 5)?", text: "Yes routes to a fish barrier; No requires degraded habitat (SVAP < 5).", yes: "r6", no: "c1" },
+      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N or 01N for instream/riparian habitat restoration.", next: "sc1" },
+      sc1: {
+        type: "scenario_gate",
+        title: "Instream treatment",
+        text: "Do not duplicate standalone 390/391 acres under scenario 1.",
+        options: [
+          { label: "Forested riparian zone", next: "r1" },
+          { label: "Low-complexity instream structure", next: "r2" },
+          { label: "Complex rock & wood structure", next: "r3" },
+          { label: "Backwater refuge", next: "r4" },
+          { label: "Discrete structure <= 80 tons", next: "r5" }
+        ]
+      },
+      r1: { type: "result", scenarioId: "395_1" },
+      r2: { type: "result", scenarioId: "395_2" },
+      r3: { type: "result", scenarioId: "395_3" },
+      r4: { type: "result", scenarioId: "395_4" },
+      r5: { type: "result", scenarioId: "395_5" },
+      r6: { type: "result", scenarioId: "395_6" }
+    }
+  },
+  "396": {
+    code: "396",
+    name: "Aquatic Organism Passage",
+    startNode: "g1",
+    nodes: {
+      g1: { type: "gate", title: "Fixing an AOP barrier?", text: "If livestock/equipment access drives the job without an AOP barrier, use 578.", yes: "c1", no: "s_578" },
+      s_578: { type: "stop", title: "Route to CPS 578", text: "Access-driven crossings belong under Stream Crossing.", action: "Switch to CPS 578." },
+      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Confirm 00N with ESD-AqEco & CED-HE concurrence.", next: "sc1" },
+      sc1: {
+        type: "scenario_gate",
+        title: "Passage intervention",
+        text: "Select barrier removal, crossing, fishway, or diversion screen.",
+        options: [
+          { label: "Remove concrete dam", next: "r1" },
+          { label: "Remove earthen dam", next: "r2" },
+          { label: "Remove weir / non-dam barrier", next: "r3" },
+          { label: "Bridge", next: "r4" },
+          { label: "Low-water crossing", next: "r5" },
+          { label: "Bottomless arch (galvanized steel)", next: "r6" },
+          { label: "Bottomless arch (aluminum, corrosive)", next: "r7" },
+          { label: "Concrete box culvert", next: "r8" },
+          { label: "Corrugated metal pipe (DIF)", next: "r9" },
+          { label: "Nature-like fishway", next: "r10" },
+          { label: "Concrete fish ladder", next: "r11" },
+          { label: "Paddlewheel fish screen (small diversion)", next: "r12" },
+          { label: "Rotating drum screen (large diversion)", next: "r13" }
+        ]
+      },
+      r1: { type: "result", scenarioId: "396_1" },
+      r2: { type: "result", scenarioId: "396_2" },
+      r3: { type: "result", scenarioId: "396_3" },
+      r4: { type: "result", scenarioId: "396_4" },
+      r5: { type: "result", scenarioId: "396_5" },
+      r6: { type: "result", scenarioId: "396_6" },
+      r7: { type: "result", scenarioId: "396_7" },
+      r8: { type: "result", scenarioId: "396_8" },
+      r9: { type: "result", scenarioId: "396_9" },
+      r10: { type: "result", scenarioId: "396_10" },
+      r11: { type: "result", scenarioId: "396_11" },
+      r12: { type: "result", scenarioId: "396_12" },
+      r13: { type: "result", scenarioId: "396_13" }
+    }
+  },
+  "397": {
+    code: "397",
+    name: "Aquaculture Pond",
+    startNode: "g1",
+    nodes: {
+      g1: { type: "gate", title: "New earthen aquaculture pond?", text: "Non-aquaculture -> 378; tanks/raceways -> 398; existing pond -> 399.", yes: "c1", no: "s_alt" },
+      s_alt: { type: "stop", title: "Route to 378, 398, or 399", text: "Match structure type and production purpose.", action: "Use 378, 398, or 399." },
+      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N (CED-CCE & ESD-AqEco concurrence).", next: "r1" },
+      r1: { type: "result", scenarioId: "397_1" }
+    }
+  },
+  "398": {
+    code: "398",
+    name: "Fish Raceway or Tank",
+    startNode: "g1",
+    nodes: {
+      g1: { type: "gate", title: "Intensive raceway or tank system?", text: "Earthen production ponds belong under CPS 397.", yes: "c1", no: "s_397" },
+      s_397: { type: "stop", title: "Route to CPS 397", text: "Use Aquaculture Pond for earthen ponds.", action: "Switch to CPS 397." },
+      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N (ESD-AqEco & CED-DE concurrence).", next: "r1" },
+      r1: { type: "result", scenarioId: "398_1" }
+    }
+  },
+  "399": {
+    code: "399",
+    name: "Fishpond Management",
+    startNode: "g1",
+    nodes: {
+      g1: { type: "gate", title: "Managing an existing pond?", text: "New construction belongs under 397 (aquaculture) or 378 (general).", yes: "c1", no: "s_new" },
+      s_new: { type: "stop", title: "Route to 397 or 378", text: "CPS 399 applies only to existing ponds.", action: "Switch to 397 or 378." },
+      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N.", next: "sc1" },
+      sc1: {
+        type: "scenario_gate",
+        title: "Primary limiting factor",
+        text: "Match DO/stratification, depth, or cover/spawning deficit.",
+        options: [
+          { label: "Low DO / stratification", next: "r1" },
+          { label: "Shallow / uniform depth", next: "r2" },
+          { label: "Missing cover / spawning substrate", next: "r3" }
+        ]
+      },
+      r1: { type: "result", scenarioId: "399_1" },
+      r2: { type: "result", scenarioId: "399_2" },
+      r3: { type: "result", scenarioId: "399_3" }
+    }
+  },
+  "400": {
+    code: "400",
+    name: "Bivalve Aquaculture Gear and Biofouling Control",
+    startNode: "c1",
+    nodes: {
+      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N; disable in inland state profiles via rates-config.js.", next: "sc1" },
+      sc1: {
+        type: "scenario_gate",
+        title: "Culture method",
+        text: "Labor-only first-year monitoring; clean fouled gear onshore.",
+        options: [
+          { label: "Epifaunal gear (per unit)", next: "r1" },
+          { label: "Infaunal seeded beds (per acre)", next: "r2" }
+        ]
+      },
+      r1: { type: "result", scenarioId: "400_1" },
+      r2: { type: "result", scenarioId: "400_2" }
+    }
+  },
+  
   "420": {
     code: "420",
     startNode: "gate1",
@@ -270,6 +432,65 @@ action: "Select chemical-tolerant species and exclude pollinator-attractive plan
 }
 }
 },
+
+"578": {
+    code: "578",
+    name: "Stream Crossing",
+    startNode: "g1",
+    nodes: {
+      g1: { type: "gate", title: "Livestock/equipment access (not an AOP fix)?", text: "If fixing an aquatic-organism barrier drives the project, use CPS 396.", yes: "c1", no: "s_396" },
+      s_396: { type: "stop", title: "Route to CPS 396", text: "AOP-driven crossings belong under Aquatic Organism Passage.", action: "Switch to CPS 396." },
+      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N, 01N, or 02N (CED-HE & ESD-AqEco concurrence).", next: "sc1" },
+      sc1: {
+        type: "scenario_gate",
+        title: "Crossing type",
+        text: "Pair with 382/472/614 to prevent channel loafing.",
+        options: [
+          { label: "Hard armored low-water ford", next: "r1" },
+          { label: "Block / geocell / paver ford", next: "r2" },
+          { label: "Access culvert (DIF)", next: "r3" },
+          { label: "Access bridge", next: "r4" }
+        ]
+      },
+      r1: { type: "result", scenarioId: "578_1" },
+      r2: { type: "result", scenarioId: "578_2" },
+      r3: { type: "result", scenarioId: "578_3" },
+      r4: { type: "result", scenarioId: "578_4" }
+    }
+  },
+  "614": {
+    code: "614",
+    name: "Watering Facility",
+    startNode: "c1",
+    nodes: {
+      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N (CED-AE & ESD-WBio concurrence); prefer off-stream over ramps.", next: "sc1" },
+      sc1: {
+        type: "scenario_gate",
+        title: "Facility type",
+        text: "Include 649 wildlife escape ramps on troughs/tanks.",
+        options: [
+          { label: "Portable tank", next: "r1" },
+          { label: "Tire trough", next: "r4" },
+          { label: "Permanent trough <= 750 gal (base + impl.)", next: "r7" },
+          { label: "Permanent trough > 750 gal (base + impl.)", next: "r11" },
+          { label: "Frost-free tank", next: "r9" },
+          { label: "Insulated tank with cover", next: "r10" },
+          { label: "Backup storage tank (base + impl.)", next: "r5" },
+          { label: "Water ramp, rock on geotextile", next: "r2" },
+          { label: "Water ramp, rock in geocell", next: "r3" }
+          ]
+          },
+          r1: { type: "result", scenarioId: "614_1" },
+          r2: { type: "result", scenarioId: "614_2" },
+          r3: { type: "result", scenarioId: "614_3" },
+          r4: { type: "result", scenarioId: "614_4" },
+          r5: { type: "result", scenarioId: "614_5" },
+          r7: { type: "result", scenarioId: "614_7" },
+          r9: { type: "result", scenarioId: "614_9" },
+          r10: { type: "result", scenarioId: "614_10" },
+          r11: { type: "result", scenarioId: "614_11" }
+          }
+          },
 "643": {
 code: "643",
 startNode: "gate1",
