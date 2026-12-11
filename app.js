@@ -34,7 +34,15 @@ function formatCurrencyAmount(num) {
   return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function getLandUseDesignations() {
+  if (typeof FISCAL_YEAR_CONFIG === "undefined" || !FISCAL_YEAR_CONFIG) {
+    return {};
+  }
+  return FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems || {};
+}
+
 function hydrateDecoupledCatalogs() {
+
   if (typeof PRACTICES === "undefined") return;
 
   Object.keys(PRACTICES).forEach(function (code) {
@@ -211,9 +219,7 @@ function resolveCappLandUseFromFilter() {
   var validList = (typeof CAPP_LAND_USES !== "undefined") ? CAPP_LAND_USES : [];
   if (validList.indexOf(activeHabitatFilter) !== -1) return activeHabitatFilter;
 
-  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined")
-    ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems)
-    : {};
+ var landUseMap = getLandUseDesignations();
   var rawLabel = (landUseMap && landUseMap[activeHabitatFilter] && landUseMap[activeHabitatFilter].label)
     ? landUseMap[activeHabitatFilter].label
     : String(activeHabitatFilter);
@@ -268,7 +274,7 @@ function renderHabitatFilterBar() {
   bar.innerHTML = "";
   var rcs = getPrimaryRcMap();
   var secRcs = getSecondaryRcMap();
-  var systems = FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems || {};
+  var landUseMap = getLandUseDesignations();
 
   // Tier 1: Primary Resource Concern — Animal Category
   var tier1Wrap = document.createElement("div");
@@ -408,33 +414,57 @@ function isPracticeEligibleForLandUse(practiceCode, filterKey) {
 
   var codeStr = String(practiceCode);
 
-  if (typeof CPPE_DATA !== "undefined" && CPPE_DATA[codeStr] && Array.isArray(CPPE_DATA[codeStr].landUses)) {
-    var cppeMap = {
-      "CROP": "Crop",
-      "PASTURE": "Pasture",
-      "RANGE": "Range",
-      "FOREST": "Forest",
-      "ASSOC_AG": "Associated Ag. Land",
-      "FARMSTEAD": "Farmstead",
-      "DEVELOPED": "Developed Land",
-      "WATER": "Water",
-      "OTHER_RURAL": "Other"
-    };
+  function normalizeLandUse(label) {
+    var s = String(label || "")
+      .toLowerCase()
+      .replace(/\./g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (s === "other" || s === "other rural" || s === "other rural land") return "other rural land";
+    if (s === "associated ag" || s === "associated ag land") return "associated ag land";
+    if (s === "developed" || s === "developed land") return "developed land";
+    if (s === "protected" || s === "protected land") return "protected";
+    return s;
+  }
 
-    var targetCppeLu = cppeMap[filterKey];
-    if (targetCppeLu) {
-      return CPPE_DATA[codeStr].landUses.indexOf(targetCppeLu) !== -1;
-    }
+  var filterTargetMap = {
+    "CROP": "crop",
+    "PASTURE": "pasture",
+    "RANGE": "range",
+    "FOREST": "forest",
+    "PROTECTED": "protected",
+    "PROTECTED_LAND": "protected",
+    "ASSOC_AG": "associated ag land",
+    "ASSOCIATED_AG": "associated ag land",
+    "ASSOCIATED_AG_LAND": "associated ag land",
+    "FARMSTEAD": "farmstead",
+    "DEVELOPED": "developed land",
+    "DEVELOPED_LAND": "developed land",
+    "WATER": "water",
+    "OTHER_RURAL": "other rural land",
+    "OTHER_RURAL_LAND": "other rural land"
+  };
 
-    var normKey = filterKey.toLowerCase().replace(/_/g, " ");
-    return CPPE_DATA[codeStr].landUses.some(function (lu) {
-      return lu.toLowerCase().indexOf(normKey) !== -1 || normKey.indexOf(lu.toLowerCase()) !== -1;
+  var landUseMap = getLandUseDesignations();  
+  var systemLabel = (landUseMap && landUseMap[filterKey] && landUseMap[filterKey].label)
+    ? landUseMap[filterKey].label
+    : "";
+
+  var target = filterTargetMap[filterKey] || normalizeLandUse(systemLabel || filterKey.replace(/_/g, " "));
+
+  var landUses = null;
+  if (typeof CPPE_LAND_USE_ELIGIBILITY !== "undefined" && Array.isArray(CPPE_LAND_USE_ELIGIBILITY[codeStr])) {
+    landUses = CPPE_LAND_USE_ELIGIBILITY[codeStr];
+  } else if (typeof CPPE_DATA !== "undefined" && CPPE_DATA[codeStr] && Array.isArray(CPPE_DATA[codeStr].landUses)) {
+    landUses = CPPE_DATA[codeStr].landUses;
+  }
+
+  if (landUses) {
+    return landUses.some(function (lu) {
+      return normalizeLandUse(lu) === target;
     });
   }
 
-  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined")
-    ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems)
-    : null;
   var habitatCodes = (landUseMap && landUseMap[filterKey]) ? landUseMap[filterKey].codes : null;
   return !habitatCodes || habitatCodes.indexOf(codeStr) !== -1;
 }
@@ -447,34 +477,43 @@ function renderPracticeCards() {
   var primaryCodes = (rcs && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].codes : null;
 
   var count = 0;
-  Object.values(PRACTICES).forEach(function (practice) {
-    if (primaryCodes && primaryCodes.indexOf(practice.code) === -1) return;
-    if (!isPracticeEligibleForLandUse(practice.code, activeHabitatFilter)) return;
-    count++;
-    var matchedSecondary = activeSecondaryRcs.filter(function (rcKey) {
-      return secRcs[rcKey] && secRcs[rcKey].codes.indexOf(practice.code) !== -1;
+  Object.values(PRACTICES)
+    .sort(function (a, b) { return Number(a.code) - Number(b.code); })
+    .forEach(function (practice) {
+      var codeStr = String(practice.code);
+      if (practice.primaryBiology === false) return;
+      if (primaryCodes && primaryCodes.indexOf(codeStr) === -1) return;
+      if (!isPracticeEligibleForLandUse(codeStr, activeHabitatFilter)) return;
+      count++;
+
+      var matchedSecondary = activeSecondaryRcs.filter(function (rcKey) {
+        return secRcs[rcKey] && secRcs[rcKey].codes.indexOf(codeStr) !== -1;
+      });
+
+      var coLeadHtml = (Array.isArray(practice.leadDisciplines) && practice.leadDisciplines.length > 1)
+        ? '<div style="margin-top:4px; font-size:0.72rem; font-weight:600; color:#475569;">Co-Leads: ' + practice.leadDisciplines.join(' &amp; ') + '</div>'
+        : '';
+      var secBadgeHtml = matchedSecondary.length > 0
+        ? '<div style="margin-top:6px; font-size:0.73rem; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; padding:2px 6px;">+ Addresses ' + matchedSecondary.length + ' Secondary RC' + (matchedSecondary.length > 1 ? 's' : '') + '</div>'
+        : '';
+      var lifespanHtml = practice.lifespan
+        ? '<div style="margin-top:auto; padding-top:8px; border-top:1px solid #e2e8f0; font-size:0.78rem; color:#475569; font-weight:600;">Practice Lifespan: ' + practice.lifespan + '</div>'
+        : '';
+
+      var card = document.createElement("div");
+      card.className = "practice-card";
+      card.style.display = "flex";
+      card.style.flexDirection = "column";
+      card.onclick = function () { startPractice(codeStr); };
+      card.innerHTML =
+        '<span class="practice-code">CPS ' + codeStr + '</span>' +
+        '<h3>' + practice.name + '</h3>' +
+        '<p>' + practice.category + '</p>' +
+        coLeadHtml +
+        secBadgeHtml +
+        lifespanHtml;
+      container.appendChild(card);
     });
-
-    var secBadgeHtml = matchedSecondary.length > 0
-      ? '<div style="margin-top:6px; font-size:0.73rem; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; padding:2px 6px;">+ Addresses ' + matchedSecondary.length + ' Secondary RC' + (matchedSecondary.length > 1 ? 's' : '') + '</div>'
-      : '';
-    var lifespanHtml = practice.lifespan
-      ? '<div style="margin-top:auto; padding-top:8px; border-top:1px solid #e2e8f0; font-size:0.78rem; color:#475569; font-weight:600;">Practice Lifespan: ' + practice.lifespan + '</div>'
-      : '';
-
-    var card = document.createElement("div");
-    card.className = "practice-card";
-    card.style.display = "flex";
-    card.style.flexDirection = "column";
-    card.onclick = function () { startPractice(practice.code); };
-    card.innerHTML =
-      '<span class="practice-code">CPS ' + practice.code + '</span>' +
-      '<h3>' + practice.name + '</h3>' +
-      '<p>' + practice.category + '</p>' +
-      secBadgeHtml +
-      lifespanHtml;
-    container.appendChild(card);
-  });
 
   if (count === 0) {
     container.innerHTML = '<div class="node-stop" style="grid-column:1/-1;"><strong>No Practices Match This Combination:</strong> Try resetting Tier 3 to <em>All Active CPS</em> or selecting a broader Primary Resource Concern.</div>';
@@ -482,8 +521,11 @@ function renderPracticeCards() {
 }
 
 function startPractice(code) {
-  currentPracticeCode = code;
-  var practice = PRACTICES[code];
+  var codeStr = String(code);
+  var practice = PRACTICES[codeStr];
+  if (!practice) return;
+
+  currentPracticeCode = codeStr;
   stepHistory = [];
   currentNodeId = practice.startNode;
 
@@ -496,6 +538,7 @@ function startPractice(code) {
   var drawerDetails = document.querySelector("details.capp-drawer");
   if (drawerDetails) drawerDetails.open = false;
 
+
   // Sync CAPP Drawer to the Tier 3 Land Use Filter automatically
   var syncedLandUse = resolveCappLandUseFromFilter();
   renderCappDrawer(code, syncedLandUse, null);
@@ -503,7 +546,7 @@ function startPractice(code) {
 
   var rcs = getPrimaryRcMap();
   var secRcs = getSecondaryRcMap();
-  var landUseMap = (typeof FISCAL_YEAR_CONFIG !== "undefined") ? (FISCAL_YEAR_CONFIG.landUseDesignations || FISCAL_YEAR_CONFIG.habitatSystems) : {};
+  var landUseMap = getLandUseDesignations();
 
   var primaryLabel = (activePrimaryRc !== "ALL" && rcs[activePrimaryRc])
     ? rcs[activePrimaryRc].label
