@@ -47,6 +47,7 @@ function hydrateDecoupledCatalogs() {
       p.category = meta.category || p.category;
       p.rcSummary = meta.rcSummary || p.rcSummary;
       p.supportingPractices = meta.supportingPractices || p.supportingPractices;
+      p.lifespan = meta.lifespan || p.lifespan;
       var cappFy = (typeof CAPP_CATALOG !== "undefined" && CAPP_CATALOG.fiscalYear) ? CAPP_CATALOG.fiscalYear : "FY27";
       var schedFy = (typeof PAYMENT_SCHEDULES !== "undefined" && PAYMENT_SCHEDULES.fiscalYear) ? PAYMENT_SCHEDULES.fiscalYear : "FY26";
       p.source = (meta.cpsRevision || p.source) + ", " + cappFy + " CAPP & " + schedFy + " Scenarios";
