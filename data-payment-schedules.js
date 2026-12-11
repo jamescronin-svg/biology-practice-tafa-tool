@@ -51,6 +51,44 @@ const PAYMENT_SCHEDULES = {
       criteria: "Combined live sprigs/plugs and seeding for high-scour riparian zones.",
       om: "Defer grazing >= 2 yrs; inspect after high-flow events."
     },
+// CPS 391 — Riparian Forest Buffer
+    "391_1": { practice: "391", scenarioNum: "59", name: "Riparian Forest Buffer, Less Than or Equal to 1 Acre", unit: "ac", unitRate: 4994.42, typicalUnits: 1, typicalTotal: 4994.42, criteria: "Woody riparian corridor <= 1 ac.", om: "Control weeds/browse; exclude livestock; verify ESD-For & ESD-WBio concurrence." },
+    "391_2": { practice: "391", scenarioNum: "80", name: "Bareroot Seedlings", unit: "ac", unitRate: 2567.38, typicalUnits: 3, typicalTotal: 7702.12, criteria: "Machine or hand bareroot planting > 1 ac.", om: "Control competing vegetation 3-5 yrs; replace mortality below target stocking." },
+    "391_3": { practice: "391", scenarioNum: "101", name: "Natural Regeneration with Limited Tree Planting", unit: "ac", unitRate: 948.50, typicalUnits: 1, typicalTotal: 948.50, criteria: "Existing native seed/sprout source supplemented with targeted planting.", om: "Suppress invasives; verify stem density." },
+    "391_4": { practice: "391", scenarioNum: "122", name: "Small Containers with Tree Shelters", unit: "ac", unitRate: 4817.75, typicalUnits: 3, typicalTotal: 14453.24, criteria: "Containerized stock with shelters under moderate browse.", om: "Maintain stakes/tubes; remove shelters before stem girdling." },
+    "391_5": { practice: "391", scenarioNum: "143", name: "Hand Planted Trees-Shrubs with Tall Protective Wire Mesh Cages", unit: "each", unitRate: 88.64, typicalUnits: 220, typicalTotal: 19500.45, criteria: "Severe beaver, elk, or moose browse.", om: "Inspect wire cages after floods; remove before girdling." },
+
+    // CPS 395 — Stream Habitat Improvement
+    "395_1": { practice: "395", scenarioNum: "1", name: "Riparian Zone, Forested", unit: "ac", unitRate: 12085.01, typicalUnits: 2, typicalTotal: 24170.03, criteria: "Degraded reach (SVAP < 5); do not double-count standalone 390/391.", om: "Inspect after bankfull flows; control invasives." },
+    "395_2": { practice: "395", scenarioNum: "2", name: "Instream Structure, Low Complexity", unit: "ac", unitRate: 29050.41, typicalUnits: 1, typicalTotal: 29050.41, criteria: "Degraded reach (SVAP < 5); bankfull width x reach length.", om: "Inspect anchoring post-flood; verify AOP." },
+    "395_3": { practice: "395", scenarioNum: "4", name: "Rock and Wood Structure", unit: "ac", unitRate: 40925.78, typicalUnits: 1, typicalTotal: 40925.78, criteria: "Degraded reach (SVAP < 5); complex rock-wood habitat.", om: "Inspect rock/wood keys post-flood." },
+    "395_4": { practice: "395", scenarioNum: "6", name: "Habitat, Backwater Refuge", unit: "each", unitRate: 1387.09, typicalUnits: 1, typicalTotal: 1387.09, criteria: "Degraded reach (SVAP < 5); off-channel thermal/flow refuge.", om: "Keep inlet/outlet connected across target flows." },
+    "395_5": { practice: "395", scenarioNum: "7", name: "Rock or Wood Structure, Less Than or Equal to 80 Tons", unit: "each", unitRate: 10625.04, typicalUnits: 1, typicalTotal: 10625.04, criteria: "Degraded reach (SVAP < 5); discrete structure <= 80 tons.", om: "Inspect anchoring after high water." },
+    "395_6": { practice: "395", scenarioNum: "45", name: "Fish Barrier", unit: "cu yd", unitRate: 10481.43, typicalUnits: 5, typicalTotal: 52407.15, criteria: "Intact native reach (SVAP > 5); intentional isolation from non-natives.", om: "Inspect crest, apron, and bypass risk; document intent vs. 396." },
+
+    // CPS 396 — Aquatic Organism Passage
+    "396_1": { practice: "396", scenarioNum: "1", name: "Removal, Concrete Dam", unit: "cu yd", unitRate: 218.90, typicalUnits: 250, typicalTotal: 54726.00, criteria: "Concrete dam barrier removal (ESD-AqEco & CED-HE).", om: "Monitor headcut migration and bank adjustment." },
+    "396_2": { practice: "396", scenarioNum: "82", name: "Removal, Earthen Dam", unit: "cu yd", unitRate: 93.57, typicalUnits: 500, typicalTotal: 46784.68, criteria: "Earthen embankment barrier removal.", om: "Stabilize disturbed banks (342/390/391)." },
+    "396_3": { practice: "396", scenarioNum: "83", name: "Removal, Passage Barriers", unit: "cu yd", unitRate: 169.64, typicalUnits: 200, typicalTotal: 33928.09, criteria: "Weir, sill, or non-dam barrier removal.", om: "Verify thalweg continuity after floods." },
+    "396_4": { practice: "396", scenarioNum: "75", name: "Bridge", unit: "sq ft", unitRate: 281.02, typicalUnits: 480, typicalTotal: 134888.49, criteria: "AOP-driven full-span crossing (deck area).", om: "Clear abutment debris; inspect scour." },
+    "396_5": { practice: "396", scenarioNum: "76", name: "Crossing, Low Water", unit: "cu yd", unitRate: 960.42, typicalUnits: 60, typicalTotal: 57625.32, criteria: "AOP-compatible vented/embedded low-water crossing.", om: "Clear vents after storms." },
+    "396_6": { practice: "396", scenarioNum: "77", name: "Culvert, Bottomless, Galvanized Steel", unit: "sq ft", unitRate: 167.36, typicalUnits: 410, typicalTotal: 68617.07, criteria: "Natural bed continuity (span x length).", om: "Inspect footings and inlet debris." },
+    "396_7": { practice: "396", scenarioNum: "189", name: "Culvert, Bottomless, Aluminum, Corrosive or Harsh Environments", unit: "sq ft", unitRate: 209.11, typicalUnits: 410, typicalTotal: 85735.30, criteria: "Corrosive/brackish water bottomless arch (span x length).", om: "Inspect footings and corrosion." },
+    "396_8": { practice: "396", scenarioNum: "78", name: "Culvert, Concrete Box", unit: "sq ft", unitRate: 51.76, typicalUnits: 1440, typicalTotal: 74531.18, criteria: "Embedded box culvert (cross-sectional area x length).", om: "Verify bed retention inside barrel." },
+    "396_9": { practice: "396", scenarioNum: "79", name: "Culvert, Corrugated Metal Pipe", unit: "DIF", unitRate: 10.93, typicalUnits: 3840, typicalTotal: 41980.86, criteria: "AOP-sized embedded CMP.", om: "Check outlet drop and substrate retention." },
+    "396_10": { practice: "396", scenarioNum: "80", name: "Fishway, Nature-Like", unit: "ac", unitRate: 119829.56, typicalUnits: 1, typicalTotal: 119829.56, criteria: "Roughened ramp or bypass channel.", om: "Inspect boulder spacing and low-flow thalweg." },
+    "396_11": { practice: "396", scenarioNum: "81", name: "Ladder, Concrete", unit: "ft", unitRate: 21409.31, typicalUnits: 20, typicalTotal: 428186.11, criteria: "Engineered technical fishway.", om: "Clear baffles/trash racks; verify attraction flow." },
+    "396_12": { practice: "396", scenarioNum: "84", name: "Screen, Paddlewheel", unit: "cfs", unitRate: 12554.67, typicalUnits: 5, typicalTotal: 62773.34, criteria: "Small gravity diversion fish screen.", om: "Check mesh, seals, and bypass flow." },
+    "396_13": { practice: "396", scenarioNum: "85", name: "Screen, Rotating Drum", unit: "cfs", unitRate: 1589.76, typicalUnits: 75, typicalTotal: 119232.10, criteria: "Large gravity diversion fish screen.", om: "Verify drum drive, seals, and bypass velocity." },
+
+    // CPS 397, 398, 399, 400 — Aquaculture & Pond Management
+    "397_1": { practice: "397", scenarioNum: "33", name: "Pond, Aquaculture", unit: "ac", unitRate: 33238.17, typicalUnits: 1, typicalTotal: 33238.17, criteria: "Earthwork only (CED-CCE & ESD-AqEco); pair 587 + 342 (+ 520/521 if seepage).", om: "Manage discharge nutrients/pathogens/temp (CPPE -2) and prevent escapes." },
+    "398_1": { practice: "398", scenarioNum: "14", name: "Raceway, Single", unit: "cu ft", unitRate: 29.04, typicalUnits: 2100, typicalTotal: 60985.79, criteria: "Intensive tank/raceway (ESD-AqEco & CED-DE); pair 587/533/606/642.", om: "Manage solids/effluent (634) and thermal discharge (CPPE -1)." },
+    "399_1": { practice: "399", scenarioNum: "51", name: "Aeration, Subsurface", unit: "ac", unitRate: 4837.68, typicalUnits: 1, typicalTotal: 4837.68, criteria: "Existing pond with stratification or low DO.", om: "Ramp startup gradually to avoid turnover fish kills." },
+    "399_2": { practice: "399", scenarioNum: "52", name: "Depth Management", unit: "ac", unitRate: 5452.68, typicalUnits: 1, typicalTotal: 5452.68, criteria: "Existing pond needing deep refuge or littoral shelves.", om: "Dispose spoil outside wetlands; seed upland spoil (342)." },
+    "399_3": { practice: "399", scenarioNum: "53", name: "Structure, Habitat", unit: "ac", unitRate: 7033.36, typicalUnits: 1, typicalTotal: 7033.36, criteria: "Existing pond lacking cover or spawning substrate.", om: "Keep clear of outlets and spillways." },
+    "400_1": { practice: "400", scenarioNum: "1", name: "Epifaunal Culture", unit: "each", unitRate: 0.15, typicalUnits: 50000, typicalTotal: 7682.40, criteria: "Surface/on-bottom gear; labor-only first-year monitoring.", om: "Bring fouled/damaged gear onshore for cleaning/disposal." },
+    "400_2": { practice: "400", scenarioNum: "2", name: "Infaunal Culture", unit: "ac", unitRate: 5121.60, typicalUnits: 1, typicalTotal: 5121.60, criteria: "Seeded bottom beds; labor-only first-year monitoring.", om: "Bring fouled gear/netting onshore; avoid in-water disposal." },
 
     // CPS 420 — Wildlife Habitat Planting
     "420_1": {
@@ -209,7 +247,28 @@ const PAYMENT_SCHEDULES = {
       criteria: "Raised linear earth mound planted with perennial bunchgrasses for overwintering predatory insects. Protect from pesticide drift (Agronomy Tech Note 9).",
       om: "Protect from tillage, unwanted fire, and pesticide drift; renovate in sections outside overwintering periods."
     },
-
+   
+    // CPS 578 — Stream Crossing
+    "578_1": { practice: "578", scenarioNum: "1", name: "Hard Armored Low Water Crossing", unit: "sq ft", unitRate: 11.06, typicalUnits: 420, typicalTotal: 4645.84, criteria: "Riprap/concrete ford (CED-HE & ESD-AqEco); not an AOP fix.", om: "Prevent loitering (382/472/614; CPPE -2 pathogens)." },
+    "578_2": { practice: "578", scenarioNum: "4", name: "Low Water Crossing", unit: "sq ft", unitRate: 9.88, typicalUnits: 420, typicalTotal: 4149.58, criteria: "Precast block/geocell/paver ford.", om: "Inspect approaches after storms; limit loafing." },
+    "578_3": { practice: "578", scenarioNum: "6", name: "Culvert Installation", unit: "DIF", unitRate: 4.63, typicalUnits: 1200, typicalTotal: 5550.78, criteria: "Access culvert; switch to 396 if fixing an AOP barrier.", om: "Clear debris; check outlet scour." }, 
+    "578_4": { practice: "578", scenarioNum: "30", name: "Bridge", unit: "sq ft", unitRate: 92.12, typicalUnits: 252, typicalTotal: 23213.87, criteria: "Access bridge (deck area); switch to 396 if AOP-driven.", om: "Inspect abutments and approaches (342/561)." 
+    },
+    
+     // CPS 614 — Watering Facility
+    "614_1": { practice: "614", scenarioNum: "2", name: "Portable Tank", unit: "gal", unitRate: 2.11, typicalUnits: 300, typicalTotal: 633.92, criteria: "Mobile trough for rotational grazing (CED-AE & ESD-WBio).", om: "Add wildlife escape ramp (649); move before bare ground forms." },
+    "614_2": { practice: "614", scenarioNum: "68", name: "Water Ramp, Rock on Geotextile", unit: "sq ft", unitRate: 2.51, typicalUnits: 640, typicalTotal: 1608.69, criteria: "Use only when off-stream water is infeasible.", om: "Exclude adjacent banks (382/472)." },
+    "614_3": { practice: "614", scenarioNum: "69", name: "Water Ramp, Rock in Geocell on Geotextile", unit: "sq ft", unitRate: 5.06, typicalUnits: 640, typicalTotal: 3238.06, criteria: "High-traffic or steeper bank access ramp.", om: "Inspect geocell fill after floods." },
+    "614_4": { practice: "614", scenarioNum: "124", name: "Tire Trough", unit: "gal", unitRate: 3.35, typicalUnits: 981, typicalTotal: 3284.14, criteria: "Heavy-duty permanent trough.", om: "Install escape ramp (649); maintain float valve." },
+    "614_5": { practice: "614", scenarioNum: "125", name: "Water Storage Tank, Base Cost", unit: "each", unitRate: 2013.99, typicalUnits: 1, typicalTotal: 2013.99, pairedWith: "614_6", criteria: "Reserve storage base; pair with 614_6.", om: "Inspect tank, valves, and overflow." },
+    "614_6": { practice: "614", scenarioNum: "126", name: "Water Storage Tank, Implementation Cost", unit: "gal", unitRate: 1.82, typicalUnits: 1, typicalTotal: 1.82, pairedWith: "614_5", criteria: "Reserve storage volume; pair with 614_5.", om: "Drain/winterize as needed." },
+    "614_7": { practice: "614", scenarioNum: "127", name: "Permanent, Small, Base Cost", unit: "each", unitRate: 893.98, typicalUnits: 1, typicalTotal: 893.98, pairedWith: "614_8", criteria: "Permanent trough <= 750 gal; pair with 614_8.", om: "Install escape ramp (649); pair 561 pad." },
+    "614_8": { practice: "614", scenarioNum: "128", name: "Permanent, Small, Implementation Cost", unit: "gal", unitRate: 2.83, typicalUnits: 1, typicalTotal: 2.83, pairedWith: "614_7", criteria: "Volume <= 750 gal; pair with 614_7.", om: "Check float valve and overflow." },
+    "614_9": { practice: "614", scenarioNum: "129", name: "Frost Free Tank", unit: "each", unitRate: 2453.45, typicalUnits: 1, typicalTotal: 2453.45, criteria: "Year-round cold-climate watering.", om: "Check thermal well/balls; add escape ramp (649)." },
+    "614_10": { practice: "614", scenarioNum: "130", name: "Insulated Tank with Cover", unit: "gal", unitRate: 6.77, typicalUnits: 1200, typicalTotal: 8124.56, criteria: "Freeze/evaporation-resistant trough.", om: "Maintain lid/balls and escape ramp (649)." },
+    "614_11": { practice: "614", scenarioNum: "131", name: "Permanent, Large, Base Cost", unit: "each", unitRate: 3132.97, typicalUnits: 1, typicalTotal: 3132.97, pairedWith: "614_12", criteria: "Permanent trough > 750 gal; pair with 614_12.", om: "Install escape ramp (649); pair 561 pad." },
+    "614_12": { practice: "614", scenarioNum: "132", name: "Permanent, Large, Implementation Cost", unit: "gal", unitRate: 1.18, typicalUnits: 1, typicalTotal: 1.18, pairedWith: "614_11", criteria: "Volume > 750 gal; pair with 614_11.", om: "Check float valve and overflow." 
+   },
     // CPS 643 — Restoration of Rare or Declining Natural Communities
     "643_1": {
       practice: "643",
