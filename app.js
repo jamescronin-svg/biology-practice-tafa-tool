@@ -716,13 +716,22 @@ function getSupportingTriggerHints(primaryCode, primaryScenId) {
     hints["516"] = "Recommended for pressurized pipeline delivery";
     hints["561"] = "Recommended around permanent troughs";
     hints["649"] = "Recommended: wildlife escape ramp";
-  } else if (pCode === "420" || pCode === "643" || pCode === "647") {
+    } else if (pCode === "420" || pCode === "643" || pCode === "647") {
     hints["315"] = "Recommended for site prep / invasive control";
     hints["338"] = "Recommended where fire-adapted disturbance applies";
+    if (pCode === "643") {
+      hints["420"] = "Priority: 643 covers micro-topography/earthwork only, not native seeding";
+      hints["612"] = "Recommended if restoring woody savanna/woodland structure";
+      hints["327"] = "Upland erosion/buffer margins only (not core rare-community seeding)";
+    }
   } else if (pCode === "646" || pCode === "657" || pCode === "658" || pCode === "659") {
     hints["587"] = "Recommended for water-level manipulation";
     hints["356"] = "Recommended where embankment/dike containment is needed";
     hints["382"] = "Recommended where livestock have wetland access";
+    if (pCode !== "646") {
+      hints["420"] = "Recommended for high-diversity native wet-meadow/emergent seeding";
+      hints["327"] = "Upland buffer/erosion margins only (not wetland core seeding)";
+    }
   }
   return hints;
 }
