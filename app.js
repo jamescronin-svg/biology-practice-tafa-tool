@@ -740,6 +740,7 @@ function toggleSupportingPractice(code) {
       activeSupportingPickerCode = null;
     }
   }
+  renderCappDrawer(currentPracticeCode, currentCappState.landUse, currentCappState.narrativeCode);
   renderNode();
 }
 
@@ -761,6 +762,7 @@ function selectSupportingScenario(code, scenId) {
   }
   selectedSupportingScenarios[codeStr] = scenId ? String(scenId) : "CATALOG_ONLY";
   activeSupportingPickerCode = null;
+  renderCappDrawer(currentPracticeCode, currentCappState.landUse, currentCappState.narrativeCode);
   renderNode();
 }
 
@@ -1233,6 +1235,33 @@ var resetFlow = backToMenu;
 // FY27 National CAPP / CPPE Drawer Renderer & One-Click Copy Utility
 // Requires: data-capp.js (CAPP_DATA, CAPP_LAND_USES) & optional data-cppe.js (CPPE_DATA)
 // ============================================================================
+function buildCappDrawerPracticeTabsHtml(activeCodeStr) {
+  var primaryCodeStr = String(currentPracticeCode || "");
+  if (!primaryCodeStr || !Array.isArray(selectedSupportingCodes) || selectedSupportingCodes.length === 0) {
+    return "";
+  }
+  var allCodes = [primaryCodeStr];
+  selectedSupportingCodes.forEach(function (c) {
+    var s = String(c);
+    if (allCodes.indexOf(s) === -1) allCodes.push(s);
+  });
+
+  var tabs = allCodes.map(function (c) {
+    var isSelected = c === activeCodeStr;
+    var meta = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[c]) ? PRACTICE_CATALOG[c] : null;
+    var shortName = meta ? (" &mdash; " + meta.name) : "";
+    var roleTag = (c === primaryCodeStr) ? " (Primary)" : "";
+    var btnStyle = isSelected
+      ? "padding:5px 10px; border-radius:6px; border:2px solid #15803d; background:#15803d; color:#ffffff; font-size:0.78rem; font-weight:800; cursor:pointer;"
+      : "padding:5px 10px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#1e293b; font-size:0.78rem; font-weight:600; cursor:pointer;";
+    return '<button type="button" style="' + btnStyle + '" onclick="renderCappDrawer(\'' + c + '\', currentCappState.landUse, null)">CPS ' + c + roleTag + shortName + '</button>';
+  }).join("");
+
+  return '<div style="margin-bottom:10px; padding:8px 10px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">' +
+    '<div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:#475569; margin-bottom:6px;">View FY27 CAPP &amp; CPPE For Selected Practice:</div>' +
+    '<div style="display:flex; flex-wrap:wrap; gap:6px;">' + tabs + '</div>' +
+  '</div>';
+}
 
 function renderCappDrawer(practiceCode, selectedLandUse, selectedNarrative) {
   const container = document.getElementById("capp-drawer-body");
@@ -1242,14 +1271,15 @@ function renderCappDrawer(practiceCode, selectedLandUse, selectedNarrative) {
     ? selectedLandUse
     : resolveCappLandUseFromFilter();
 
-  const codeStr = String(practiceCode);
+    const codeStr = String(practiceCode);
+  const practiceTabsHtml = buildCappDrawerPracticeTabsHtml(codeStr);
   const practice = (typeof CAPP_DATA !== "undefined") ? CAPP_DATA[codeStr] : null;
   const cppePractice = (typeof CPPE_DATA !== "undefined") ? CPPE_DATA[codeStr] : null;
 
   if (!practice) {
-    container.innerHTML = `
+    container.innerHTML = practiceTabsHtml + `
       <div class="capp-empty">
-        No FY27 CAPP matrix data available for <strong>CPS-${codeStr}</strong>.
+        No FY27 CAPP matrix data loaded yet for <strong>CPS-${codeStr}</strong>. Switch back to <strong>CPS-${currentPracticeCode}</strong> above or load supporting CAPP/CPPE rows.
       </div>`;
     return;
   }
@@ -1310,7 +1340,7 @@ function renderCappDrawer(practiceCode, selectedLandUse, selectedNarrative) {
     ? `<span style="font-size:0.72rem; font-weight:700; color:#15803d; background:#dcfce7; border:1px solid #86efac; padding:2px 6px; border-radius:4px;">Synced to Tier 3 Filter</span>`
     : "";
 
-  container.innerHTML = `
+   container.innerHTML = `${practiceTabsHtml}
     <div class="capp-toolbar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
       <div class="capp-narrative-tabs" role="tablist" style="display:flex; flex-wrap:wrap; gap:0.4rem;">
         ${narrativeCodes.map(nCode => `
