@@ -656,12 +656,10 @@ function resolveEffectiveScenario(scenId) {
     if (st.disabledScenarios && st.disabledScenarios.indexOf(idStr) !== -1) {
       return null;
     }
-    if (st.scenarios && st.scenarios[idStr]) {
+       if (st.scenarios && st.scenarios[idStr]) {
       effective = Object.assign(effective, st.scenarios[idStr]);
     }
   }
-  return effective;
-}
   return effective;
 }
 
