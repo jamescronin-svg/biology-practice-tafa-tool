@@ -208,9 +208,9 @@ lifespan: "1 year",
 rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms; Elevated Water Temperature | Plant: Plant Structure and Composition; Plant Productivity and Health | Water: Ponding and Flooding; Sediment Transported to Surface Water",
 supportingPractices: {
 "Engineering & Hydrology": ["356 Dike and Levee", "362 Diversion", "378 Pond", "410 Grade Stabilization Structure", "580 Streambank and Shoreline Protection", "584 Channel Bed Stabilization", "587 Structure for Water Control"],
-"Vegetative & Facilitating": ["327 Conservation Cover", "338 Prescribed Burning", "314 Brush Management", "315 Herbaceous Weed Treatment"],
+"Vegetative & Facilitating": ["420 Wildlife Habitat Planting", "612 Tree and Shrub Establishment", "338 Prescribed Burning", "314 Brush Management", "315 Herbaceous Weed Treatment", "327 Conservation Cover"],
 "Protection & Management": ["382 Fence", "472 Access Control", "528 Prescribed Grazing", "666 Forest Stand Improvement"],
-"Non-Rare Community or Standard Restoration Alternatives": ["657 Wetland Restoration", "645 Wildlife Habitat Management", "550 Range Planting", "612 Tree and Shrub Establishment"]
+"Non-Rare Community or Standard Restoration Alternatives": ["657 Wetland Restoration", "645 Wildlife Habitat Management", "550 Range Planting"]
 }
 },
 "645": {
@@ -291,8 +291,8 @@ lifespan: "15 years",
 rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms; Elevated Water Temperature | Plant: Plant Structure and Composition | Water: Ponding and Flooding; Sediment & Nutrients Transported to Surface Water | Soil: Subsidence",
 supportingPractices: {
 "Hydraulic & Structural Practices": ["587 Structure for Water Control", "356 Dike and Levee", "410 Grade Stabilization Structure", "362 Diversion", "606 Subsurface Drain"],
-"Vegetative & Pest Management": ["645 Wildlife Habitat Management", "612 Tree and Shrub Establishment", "327 Conservation Cover", "315 Herbaceous Weed Treatment", "314 Brush Management"],
-"Upland Buffers & Livestock Protection": ["393 Filter Strip", "390 Riparian Herbaceous Cover", "382 Fence", "472 Access Control", "528 Prescribed Grazing"],
+"Vegetative & Pest Management": ["420 Wildlife Habitat Planting", "612 Tree and Shrub Establishment", "645 Wildlife Habitat Management", "315 Herbaceous Weed Treatment", "314 Brush Management"],
+"Upland Buffers & Livestock Protection": ["393 Filter Strip", "390 Riparian Herbaceous Cover", "327 Conservation Cover", "382 Fence", "472 Access Control", "528 Prescribed Grazing"],
 "Creation, Enhancement, or Management Alternatives": ["658 Wetland Creation", "659 Wetland Enhancement", "656 Constructed Wetland", "646 Seasonal Water Management for Wildlife"]
 }
 },
@@ -309,7 +309,7 @@ rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic 
 supportingPractices: {
 "Water Control & Embankment Practices": ["356 Dike and Levee", "587 Structure for Water Control", "362 Diversion", "520 Pond Sealing or Lining, Compacted Soil Treatment", "521 Pond Sealing or Lining, Geomembrane or Geosynthetic Clay Liner", "410 Grade Stabilization Structure"],
 "Vegetative & Habitat Management": ["645 Wildlife Habitat Management", "420 Wildlife Habitat Planting", "612 Tree and Shrub Establishment", "342 Critical Area Planting", "327 Conservation Cover"],
-"Upland Buffers, Pest & Livestock Control": ["393 Filter Strip", "315 Herbaceous Weed Treatment", "314 Brush Management", "382 Fence", "472 Access Control"],
+"Upland Buffers, Pest & Livestock Control": ["393 Filter Strip", "327 Conservation Cover", "382 Fence", "315 Herbaceous Weed Treatment", "314 Brush Management", "382 Fence", "472 Access Control"],
 "Restoration, Wastewater, or Pond Alternatives": ["657 Wetland Restoration", "659 Wetland Enhancement", "656 Constructed Wetland", "378 Pond"]
 }
 },
@@ -325,9 +325,9 @@ lifespan: "15 years",
 rcSummary: "Animal: Terrestrial Habitat for Wildlife and Invertebrates; Aquatic Habitat for Fish and Other Organisms; Elevated Water Temperature | Plant: Plant Structure and Composition | Water: Ponding and Flooding; Sediment & Nutrients Transported to Surface Water",
 supportingPractices: {
 "Hydraulic & Structural Practices": ["587 Structure for Water Control", "356 Dike and Levee", "410 Grade Stabilization Structure", "362 Diversion", "606 Subsurface Drain"],
-"Vegetative & Habitat Management": ["645 Wildlife Habitat Management", "420 Wildlife Habitat Planting", "612 Tree and Shrub Establishment", "342 Critical Area Planting", "327 Conservation Cover"],
-"Buffers, Pest & Livestock Protection": ["393 Filter Strip", "315 Herbaceous Weed Treatment", "314 Brush Management", "382 Fence", "472 Access Control"],
-"Restoration, Creation, or Management Alternatives": ["657 Wetland Restoration", "658 Wetland Creation", "656 Constructed Wetland", "646 Seasonal Water Management for Wildlife"]
+"Vegetative & Pest Management": ["420 Wildlife Habitat Planting", "612 Tree and Shrub Establishment", "645 Wildlife Habitat Management", "315 Herbaceous Weed Treatment", "314 Brush Management"],
+"Upland Buffers & Livestock Protection": ["393 Filter Strip", "390 Riparian Herbaceous Cover", "327 Conservation Cover", "382 Fence", "472 Access Control", "528 Prescribed Grazing"],
+"Creation, Enhancement, or Management Alternatives": ["658 Wetland Creation", "659 Wetland Enhancement", "656 Constructed Wetland", "646 Seasonal Water Management for Wildlife"]
 }
 },
 // =========================================================================
