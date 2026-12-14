@@ -516,8 +516,6 @@ function renderPracticeCards() {
       card.innerHTML =
         '<span class="practice-code">CPS ' + codeStr + '</span>' +
         '<h3>' + practice.name + '</h3>' +
-        '<p>' + practice.category + '</p>' +
-        coLeadHtml +
         secBadgeHtml +
         lifespanHtml;
       container.appendChild(card);
