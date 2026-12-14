@@ -370,6 +370,14 @@ function renderHabitatFilterBar() {
   bar.appendChild(tier2Wrap);
 
   // Tier 3: NRCS Official Land Use Designations
+    bar.appendChild(tier2Wrap);
+
+  // Tier 3: NRCS Official Land Use Designations
+  var systems = getLandUseDesignations();
+  var tier3Wrap = document.createElement("div");
+  tier3Wrap.style.cssText = "padding:10px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;";
+  tier3Wrap.innerHTML = '<div style="font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tier 3 &mdash; NRCS Official Land Use Designation (NPPH Part 600 &mdash; Optional Filter)</div>';
+
   var tier3Wrap = document.createElement("div");
   tier3Wrap.style.cssText = "padding:10px 12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;";
   tier3Wrap.innerHTML = '<div style="font-size:clamp(0.84rem, 1.4vw, 0.96rem); font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Tier 3 &mdash; NRCS Official Land Use Designation (NPPH Part 600 &mdash; Optional Filter)</div>';
