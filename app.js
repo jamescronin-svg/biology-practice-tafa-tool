@@ -638,6 +638,31 @@ function startPractice(code) {
   }
   renderNode();
 }
+
+function resolveEffectiveScenario(scenId) {
+  if (!scenId) return null;
+  var idStr = String(scenId);
+  if (typeof PAYMENT_SCHEDULES === "undefined" || !PAYMENT_SCHEDULES.scenarios) {
+    return null;
+  }
+  var base = PAYMENT_SCHEDULES.scenarios[idStr];
+  if (!base) return null;
+
+  var effective = Object.assign({}, base);
+
+  if (typeof activeStateCode !== "undefined" && activeStateCode && activeStateCode !== "NATIONAL" &&
+      typeof STATE_RATE_OVERRIDES !== "undefined" && STATE_RATE_OVERRIDES[activeStateCode]) {
+    var st = STATE_RATE_OVERRIDES[activeStateCode];
+    if (st.disabledScenarios && st.disabledScenarios.indexOf(idStr) !== -1) {
+      return null;
+    }
+    if (st.scenarios && st.scenarios[idStr]) {
+      effective = Object.assign(effective, st.scenarios[idStr]);
+    }
+  }
+  return effective;
+}
+
 function getScenariosForPractice(code) {
   var codeStr = String(code);
   var list = [];
