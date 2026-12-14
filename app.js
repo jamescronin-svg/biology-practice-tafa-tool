@@ -6,6 +6,11 @@ var activePrimaryRc = "ALL";
 var activeSecondaryRcs = [];
 var activeHabitatFilter = "ALL";
 var activeStateCode = localStorage.getItem("nrcs_selected_state") || "NATIONAL";
+var activeStateCode = localStorage.getItem("nrcs_selected_state") || "NATIONAL";
+var selectedSupportingCodes = [];
+var selectedSupportingScenarios = {};
+var activeSupportingPickerCode = null;
+var showPlanSummaryView = false;
 
 var currentCappState = {
   practiceCode: null,
@@ -534,6 +539,10 @@ function startPractice(code) {
   currentPracticeCode = codeStr;
   stepHistory = [];
   currentNodeId = practice.startNode;
+  selectedSupportingCodes = [];
+  selectedSupportingScenarios = {};
+  activeSupportingPickerCode = null;
+  showPlanSummaryView = false;
 
   var filterBar = document.getElementById("habitat-filter-bar");
   if (filterBar) filterBar.classList.add("hidden");
@@ -629,6 +638,180 @@ function startPractice(code) {
   }
   renderNode();
 }
+function getScenariosForPractice(code) {
+  var codeStr = String(code);
+  var list = [];
+  if (typeof PAYMENT_SCHEDULES !== "undefined" && PAYMENT_SCHEDULES.scenarios) {
+    Object.keys(PAYMENT_SCHEDULES.scenarios).forEach(function (scenId) {
+      var raw = PAYMENT_SCHEDULES.scenarios[scenId];
+      if (!raw || String(raw.practice) !== codeStr) return;
+      var resolved = resolveEffectiveScenario(scenId);
+      if (resolved) {
+        list.push({ id: scenId, data: resolved });
+      }
+    });
+  }
+  return list;
+}
+
+function getSupportingTriggerHints(primaryCode, primaryScenId) {
+  var hints = {};
+  var pCode = String(primaryCode);
+  var sId = String(primaryScenId || "");
+
+  if (pCode === "390" || pCode === "391") {
+    hints["382"] = "Recommended if livestock have corridor access";
+    hints["315"] = "Recommended for site prep / weed suppression";
+    hints["614"] = "Recommended when excluding livestock from stream";
+    if (pCode === "391") hints["490"] = "Recommended for woody site preparation";
+    if (sId === "391_5") hints["315"] = "Priority companion around caged stems";
+  } else if (pCode === "395") {
+    hints["580"] = "Recommended where bank erosion threatens instream work";
+    hints["390"] = "Recommended to stabilize disturbed riparian corridor";
+    hints["382"] = "Recommended where livestock access channel";
+  } else if (pCode === "396") {
+    hints["342"] = "Recommended to stabilize disturbed approaches/banks";
+    hints["580"] = "Recommended for abutment/bank protection";
+  } else if (pCode === "397") {
+    hints["587"] = "Required: water control structures not in 397 earthwork";
+    hints["342"] = "Required: embankment seeding not in 397 earthwork";
+  } else if (pCode === "398") {
+    hints["587"] = "Recommended for inlet/outlet flow control";
+    hints["533"] = "Recommended where gravity water supply is unavailable";
+    hints["634"] = "Recommended for off-site solids/effluent transfer";
+  } else if (pCode === "399") {
+    if (sId === "399_2") hints["342"] = "Recommended if excavated spoil is placed on upland banks";
+  } else if (pCode === "400") {
+    hints["472"] = "Recommended for estuary navigational delineation";
+  } else if (pCode === "578") {
+    hints["382"] = "Recommended to funnel livestock onto crossing";
+    hints["561"] = "Recommended for heavy-use crossing approaches";
+    hints["614"] = "Recommended to reduce stream loafing (CPPE -2 pathogens)";
+  } else if (pCode === "614") {
+    hints["516"] = "Recommended for pressurized pipeline delivery";
+    hints["561"] = "Recommended around permanent troughs";
+    hints["649"] = "Recommended: wildlife escape ramp";
+  } else if (pCode === "420" || pCode === "643" || pCode === "647") {
+    hints["315"] = "Recommended for site prep / invasive control";
+    hints["338"] = "Recommended where fire-adapted disturbance applies";
+  } else if (pCode === "646" || pCode === "657" || pCode === "658" || pCode === "659") {
+    hints["587"] = "Recommended for water-level manipulation";
+    hints["356"] = "Recommended where embankment/dike containment is needed";
+    hints["382"] = "Recommended where livestock have wetland access";
+  }
+  return hints;
+}
+
+function toggleSupportingPractice(code) {
+  var codeStr = String(code);
+  var idx = selectedSupportingCodes.indexOf(codeStr);
+  if (idx === -1) {
+    selectedSupportingCodes.push(codeStr);
+    activeSupportingPickerCode = codeStr;
+  } else {
+    selectedSupportingCodes.splice(idx, 1);
+    delete selectedSupportingScenarios[codeStr];
+    if (activeSupportingPickerCode === codeStr) {
+      activeSupportingPickerCode = null;
+    }
+  }
+  renderNode();
+}
+
+function openSupportingPicker(code) {
+  activeSupportingPickerCode = String(code);
+  showPlanSummaryView = false;
+  renderNode();
+}
+
+function closeSupportingPicker() {
+  activeSupportingPickerCode = null;
+  renderNode();
+}
+
+function selectSupportingScenario(code, scenId) {
+  var codeStr = String(code);
+  if (selectedSupportingCodes.indexOf(codeStr) === -1) {
+    selectedSupportingCodes.push(codeStr);
+  }
+  selectedSupportingScenarios[codeStr] = scenId ? String(scenId) : "CATALOG_ONLY";
+  activeSupportingPickerCode = null;
+  renderNode();
+}
+
+function openPlanSummary() {
+  showPlanSummaryView = true;
+  activeSupportingPickerCode = null;
+  renderNode();
+}
+
+function closePlanSummary() {
+  showPlanSummaryView = false;
+  renderNode();
+}
+
+function buildPlanSummaryPlainText(practice, primaryScen) {
+  var rcs = getPrimaryRcMap();
+  var secRcs = getSecondaryRcMap();
+  var landUseMap = getLandUseDesignations();
+  var lines = [];
+
+  lines.push("NRCS CONSERVATION PRACTICE & SCENARIO SUMMARY");
+  lines.push("State Profile: " + (typeof getActiveStateName === "function" ? getActiveStateName() : "National Baseline"));
+  lines.push("Primary Resource Concern: " + ((rcs && rcs[activePrimaryRc]) ? rcs[activePrimaryRc].label : activePrimaryRc));
+
+  var secLabels = (activeSecondaryRcs || []).map(function (k) {
+    return (secRcs && secRcs[k]) ? secRcs[k].label : k;
+  });
+  lines.push("Secondary Resource Concerns: " + (secLabels.length > 0 ? secLabels.join("; ") : "None selected"));
+
+  var luLabel = (activeHabitatFilter && activeHabitatFilter !== "ALL")
+    ? ((landUseMap && landUseMap[activeHabitatFilter]) ? landUseMap[activeHabitatFilter].label : activeHabitatFilter)
+    : "All Applicable Land Uses";
+  lines.push("Land Use Designation: " + luLabel);
+  lines.push("");
+
+  lines.push("PRIMARY PRACTICE");
+  var leads = (Array.isArray(practice.leadDisciplines) && practice.leadDisciplines.length > 0)
+    ? " | Lead/Co-Leads: " + practice.leadDisciplines.join(" & ")
+    : "";
+  lines.push("- CPS " + practice.code + " " + practice.name + " (Lifespan: " + (practice.lifespan || "See CPS") + leads + ")");
+  if (primaryScen) {
+    lines.push("  Scenario: " + primaryScen.name + " [" + primaryScen.unit + "]");
+    if (primaryScen.om) lines.push("  O&M: " + primaryScen.om);
+  }
+  lines.push("");
+
+  lines.push("SUPPORTING & FACILITATING PRACTICES (" + selectedSupportingCodes.length + ")");
+  if (selectedSupportingCodes.length === 0) {
+    lines.push("- None selected");
+  } else {
+    selectedSupportingCodes.forEach(function (supCode) {
+      var meta = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[supCode]) ? PRACTICE_CATALOG[supCode] : {};
+      var supLeads = (Array.isArray(meta.leadDisciplines) && meta.leadDisciplines.length > 0)
+        ? " | Lead: " + meta.leadDisciplines.join(" & ")
+        : "";
+      lines.push("- CPS " + supCode + " " + (meta.name || "") + " (Lifespan: " + (meta.lifespan || "See CPS") + supLeads + ")");
+      var chosenId = selectedSupportingScenarios[supCode];
+      if (chosenId && chosenId !== "CATALOG_ONLY") {
+        var sData = resolveEffectiveScenario(chosenId);
+        if (sData) {
+          lines.push("  Scenario: " + sData.name + " [" + sData.unit + "]");
+          if (sData.pairedWith) {
+            var pData = resolveEffectiveScenario(sData.pairedWith);
+            if (pData) {
+              lines.push("  Bundled Companion: " + pData.name + " [" + pData.unit + "]");
+            }
+          }
+          if (sData.om) lines.push("  O&M: " + sData.om);
+        }
+      } else {
+        lines.push("  Scenario: Standard practice selected (unit: " + (meta.units || "see CPS") + ")");
+      }
+    });
+  }
+  return lines.join("\n");
+}
 
 function getNodePromptText(node) {
   if (!node) return "";
@@ -687,51 +870,257 @@ function renderNode() {
         '<p>' + (node.text || "") + '</p>' +
         (recAction ? '<p><strong>Recommended Alternative / Action:</strong> ' + recAction + '</p>' : '') +
       '</div>';
-  } else if (node.type === "result") {
-    var supportHtml = "";
-    if (practice.supportingPractices) {
-      var nonAltKeys = Object.keys(practice.supportingPractices).filter(function (grp) {
-        return !/Alternatives$/i.test(grp.trim());
-      });
-      if (nonAltKeys.length > 0) {
-        supportHtml = '<div class="support-box"><strong>Supporting &amp; Facilitating Practices:</strong>';
-        nonAltKeys.forEach(function (grp) {
-          supportHtml += '<div class="support-group"><em>' + grp + ':</em> ' + practice.supportingPractices[grp].join(", ") + '</div>';
-        });
-        supportHtml += '</div>';
-      }
-    }
-
-    var stateGuardrailHtml = "";
-    if (node.stateGuardrail) {
-      stateGuardrailHtml =
-        '<div style="background:#fef3c7; border-left:4px solid #d97706; padding:10px 12px; border-radius:6px; margin-bottom:10px; font-size:0.86rem; color:#78350f;">' +
-          '<strong>⚠️ State Technical Guardrail:</strong> ' + node.stateGuardrail +
-        '</div>';
-    }
-
-    var stateNoteHtml = "";
-    if (node.stateNote) {
-      stateNoteHtml =
-        '<div style="background:#e0f2fe; border-left:4px solid #0284c7; padding:8px 12px; border-radius:6px; margin-bottom:10px; font-size:0.84rem; color:#0c4a6e;">' +
-          '<strong>📋 State Cost-List Note:</strong> ' + node.stateNote +
-        '</div>';
-    }
-
+   } else if (node.type === "result") {
     var activeCappLabel = node.capp || (currentCappState.narrativeCode ? (currentCappState.narrativeCode + " (Selected in Flowchart)") : practice.cappCode);
+    var primaryScenObj = node.scenarioId ? resolveEffectiveScenario(node.scenarioId) : null;
+    var primaryTitle = node.title || (primaryScenObj ? primaryScenObj.name : "Approved Scenario");
+    var primaryUnit = (primaryScenObj && primaryScenObj.unit) ? primaryScenObj.unit : (practice.units || "see CPS");
+    var primaryCriteria = node.criteria || (primaryScenObj ? primaryScenObj.criteria : "");
+    var primaryOm = node.om || (primaryScenObj ? primaryScenObj.om : "");
 
-    wrapper.innerHTML =
-      '<div class="node-result">' +
-        '<h3>✅ ' + node.title + '</h3>' +
-        '<div class="capp-badge"><strong>CAPP Narrative:</strong> ' + activeCappLabel + '</div>' +
-        stateGuardrailHtml +
-        stateNoteHtml +
-        '<p><strong>Required Criteria &amp; Specs:</strong> ' + node.criteria + '</p>' +
-        '<p><strong>Operation &amp; Maintenance (O&amp;M):</strong> ' + node.om + '</p>' +
-        supportHtml +
-      '</div>';
+    // SUB-VIEW A: Conservation Plan Summary
+    if (showPlanSummaryView) {
+      var rcs = getPrimaryRcMap();
+      var secRcs = getSecondaryRcMap();
+      var landUseMap = getLandUseDesignations();
+      var primaryRcObj = (rcs && rcs[activePrimaryRc]) ? rcs[activePrimaryRc] : null;
+      var luLabel = (activeHabitatFilter && activeHabitatFilter !== "ALL")
+        ? ((landUseMap && landUseMap[activeHabitatFilter]) ? landUseMap[activeHabitatFilter].label : activeHabitatFilter)
+        : "All Applicable Land Uses";
 
-     } else {
+      var concurrenceSet = {};
+      (practice.leadDisciplines || []).forEach(function (d) { concurrenceSet[d] = true; });
+      selectedSupportingCodes.forEach(function (supCode) {
+        var m = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[supCode]) ? PRACTICE_CATALOG[supCode] : null;
+        if (m && Array.isArray(m.leadDisciplines)) {
+          m.leadDisciplines.forEach(function (d) { concurrenceSet[d] = true; });
+        }
+      });
+
+      var secRcHtml = (activeSecondaryRcs && activeSecondaryRcs.length > 0)
+        ? activeSecondaryRcs.map(function (k) {
+            var lbl = (secRcs && secRcs[k]) ? secRcs[k].label : k;
+            return '<span style="display:inline-block; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:999px; padding:2px 9px; font-size:0.76rem; font-weight:700; margin:2px 4px 2px 0;">' + lbl + '</span>';
+          }).join("")
+        : '<span style="font-size:0.82rem; color:#64748b;">None selected</span>';
+
+      var supRowsHtml = "";
+      if (selectedSupportingCodes.length === 0) {
+        supRowsHtml = '<div style="font-size:0.84rem; color:#64748b; padding:6px 0;">No supporting or facilitating practices selected.</div>';
+      } else {
+        supRowsHtml = selectedSupportingCodes.map(function (supCode) {
+          var m = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[supCode]) ? PRACTICE_CATALOG[supCode] : {};
+          var chosenId = selectedSupportingScenarios[supCode];
+          var sData = (chosenId && chosenId !== "CATALOG_ONLY") ? resolveEffectiveScenario(chosenId) : null;
+          var pData = (sData && sData.pairedWith) ? resolveEffectiveScenario(sData.pairedWith) : null;
+          var leadTxt = (Array.isArray(m.leadDisciplines) && m.leadDisciplines.length > 0)
+            ? ' &bull; Lead: ' + m.leadDisciplines.join(' &amp; ')
+            : '';
+
+          var scenBlock = sData
+            ? '<div style="margin-top:4px; font-size:0.84rem; color:#14532d; font-weight:700;">Scenario: ' + sData.name + ' <span style="font-weight:600; color:#475569;">(' + sData.unit + ')</span></div>' +
+              (pData ? '<div style="margin-top:3px; font-size:0.8rem; color:#1d4ed8; font-weight:600;">+ Bundled Companion: ' + pData.name + ' (' + pData.unit + ')</div>' : '') +
+              (sData.om ? '<div style="margin-top:4px; font-size:0.78rem; color:#475569;"><strong>O&amp;M:</strong> ' + sData.om + '</div>' : '')
+            : '<div style="margin-top:4px; font-size:0.82rem; color:#475569;">Standard practice included (Default unit: ' + (m.units || 'see CPS') + ')</div>';
+
+          return (
+            '<div style="padding:10px 12px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; margin-bottom:8px;">' +
+              '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">' +
+                '<div style="font-weight:800; color:#0f172a; font-size:0.92rem;">CPS ' + supCode + ' &mdash; ' + (m.name || '') + '</div>' +
+                '<button type="button" class="btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="openSupportingPicker(\'' + supCode + '\')">Change Scenario</button>' +
+              '</div>' +
+              '<div style="font-size:0.76rem; color:#475569; margin-top:2px;">' + (m.cpsRevision || ('CPS ' + supCode)) + ' &bull; Lifespan: ' + (m.lifespan || 'See CPS') + leadTxt + '</div>' +
+              scenBlock +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      var stateTitle = (typeof getActiveStateName === "function") ? getActiveStateName() : (activeStateCode || "National Baseline");
+
+      wrapper.innerHTML =
+        '<div style="background:#f8fafc; border:2px solid #15803d; border-radius:10px; padding:18px 20px;">' +
+          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding-bottom:10px; border-bottom:2px solid #cbd5e1;">' +
+            '<div>' +
+              '<div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.04em; color:#15803d;">Conservation Plan Summary</div>' +
+              '<div style="font-size:1.12rem; font-weight:800; color:#0f172a;">Planner Selection Record (' + stateTitle + ')</div>' +
+            '</div>' +
+            '<div style="display:flex; gap:8px;">' +
+              '<button type="button" id="copy-plan-summary-btn" class="btn-primary" style="padding:7px 12px; font-size:0.82rem;">Copy Summary Text</button>' +
+              '<button type="button" class="btn-secondary" style="padding:7px 12px; font-size:0.82rem;" onclick="closePlanSummary()">&larr; Edit Selections</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div style="margin-top:12px; padding:12px 14px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px;">' +
+            '<div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:#334155; margin-bottom:6px;">1. Resource Concerns &amp; Land Use</div>' +
+            '<div style="font-size:0.86rem; color:#0f172a; margin-bottom:4px;"><strong>Primary RC:</strong> ' + (primaryRcObj ? primaryRcObj.label : activePrimaryRc) + '</div>' +
+            '<div style="font-size:0.86rem; color:#0f172a; margin-bottom:6px;"><strong>Land Use:</strong> ' + luLabel + '</div>' +
+            '<div style="font-size:0.82rem; color:#334155;"><strong>Secondary RCs:</strong> ' + secRcHtml + '</div>' +
+          '</div>' +
+
+          '<div style="margin-top:12px; padding:12px 14px; background:#f0fdf4; border:1px solid #86efac; border-radius:8px;">' +
+            '<div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:#166534; margin-bottom:6px;">2. Primary Conservation Practice</div>' +
+            '<div style="font-weight:800; font-size:0.96rem; color:#14532d;">CPS ' + practice.code + ' &mdash; ' + practice.name + '</div>' +
+            '<div style="font-size:0.78rem; color:#166534; margin-top:2px;">CAPP: ' + activeCappLabel + ' &bull; Lifespan: ' + (practice.lifespan || 'See CPS') + ((practice.leadDisciplines && practice.leadDisciplines.length) ? ' &bull; Lead/Co-Leads: ' + practice.leadDisciplines.join(' &amp; ') : '') + '</div>' +
+            '<div style="margin-top:6px; font-size:0.88rem; font-weight:700; color:#0f172a;">Selected Scenario: ' + primaryTitle + ' <span style="color:#475569; font-weight:600;">(' + primaryUnit + ')</span></div>' +
+            (primaryOm ? '<div style="margin-top:4px; font-size:0.8rem; color:#334155;"><strong>O&amp;M:</strong> ' + primaryOm + '</div>' : '') +
+          '</div>' +
+
+          '<div style="margin-top:12px; padding:12px 14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">' +
+            '<div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:#334155; margin-bottom:8px;">3. Supporting &amp; Facilitating Practices (' + selectedSupportingCodes.length + ')</div>' +
+            supRowsHtml +
+          '</div>' +
+
+          '<div style="margin-top:12px; padding:10px 14px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:0.82rem; color:#78350f;">' +
+            '<strong>4. Technical Concurrence Disciplines Across Selected Stack:</strong> ' + (Object.keys(concurrenceSet).join(', ') || 'ESD') +
+          '</div>' +
+        '</div>';
+
+      setTimeout(function () {
+        var copyBtn = document.getElementById("copy-plan-summary-btn");
+        if (copyBtn) {
+          copyBtn.onclick = function () {
+            var summaryForCopy = { name: primaryTitle, unit: primaryUnit, om: primaryOm };
+            var txt = buildPlanSummaryPlainText(practice, summaryForCopy);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(txt).then(function () {
+                copyBtn.textContent = "Copied!";
+                setTimeout(function () { copyBtn.textContent = "Copy Summary Text"; }, 1800);
+              });
+            }
+          };
+        }
+      }, 0);
+
+    // SUB-VIEW B: Fast Scenario Picker for a Selected Supporting Practice
+    } else if (activeSupportingPickerCode) {
+      var supCode = activeSupportingPickerCode;
+      var supMeta = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[supCode]) ? PRACTICE_CATALOG[supCode] : {};
+      var supScenarios = getScenariosForPractice(supCode);
+      var currentSupChoice = selectedSupportingScenarios[supCode] || "";
+
+      var pickerCardsHtml = "";
+      if (supScenarios.length > 0) {
+        pickerCardsHtml = supScenarios.map(function (item) {
+          var s = item.data;
+          var isPicked = currentSupChoice === item.id;
+          var pairedObj = s.pairedWith ? resolveEffectiveScenario(s.pairedWith) : null;
+          var pairedBadge = pairedObj
+? 'Auto-bundles with: ' + pairedObj.name + ' (' + pairedObj.unit + ')'
+: '';
+return (
+'' +
+'' +
+'' + s.name + ' [' + s.unit + ']' +
+'' + (isPicked ? 'Selected ✓' : 'Select Scenario') + '' +
+'' +
+(s.criteria ? '' + s.criteria + '' : '') +
+pairedBadge +
+''
+);
+}).join("");
+} else {
+pickerCardsHtml =
+'' +
+'Scenario table for CPS ' + supCode + ' will load in the next phase. You can still include the standard in your Plan Summary now with its national metadata (Default unit: ' + (supMeta.units || 'see CPS') + ', Lifespan: ' + (supMeta.lifespan || 'see CPS') + ').' +
+'Include CPS ' + supCode + ' in Plan Summary' +
+'';
+}
+wrapper.innerHTML =
+'' +
+'' +
+'' +
+'Supporting Practice Scenario Picker' +
+'CPS ' + supCode + ' — ' + (supMeta.name || '') + '' +
+'' + (supMeta.cpsRevision || '') + ' • Lifespan: ' + (supMeta.lifespan || 'See CPS') + ((supMeta.leadDisciplines && supMeta.leadDisciplines.length) ? ' • Lead: ' + supMeta.leadDisciplines.join(' & ') : '') + '' +
+'' +
+'← Back to Primary Result' +
+'' +
+pickerCardsHtml +
+'';
+// PRIMARY VIEW: Green Node + Interactive Supporting Practice Checklist
+} else {
+var supportHtml = "";
+if (practice.supportingPractices) {
+var nonAltKeys = Object.keys(practice.supportingPractices).filter(function (grp) {
+return !/Alternatives$/i.test(grp.trim());
+});
+if (nonAltKeys.length > 0) {
+var triggerHints = getSupportingTriggerHints(practice.code, node.scenarioId);
+supportHtml =
+'' +
+'' +
+'Step 2: Select Supporting & Facilitating Practices (Optional)' +
+'Review Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) →' +
+'' +
+'Check the facilitating practices needed for this site, then choose a scenario for each.';
+nonAltKeys.forEach(function (grp) {
+var items = practice.supportingPractices[grp] || [];
+supportHtml += '' + grp + ':';
+items.forEach(function (itemStr) {
+var match = String(itemStr).match(/^(\d{3}(?:/\d{3})?)\s+(.+)$/);
+var supCode = match ? match[1] : String(itemStr).trim();
+var catalogMeta = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[supCode]) ? PRACTICE_CATALOG[supCode] : null;
+var title = catalogMeta ? catalogMeta.name : (match ? match[2] : itemStr);
+var isChecked = selectedSupportingCodes.indexOf(supCode) !== -1;
+var chosenScenId = selectedSupportingScenarios[supCode];
+var chosenScenObj = (chosenScenId && chosenScenId !== "CATALOG_ONLY") ? resolveEffectiveScenario(chosenScenId) : null;
+var hintText = triggerHints[supCode] || "";
+var statusPill = "";
+if (isChecked) {
+statusPill = chosenScenObj
+? '' + chosenScenObj.name + ''
+: (chosenScenId === "CATALOG_ONLY"
+? 'Included'
+: 'Scenario needed');
+}
+supportHtml +=
+'' +
+'' +
+'<input type="checkbox" ' + (isChecked ? 'checked ' : '') + 'onchange="toggleSupportingPractice('' + supCode + '')" style="width:15px; height:15px; cursor:pointer;" />' +
+'CPS ' + supCode + ' — ' + title +
+(hintText ? ' (' + hintText + ')' : '') +
+'' +
+'' +
+'' +
+statusPill +
+'' + (chosenScenId ? 'Edit Scenario' : 'Choose Scenario') + '' +
+'' +
+'';
+});
+supportHtml += '';
+});
+supportHtml +=
+'' +
+'Build Conservation Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) →' +
+'';
+}
+}
+var stateGuardrailHtml = "";
+if (node.stateGuardrail) {
+stateGuardrailHtml =
+'' +
+'⚠ State Technical Guardrail: ' + node.stateGuardrail +
+'';
+}
+var stateNoteHtml = "";
+if (node.stateNote) {
+stateNoteHtml =
+'' +
+'ℹ State Cost-List Note: ' + node.stateNote +
+'';
+}
+wrapper.innerHTML =
+'' +
+'✅ ' + primaryTitle + '' +
+'CAPP Narrative: ' + activeCappLabel + '' +
+stateGuardrailHtml +
+stateNoteHtml +
+'Required Criteria & Specs: ' + primaryCriteria + '' +
+'Operation & Maintenance (O&M): ' + primaryOm + '' +
+supportHtml +
+'';
+}
     var badgeClass = "badge-black";
     var badgeLabel = node.title ? ("◆ " + node.title) : "◆ Pre-Condition Gate";
     if (node.type === "capp") {
