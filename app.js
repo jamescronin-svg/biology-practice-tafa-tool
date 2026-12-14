@@ -992,7 +992,7 @@ function renderNode() {
         }
       }, 0);
 
-    // SUB-VIEW B: Fast Scenario Picker for a Selected Supporting Practice
+       // SUB-VIEW B: Fast Scenario Picker for a Selected Supporting Practice
     } else if (activeSupportingPickerCode) {
       var supCode = activeSupportingPickerCode;
       var supMeta = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[supCode]) ? PRACTICE_CATALOG[supCode] : {};
@@ -1006,38 +1006,36 @@ function renderNode() {
           var isPicked = currentSupChoice === item.id;
           var pairedObj = s.pairedWith ? resolveEffectiveScenario(s.pairedWith) : null;
           var pairedBadge = pairedObj
-? 'Auto-bundles with: ' + pairedObj.name + ' (' + pairedObj.unit + ')'
-: '';
-return (
-'' +
-'' +
-'' + s.name + ' [' + s.unit + ']' +
-'' + (isPicked ? 'Selected ✓' : 'Select Scenario') + '' +
-'' +
-(s.criteria ? '' + s.criteria + '' : '') +
-pairedBadge +
-''
-);
-}).join("");
-} else {
-pickerCardsHtml =
-'' +
-'Scenario table for CPS ' + supCode + ' will load in the next phase. You can still include the standard in your Plan Summary now with its national metadata (Default unit: ' + (supMeta.units || 'see CPS') + ', Lifespan: ' + (supMeta.lifespan || 'see CPS') + ').' +
-'Include CPS ' + supCode + ' in Plan Summary' +
-'';
-}
-wrapper.innerHTML =
-'' +
-'' +
-'' +
-'Supporting Practice Scenario Picker' +
-'CPS ' + supCode + ' — ' + (supMeta.name || '') + '' +
-'' + (supMeta.cpsRevision || '') + ' • Lifespan: ' + (supMeta.lifespan || 'See CPS') + ((supMeta.leadDisciplines && supMeta.leadDisciplines.length) ? ' • Lead: ' + supMeta.leadDisciplines.join(' & ') : '') + '' +
-'' +
-'← Back to Primary Result' +
-'' +
-pickerCardsHtml +
-'';
+            ? '<div style="margin-top:4px; font-size:0.78rem; color:#1d4ed8; font-weight:700;">Auto-bundles with: ' + pairedObj.name + ' (' + pairedObj.unit + ')</div>'
+            : '';
+          return '<div style="padding:11px 13px; margin-bottom:8px; border-radius:7px; border:' + (isPicked ? '2px solid #15803d; background:#f0fdf4;' : '1px solid #cbd5e1; background:#ffffff;') + '">' +
+            '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">' +
+              '<div style="font-weight:800; color:#0f172a; font-size:0.9rem;">' + s.name + ' <span style="font-weight:600; color:#475569;">[' + s.unit + ']</span></div>' +
+              '<button type="button" class="btn-primary" style="padding:5px 11px; font-size:0.8rem;" onclick="selectSupportingScenario(\'' + supCode + '\', \'' + item.id + '\')">' + (isPicked ? 'Selected &check;' : 'Select Scenario') + '</button>' +
+            '</div>' +
+            (s.criteria ? '<div style="margin-top:4px; font-size:0.81rem; color:#334155;">' + s.criteria + '</div>' : '') +
+            pairedBadge +
+          '</div>';
+        }).join("");
+      } else {
+        pickerCardsHtml = '<div style="padding:12px 14px; background:#ffffff; border:1px solid #cbd5e1; border-radius:7px;">' +
+          '<div style="font-size:0.86rem; color:#334155; margin-bottom:8px;">Scenario table for <strong>CPS ' + supCode + '</strong> will load in the next phase. You can still include the standard in your Plan Summary now (Default unit: <strong>' + (supMeta.units || 'see CPS') + '</strong>, Lifespan: <strong>' + (supMeta.lifespan || 'see CPS') + '</strong>).</div>' +
+          '<button type="button" class="btn-primary" style="padding:6px 12px; font-size:0.82rem;" onclick="selectSupportingScenario(\'' + supCode + '\', \'CATALOG_ONLY\')">Include CPS ' + supCode + ' in Plan Summary</button>' +
+        '</div>';
+      }
+
+      wrapper.innerHTML = '<div style="background:#f8fafc; border:2px solid #1d4ed8; border-radius:10px; padding:16px 18px;">' +
+        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding-bottom:10px; border-bottom:1px solid #cbd5e1; margin-bottom:12px;">' +
+          '<div>' +
+            '<div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; color:#1d4ed8;">Supporting Practice Scenario Picker</div>' +
+            '<div style="font-size:1.08rem; font-weight:800; color:#0f172a;">CPS ' + supCode + ' &mdash; ' + (supMeta.name || '') + '</div>' +
+            '<div style="font-size:0.78rem; color:#475569;">' + (supMeta.cpsRevision || '') + ' &bull; Lifespan: ' + (supMeta.lifespan || 'See CPS') + ((supMeta.leadDisciplines && supMeta.leadDisciplines.length) ? ' &bull; Lead: ' + supMeta.leadDisciplines.join(' &amp; ') : '') + '</div>' +
+          '</div>' +
+          '<button type="button" class="btn-secondary" style="padding:6px 11px; font-size:0.8rem;" onclick="closeSupportingPicker()">&larr; Back to Primary Result</button>' +
+        '</div>' +
+        pickerCardsHtml +
+      '</div>';
+
 // PRIMARY VIEW: Green Node + Interactive Supporting Practice Checklist
 } else {
 var supportHtml = "";
@@ -1045,57 +1043,59 @@ if (practice.supportingPractices) {
 var nonAltKeys = Object.keys(practice.supportingPractices).filter(function (grp) {
 return !/Alternatives$/i.test(grp.trim());
 });
-if (nonAltKeys.length > 0) {
-var triggerHints = getSupportingTriggerHints(practice.code, node.scenarioId);
-supportHtml =
-'' +
-'' +
-'Step 2: Select Supporting & Facilitating Practices (Optional)' +
-'Review Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) →' +
-'' +
-'Check the facilitating practices needed for this site, then choose a scenario for each.';
-nonAltKeys.forEach(function (grp) {
-var items = practice.supportingPractices[grp] || [];
-supportHtml += '' + grp + ':';
-items.forEach(function (itemStr) {
-var match = String(itemStr).match(/^(\d{3}(?:/\d{3})?)\s+(.+)$/);
-var supCode = match ? match[1] : String(itemStr).trim();
-var catalogMeta = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[supCode]) ? PRACTICE_CATALOG[supCode] : null;
-var title = catalogMeta ? catalogMeta.name : (match ? match[2] : itemStr);
-var isChecked = selectedSupportingCodes.indexOf(supCode) !== -1;
-var chosenScenId = selectedSupportingScenarios[supCode];
-var chosenScenObj = (chosenScenId && chosenScenId !== "CATALOG_ONLY") ? resolveEffectiveScenario(chosenScenId) : null;
-var hintText = triggerHints[supCode] || "";
-var statusPill = "";
-if (isChecked) {
-statusPill = chosenScenObj
-? '' + chosenScenObj.name + ''
-: (chosenScenId === "CATALOG_ONLY"
-? 'Included'
-: 'Scenario needed');
-}
-supportHtml +=
-'' +
-'' +
-'<input type="checkbox" ' + (isChecked ? 'checked ' : '') + 'onchange="toggleSupportingPractice('' + supCode + '')" style="width:15px; height:15px; cursor:pointer;" />' +
-'CPS ' + supCode + ' — ' + title +
-(hintText ? ' (' + hintText + ')' : '') +
-'' +
-'' +
-'' +
-statusPill +
-'' + (chosenScenId ? 'Edit Scenario' : 'Choose Scenario') + '' +
-'' +
-'';
-});
-supportHtml += '';
-});
-supportHtml +=
-'' +
-'Build Conservation Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) →' +
-'';
-}
-}
+        if (nonAltKeys.length > 0) {
+          var triggerHints = getSupportingTriggerHints(practice.code, node.scenarioId);
+          supportHtml = '<div style="margin-top:16px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px;">' +
+            '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
+              '<div style="font-size:0.84rem; font-weight:800; color:#1e293b; text-transform:uppercase;">Step 2: Select Supporting &amp; Facilitating Practices (Optional)</div>' +
+              '<button type="button" class="btn-primary" style="padding:6px 12px; font-size:0.8rem;" onclick="openPlanSummary()">Review Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) &rarr;</button>' +
+            '</div>' +
+            '<div style="font-size:0.8rem; color:#475569; margin-bottom:10px;">Check the facilitating practices needed for this site, then choose a scenario for each.</div>';
+
+          nonAltKeys.forEach(function (grp) {
+            var items = practice.supportingPractices[grp] || [];
+            supportHtml += '<div style="margin-bottom:10px;"><div style="font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:5px;">' + grp + '</div><div style="display:flex; flex-direction:column; gap:5px;">';
+            items.forEach(function (itemStr) {
+              var cleanStr = String(itemStr).trim();
+              var spaceIdx = cleanStr.indexOf(" ");
+              var supCode = spaceIdx !== -1 ? cleanStr.slice(0, spaceIdx) : cleanStr;
+              var parsedTitle = spaceIdx !== -1 ? cleanStr.slice(spaceIdx + 1).trim() : cleanStr;
+              var catalogMeta = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[supCode]) ? PRACTICE_CATALOG[supCode] : null;
+              var title = catalogMeta ? catalogMeta.name : parsedTitle;
+              var isChecked = selectedSupportingCodes.indexOf(supCode) !== -1;
+              var chosenScenId = selectedSupportingScenarios[supCode];
+              var chosenScenObj = (chosenScenId && chosenScenId !== "CATALOG_ONLY") ? resolveEffectiveScenario(chosenScenId) : null;
+              var hintText = triggerHints[supCode] || "";
+
+              var statusPill = "";
+              if (isChecked) {
+                statusPill = chosenScenObj
+                  ? '<span style="font-size:0.74rem; font-weight:700; color:#15803d; background:#dcfce7; border:1px solid #86efac; border-radius:4px; padding:2px 6px;">' + chosenScenObj.name + '</span>'
+                  : (chosenScenId === "CATALOG_ONLY"
+                      ? '<span style="font-size:0.74rem; font-weight:700; color:#1d4ed8; background:#dbeafe; border-radius:4px; padding:2px 6px;">Included</span>'
+                      : '<span style="font-size:0.74rem; font-weight:700; color:#b45309; background:#fef3c7; border-radius:4px; padding:2px 6px;">Scenario needed</span>');
+              }
+
+              supportHtml += '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:' + (isChecked ? '#f0fdf4' : '#ffffff') + '; border:1px solid ' + (isChecked ? '#86efac' : '#cbd5e1') + '; padding:6px 10px; border-radius:6px;">' +
+                '<label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem; color:#0f172a; flex:1; min-width:220px;">' +
+                  '<input type="checkbox" ' + (isChecked ? 'checked ' : '') + 'onchange="toggleSupportingPractice(\'' + supCode + '\')" style="width:15px; height:15px; cursor:pointer;" />' +
+                  '<span><strong>CPS ' + supCode + '</strong> &mdash; ' + title +
+                  (hintText ? ' <span style="font-size:0.74rem; color:#1d4ed8; font-weight:600;">(' + hintText + ')</span>' : '') +
+                  '</span>' +
+                '</label>' +
+                '<div style="display:flex; align-items:center; gap:6px;">' +
+                  statusPill +
+                  '<button type="button" class="btn-secondary" style="padding:3px 8px; font-size:0.75rem;" onclick="openSupportingPicker(\'' + supCode + '\')">' + (chosenScenId ? 'Edit Scenario' : 'Choose Scenario') + '</button>' +
+                '</div>' +
+              '</div>';
+            });
+            supportHtml += '</div></div>';
+          });
+
+          supportHtml += '<div style="margin-top:8px; padding-top:8px; border-top:1px solid #cbd5e1; display:flex; justify-content:flex-end;">' +
+            '<button type="button" class="btn-primary" style="padding:7px 14px; font-size:0.84rem;" onclick="openPlanSummary()">Build Conservation Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) &rarr;</button>' +
+          '</div></div>';
+        }
 var stateGuardrailHtml = "";
 if (node.stateGuardrail) {
 stateGuardrailHtml =
