@@ -1096,31 +1096,37 @@ return !/Alternatives$/i.test(grp.trim());
             '<button type="button" class="btn-primary" style="padding:7px 14px; font-size:0.84rem;" onclick="openPlanSummary()">Build Conservation Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) &rarr;</button>' +
           '</div></div>';
         }
-var stateGuardrailHtml = "";
-if (node.stateGuardrail) {
-stateGuardrailHtml =
-'' +
-'⚠ State Technical Guardrail: ' + node.stateGuardrail +
-'';
-}
-var stateNoteHtml = "";
-if (node.stateNote) {
-stateNoteHtml =
-'' +
-'ℹ State Cost-List Note: ' + node.stateNote +
-'';
-}
-wrapper.innerHTML =
-'' +
-'✅ ' + primaryTitle + '' +
-'CAPP Narrative: ' + activeCappLabel + '' +
-stateGuardrailHtml +
-stateNoteHtml +
-'Required Criteria & Specs: ' + primaryCriteria + '' +
-'Operation & Maintenance (O&M): ' + primaryOm + '' +
-supportHtml +
-'';
-}
+      }
+
+      var stateGuardrailHtml = "";
+      if (node.stateGuardrail) {
+        stateGuardrailHtml =
+          '<div style="background:#fef3c7; border-left:4px solid #d97706; padding:10px 12px; border-radius:6px; margin-bottom:10px; font-size:0.86rem; color:#78350f;">' +
+            '<strong>&#9888; State Technical Guardrail:</strong> ' + node.stateGuardrail +
+          '</div>';
+      }
+
+      var stateNoteHtml = "";
+      if (node.stateNote) {
+        stateNoteHtml =
+          '<div style="background:#e0f2fe; border-left:4px solid #0284c7; padding:8px 12px; border-radius:6px; margin-bottom:10px; font-size:0.84rem; color:#0c4a6e;">' +
+            '<strong>&#8505; State Cost-List Note:</strong> ' + node.stateNote +
+          '</div>';
+      }
+
+      wrapper.innerHTML =
+        '<div class="node-result">' +
+          '<h3>&#9989; ' + primaryTitle + '</h3>' +
+          '<div class="capp-badge"><strong>CAPP Narrative:</strong> ' + activeCappLabel + '</div>' +
+          stateGuardrailHtml +
+          stateNoteHtml +
+          '<p><strong>Required Criteria &amp; Specs:</strong> ' + primaryCriteria + '</p>' +
+          '<p><strong>Operation &amp; Maintenance (O&amp;M):</strong> ' + primaryOm + '</p>' +
+          supportHtml +
+        '</div>';
+    }
+  } else {
+
     var badgeClass = "badge-black";
     var badgeLabel = node.title ? ("◆ " + node.title) : "◆ Pre-Condition Gate";
     if (node.type === "capp") {
