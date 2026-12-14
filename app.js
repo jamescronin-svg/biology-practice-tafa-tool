@@ -662,6 +662,25 @@ function resolveEffectiveScenario(scenId) {
   }
   return effective;
 }
+  return effective;
+}
+
+function formatScenarioDisplayLabel(sData) {
+  if (!sData) return "";
+  var prefix = sData.scenarioNum ? ("Scenario " + sData.scenarioNum + " \u2014 ") : "";
+  var costPart = "";
+  if (typeof sData.unitRate === "number" && !isNaN(sData.unitRate)) {
+    var rateStr = formatCurrencyAmount(sData.unitRate) + "/" + (sData.unit || "unit");
+    if (typeof sData.typicalUnits === "number" && typeof sData.typicalTotal === "number") {
+      var typQty = sData.typicalUnits.toLocaleString("en-US");
+      var typTot = formatCurrencyAmount(sData.typicalTotal);
+      costPart = " (" + rateStr + " | Typ. " + typQty + " " + (sData.unit || "") + " = " + typTot + ")";
+    } else {
+      costPart = " (" + rateStr + ")";
+    }
+  }
+  return prefix + sData.name + costPart;
+}
 
 function getScenariosForPractice(code) {
   var codeStr = String(code);
@@ -829,14 +848,15 @@ function buildPlanSummaryPlainText(practice, primaryScen) {
       var chosenId = selectedSupportingScenarios[supCode];
       if (chosenId && chosenId !== "CATALOG_ONLY") {
         var sData = resolveEffectiveScenario(chosenId);
-        if (sData) {
-          lines.push("  Selected Scenario: " + sData.name + " (" + sData.unit + ")");
-          if (sData.pairedWith) {
-            var pData = resolveEffectiveScenario(sData.pairedWith);
-            if (pData) {
-              lines.push("  Bundled Companion: " + pData.name + " (" + pData.unit + ")");
+  if (sData) {
+    lines.push("  Selected Scenario: " + formatScenarioDisplayLabel(sData) + " (" + sData.unit + ")");
+       if (sData.pairedWith) {
+       var pData = resolveEffectiveScenario(sData.pairedWith);
+       if (pData) {
+       lines.push("  Bundled Companion: " + formatScenarioDisplayLabel(pData) + " (" + pData.unit + ")");
             }
           }
+
           if (sData.criteria) lines.push("  Required Criteria & Specs: " + sData.criteria);
           if (sData.om) lines.push("  Operation & Maintenance (O&M): " + sData.om);
         }
@@ -940,11 +960,11 @@ function renderNode() {
           var sData = (chosenId && chosenId !== "CATALOG_ONLY") ? resolveEffectiveScenario(chosenId) : null;
           var pData = (sData && sData.pairedWith) ? resolveEffectiveScenario(sData.pairedWith) : null;
 
-          var scenBlock = sData
-            ? '<div style="margin-top:6px; font-size:0.88rem; color:#14532d; font-weight:700;">Selected Scenario: ' + sData.name + ' <span style="font-weight:600; color:#475569;">(' + sData.unit + ')</span></div>' +
-              (pData ? '<div style="margin-top:3px; font-size:0.8rem; color:#1d4ed8; font-weight:600;">+ Bundled Companion: ' + pData.name + ' (' + pData.unit + ')</div>' : '') +
-              (sData.criteria ? '<div style="margin-top:5px; font-size:0.8rem; color:#334155;"><strong>Required Criteria &amp; Specs:</strong> ' + sData.criteria + '</div>' : '') +
-              (sData.om ? '<div style="margin-top:4px; font-size:0.8rem; color:#334155;"><strong>Operation &amp; Maintenance (O&amp;M):</strong> ' + sData.om + '</div>' : '')
+      var scenBlock = sData
+        ? '<div style="margin-top:6px; font-size:0.88rem; color:#14532d; font-weight:700;">Selected Scenario: ' + formatScenarioDisplayLabel(sData) + ' <span style="font-weight:600; color:#475569;">(' + sData.unit + ')</span></div>' +
+          (pData ? '<div style="margin-top:3px; font-size:0.8rem; color:#1d4ed8; font-weight:600;">+ Bundled Companion: ' + formatScenarioDisplayLabel(pData) + ' (' + pData.unit + ')</div>' : '') +
+          (sData.criteria ? '<div style="margin-top:5px; font-size:0.8rem; color:#334155;"><strong>Required Criteria &amp; Specs:</strong> ' + sData.criteria + '</div>' : '') +
+          (sData.om ? '<div style="margin-top:4px; font-size:0.8rem; color:#334155;"><strong>Operation &amp; Maintenance (O&amp;M):</strong> ' + sData.om + '</div>' : '')
             : '<div style="margin-top:4px; font-size:0.82rem; color:#475569;">Standard practice included (Default unit: ' + (m.units || 'see CPS') + ')</div>';
 
           return '<div style="padding:10px 12px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; margin-bottom:8px;">' +
@@ -1025,11 +1045,12 @@ function renderNode() {
           var isPicked = currentSupChoice === item.id;
           var pairedObj = s.pairedWith ? resolveEffectiveScenario(s.pairedWith) : null;
           var pairedBadge = pairedObj
-            ? '<div style="margin-top:4px; font-size:0.78rem; color:#1d4ed8; font-weight:700;">Auto-bundles with: ' + pairedObj.name + ' (' + pairedObj.unit + ')</div>'
+            ? '<div style="margin-top:4px; font-size:0.78rem; color:#1d4ed8; font-weight:700;">Auto-bundles with: ' + formatScenarioDisplayLabel(pairedObj) + ' (' + pairedObj.unit + ')</div>'
             : '';
           return '<div style="padding:11px 13px; margin-bottom:8px; border-radius:7px; border:' + (isPicked ? '2px solid #15803d; background:#f0fdf4;' : '1px solid #cbd5e1; background:#ffffff;') + '">' +
             '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">' +
-              '<div style="font-weight:800; color:#0f172a; font-size:0.9rem;">' + s.name + ' <span style="font-weight:600; color:#475569;">[' + s.unit + ']</span></div>' +
+              '<div style="font-weight:800; color:#0f172a; font-size:0.9rem;">' + formatScenarioDisplayLabel(s) + ' <span style="font-weight:600; color:#475569;">[' + s.unit + ']</span></div>' +
+
               '<button type="button" class="btn-primary" style="padding:5px 11px; font-size:0.8rem;" onclick="selectSupportingScenario(\'' + supCode + '\', \'' + item.id + '\')">' + (isPicked ? 'Selected &check;' : 'Select Scenario') + '</button>' +
             '</div>' +
             (s.criteria ? '<div style="margin-top:4px; font-size:0.81rem; color:#334155;">' + s.criteria + '</div>' : '') +
