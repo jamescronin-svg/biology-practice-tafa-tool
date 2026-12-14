@@ -802,8 +802,9 @@ function buildPlanSummaryPlainText(practice, primaryScen) {
     : "";
   lines.push("- CPS " + practice.code + " " + practice.name + " (Lifespan: " + (practice.lifespan || "See CPS") + leads + ")");
   if (primaryScen) {
-    lines.push("  Scenario: " + primaryScen.name + " [" + primaryScen.unit + "]");
-    if (primaryScen.om) lines.push("  O&M: " + primaryScen.om);
+    lines.push("  Selected Scenario: " + primaryScen.name + " (" + primaryScen.unit + ")");
+    if (primaryScen.criteria) lines.push("  Required Criteria & Specs: " + primaryScen.criteria);
+    if (primaryScen.om) lines.push("  Operation & Maintenance (O&M): " + primaryScen.om);
   }
   lines.push("");
 
@@ -813,25 +814,23 @@ function buildPlanSummaryPlainText(practice, primaryScen) {
   } else {
     selectedSupportingCodes.forEach(function (supCode) {
       var meta = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[supCode]) ? PRACTICE_CATALOG[supCode] : {};
-      var supLeads = (Array.isArray(meta.leadDisciplines) && meta.leadDisciplines.length > 0)
-        ? " | Lead: " + meta.leadDisciplines.join(" & ")
-        : "";
-      lines.push("- CPS " + supCode + " " + (meta.name || "") + " (Lifespan: " + (meta.lifespan || "See CPS") + supLeads + ")");
+      lines.push("- CPS " + supCode + " " + (meta.name || "") + " (Lifespan: " + (meta.lifespan || "See CPS") + ")");
       var chosenId = selectedSupportingScenarios[supCode];
       if (chosenId && chosenId !== "CATALOG_ONLY") {
         var sData = resolveEffectiveScenario(chosenId);
         if (sData) {
-          lines.push("  Scenario: " + sData.name + " [" + sData.unit + "]");
+          lines.push("  Selected Scenario: " + sData.name + " (" + sData.unit + ")");
           if (sData.pairedWith) {
             var pData = resolveEffectiveScenario(sData.pairedWith);
             if (pData) {
-              lines.push("  Bundled Companion: " + pData.name + " [" + pData.unit + "]");
+              lines.push("  Bundled Companion: " + pData.name + " (" + pData.unit + ")");
             }
           }
-          if (sData.om) lines.push("  O&M: " + sData.om);
+          if (sData.criteria) lines.push("  Required Criteria & Specs: " + sData.criteria);
+          if (sData.om) lines.push("  Operation & Maintenance (O&M): " + sData.om);
         }
       } else {
-        lines.push("  Scenario: Standard practice selected (unit: " + (meta.units || "see CPS") + ")");
+        lines.push("  Scenario: Standard practice included (Default unit: " + (meta.units || "see CPS") + ")");
       }
     });
   }
@@ -903,7 +902,7 @@ function renderNode() {
     var primaryCriteria = node.criteria || (primaryScenObj ? primaryScenObj.criteria : "");
     var primaryOm = node.om || (primaryScenObj ? primaryScenObj.om : "");
 
-    // SUB-VIEW A: Conservation Plan Summary
+       // SUB-VIEW A: Conservation Plan Summary
     if (showPlanSummaryView) {
       var rcs = getPrimaryRcMap();
       var secRcs = getSecondaryRcMap();
@@ -912,15 +911,6 @@ function renderNode() {
       var luLabel = (activeHabitatFilter && activeHabitatFilter !== "ALL")
         ? ((landUseMap && landUseMap[activeHabitatFilter]) ? landUseMap[activeHabitatFilter].label : activeHabitatFilter)
         : "All Applicable Land Uses";
-
-      var concurrenceSet = {};
-      (practice.leadDisciplines || []).forEach(function (d) { concurrenceSet[d] = true; });
-      selectedSupportingCodes.forEach(function (supCode) {
-        var m = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[supCode]) ? PRACTICE_CATALOG[supCode] : null;
-        if (m && Array.isArray(m.leadDisciplines)) {
-          m.leadDisciplines.forEach(function (d) { concurrenceSet[d] = true; });
-        }
-      });
 
       var secRcHtml = (activeSecondaryRcs && activeSecondaryRcs.length > 0)
         ? activeSecondaryRcs.map(function (k) {
@@ -938,26 +928,22 @@ function renderNode() {
           var chosenId = selectedSupportingScenarios[supCode];
           var sData = (chosenId && chosenId !== "CATALOG_ONLY") ? resolveEffectiveScenario(chosenId) : null;
           var pData = (sData && sData.pairedWith) ? resolveEffectiveScenario(sData.pairedWith) : null;
-          var leadTxt = (Array.isArray(m.leadDisciplines) && m.leadDisciplines.length > 0)
-            ? ' &bull; Lead: ' + m.leadDisciplines.join(' &amp; ')
-            : '';
 
           var scenBlock = sData
-            ? '<div style="margin-top:4px; font-size:0.84rem; color:#14532d; font-weight:700;">Scenario: ' + sData.name + ' <span style="font-weight:600; color:#475569;">(' + sData.unit + ')</span></div>' +
+            ? '<div style="margin-top:6px; font-size:0.88rem; color:#14532d; font-weight:700;">Selected Scenario: ' + sData.name + ' <span style="font-weight:600; color:#475569;">(' + sData.unit + ')</span></div>' +
               (pData ? '<div style="margin-top:3px; font-size:0.8rem; color:#1d4ed8; font-weight:600;">+ Bundled Companion: ' + pData.name + ' (' + pData.unit + ')</div>' : '') +
-              (sData.om ? '<div style="margin-top:4px; font-size:0.78rem; color:#475569;"><strong>O&amp;M:</strong> ' + sData.om + '</div>' : '')
+              (sData.criteria ? '<div style="margin-top:5px; font-size:0.8rem; color:#334155;"><strong>Required Criteria &amp; Specs:</strong> ' + sData.criteria + '</div>' : '') +
+              (sData.om ? '<div style="margin-top:4px; font-size:0.8rem; color:#334155;"><strong>Operation &amp; Maintenance (O&amp;M):</strong> ' + sData.om + '</div>' : '')
             : '<div style="margin-top:4px; font-size:0.82rem; color:#475569;">Standard practice included (Default unit: ' + (m.units || 'see CPS') + ')</div>';
 
-          return (
-            '<div style="padding:10px 12px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; margin-bottom:8px;">' +
-              '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">' +
-                '<div style="font-weight:800; color:#0f172a; font-size:0.92rem;">CPS ' + supCode + ' &mdash; ' + (m.name || '') + '</div>' +
-                '<button type="button" class="btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="openSupportingPicker(\'' + supCode + '\')">Change Scenario</button>' +
-              '</div>' +
-              '<div style="font-size:0.76rem; color:#475569; margin-top:2px;">' + (m.cpsRevision || ('CPS ' + supCode)) + ' &bull; Lifespan: ' + (m.lifespan || 'See CPS') + leadTxt + '</div>' +
-              scenBlock +
-            '</div>'
-          );
+          return '<div style="padding:10px 12px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; margin-bottom:8px;">' +
+            '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">' +
+              '<div style="font-weight:800; color:#0f172a; font-size:0.92rem;">CPS ' + supCode + ' &mdash; ' + (m.name || '') + '</div>' +
+              '<button type="button" class="btn-secondary" style="padding:3px 8px; font-size:0.74rem;" onclick="openSupportingPicker(\'' + supCode + '\')">Change Scenario</button>' +
+            '</div>' +
+            '<div style="font-size:0.76rem; color:#475569; margin-top:2px;">' + (m.cpsRevision || ('CPS ' + supCode)) + ' &bull; Lifespan: ' + (m.lifespan || 'See CPS') + '</div>' +
+            scenBlock +
+          '</div>';
         }).join("");
       }
 
@@ -988,16 +974,13 @@ function renderNode() {
             '<div style="font-weight:800; font-size:0.96rem; color:#14532d;">CPS ' + practice.code + ' &mdash; ' + practice.name + '</div>' +
             '<div style="font-size:0.78rem; color:#166534; margin-top:2px;">CAPP: ' + activeCappLabel + ' &bull; Lifespan: ' + (practice.lifespan || 'See CPS') + ((practice.leadDisciplines && practice.leadDisciplines.length) ? ' &bull; Lead/Co-Leads: ' + practice.leadDisciplines.join(' &amp; ') : '') + '</div>' +
             '<div style="margin-top:6px; font-size:0.88rem; font-weight:700; color:#0f172a;">Selected Scenario: ' + primaryTitle + ' <span style="color:#475569; font-weight:600;">(' + primaryUnit + ')</span></div>' +
-            (primaryOm ? '<div style="margin-top:4px; font-size:0.8rem; color:#334155;"><strong>O&amp;M:</strong> ' + primaryOm + '</div>' : '') +
+            (primaryCriteria ? '<div style="margin-top:5px; font-size:0.8rem; color:#334155;"><strong>Required Criteria &amp; Specs:</strong> ' + primaryCriteria + '</div>' : '') +
+            (primaryOm ? '<div style="margin-top:4px; font-size:0.8rem; color:#334155;"><strong>Operation &amp; Maintenance (O&amp;M):</strong> ' + primaryOm + '</div>' : '') +
           '</div>' +
 
           '<div style="margin-top:12px; padding:12px 14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">' +
             '<div style="font-size:0.78rem; font-weight:800; text-transform:uppercase; color:#334155; margin-bottom:8px;">3. Supporting &amp; Facilitating Practices (' + selectedSupportingCodes.length + ')</div>' +
             supRowsHtml +
-          '</div>' +
-
-          '<div style="margin-top:12px; padding:10px 14px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:0.82rem; color:#78350f;">' +
-            '<strong>4. Technical Concurrence Disciplines Across Selected Stack:</strong> ' + (Object.keys(concurrenceSet).join(', ') || 'ESD') +
           '</div>' +
         '</div>';
 
@@ -1005,7 +988,7 @@ function renderNode() {
         var copyBtn = document.getElementById("copy-plan-summary-btn");
         if (copyBtn) {
           copyBtn.onclick = function () {
-            var summaryForCopy = { name: primaryTitle, unit: primaryUnit, om: primaryOm };
+            var summaryForCopy = { name: primaryTitle, unit: primaryUnit, criteria: primaryCriteria, om: primaryOm };
             var txt = buildPlanSummaryPlainText(practice, summaryForCopy);
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(txt).then(function () {
