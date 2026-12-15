@@ -1469,7 +1469,15 @@ function renderCappDrawer(practiceCode, selectedLandUse, selectedNarrative) {
           <button type="button"
             class="capp-tab ${nCode === activeNarrativeCode ? "active" : ""}"
             onclick="renderCappDrawer('${codeStr}', '${resolvedLu}', '${nCode}')">
-            <strong>${nCode}</strong> — ${practice.narratives[nCode].title}
+        ${narrativeCodes.map(nCode => {
+          const nTitle = (practice.narratives[nCode].title || "").replace(/"/g, "&quot;");
+          return `<button type="button"
+            class="capp-tab ${nCode === activeNarrativeCode ? "active" : ""}"
+            title="${nTitle}"
+            onclick="renderCappDrawer('${codeStr}', '${resolvedLu}', '${nCode}')">
+            <strong>Narrative ${nCode}</strong>
+          </button>`;
+        }).join("")}
           </button>
         `).join("")}
       </div>
