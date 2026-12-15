@@ -1463,43 +1463,38 @@ function renderCappDrawer(practiceCode, selectedLandUse, selectedNarrative) {
     : "";
 
    container.innerHTML = `${practiceTabsHtml}
-    <div class="capp-toolbar" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
-      <div class="capp-narrative-tabs" role="tablist" style="display:flex; flex-wrap:wrap; gap:0.4rem;">
-        ${narrativeCodes.map(nCode => `
-          <button type="button"
-            class="capp-tab ${nCode === activeNarrativeCode ? "active" : ""}"
-            onclick="renderCappDrawer('${codeStr}', '${resolvedLu}', '${nCode}')">
-        ${narrativeCodes.map(nCode => {
-          const nTitle = (practice.narratives[nCode].title || "").replace(/"/g, "&quot;");
-          return `<button type="button"
-            class="capp-tab ${nCode === activeNarrativeCode ? "active" : ""}"
-            title="${nTitle}"
-            onclick="renderCappDrawer('${codeStr}', '${resolvedLu}', '${nCode}')">
-            <strong>Narrative ${nCode}</strong>
-          </button>`;
-        }).join("")}
-          </button>
-        `).join("")}
-      </div>
+          <div class="capp-toolbar" style="display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem; margin-bottom:0.75rem; width:100%;">
+        <div class="capp-narrative-tabs" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+          ${codeStr === String(currentPracticeCode || "")
+            ? `<span style="display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:6px; background:#fef3c7; border:1.5px solid #dc2626; color:#78350f; font-size:0.82rem; font-weight:700;">
+                <span style="display:inline-block; width:8px; height:8px; background:#f59e0b; border:1.5px solid #dc2626; transform:rotate(45deg);"></span>
+                Selected Narrative: ${activeNarrativeCode}
+              </span>`
+            : narrativeCodes.map(nCode => {
+                const isActive = nCode === activeNarrativeCode;
+                const nTitle = (practice.narratives[nCode].title || "").replace(/"/g, "&quot;");
+                const tabStyle = isActive
+                  ? "padding:4px 10px; border-radius:5px; border:2px solid #15803d; background:#15803d; color:#ffffff; font-size:0.8rem; font-weight:700; cursor:pointer;"
+                  : "padding:4px 10px; border-radius:5px; border:1px solid #cbd5e1; background:#ffffff; color:#1e293b; font-size:0.8rem; font-weight:600; cursor:pointer;";
+                return `<button type="button" class="capp-tab ${isActive ? "active" : ""}" style="${tabStyle}" title="${nTitle}" onclick="renderCappDrawer('${codeStr}', '${resolvedLu}', '${nCode}')">Narrative ${nCode}</button>`;
+              }).join("")}
+        </div>
 
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
-        ${syncTag}
-        <label class="capp-landuse-filter" style="display:flex; align-items:center; gap:0.4rem; font-size:0.875rem;">
-          <span>Land Use:</span>
-          <select onchange="renderCappDrawer('${codeStr}', this.value, '${activeNarrativeCode}')">
-            <option value="ALL" ${resolvedLu === "ALL" ? "selected" : ""}>All Land Uses (Max Score)</option>
-            ${landUsesList.map(lu => `
-              <option value="${lu}" ${resolvedLu === lu ? "selected" : ""}>${lu}</option>
-            `).join("")}
-          </select>
-        </label>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+          ${syncTag}
+          <label class="capp-landuse-filter" style="display:flex; align-items:center; gap:0.4rem; font-size:0.85rem; font-weight:600; color:#334155;">
+            <span>Land Use:</span>
+            <select onchange="renderCappDrawer('${codeStr}', this.value, '${activeNarrativeCode}')" style="padding:4px 8px; border-radius:5px; border:1px solid #cbd5e1; font-size:0.84rem; background:#ffffff;">
+              <option value="ALL" ${resolvedLu === "ALL" ? "selected" : ""}>All Land Uses (Max Score)</option>
+              ${landUsesList.map(lu => `<option value="${lu}" ${resolvedLu === lu ? "selected" : ""}>${lu}</option>`).join("")}
+            </select>
+          </label>
+        </div>
 
-        <button type="button" id="btn-copy-capp" class="capp-copy-btn" onclick="copyCappSummary(this)">
-          Copy CAPP / CPPE Summary
+        <button type="button" id="btn-copy-capp" class="capp-copy-btn" onclick="copyCappSummary(this)" style="margin-left:auto; padding:6px 14px; border-radius:6px; border:1px solid #166534; background:#15803d; color:#ffffff; font-size:0.84rem; font-weight:700; letter-spacing:0.01em; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,0.14); display:inline-flex; align-items:center; gap:6px;">
+          📋 Copy CAPP / CPPE Summary
         </button>
       </div>
-    </div>
-
     <div class="capp-narrative-desc" style="margin-bottom:0.75rem; padding:0.65rem 0.85rem; border-radius:6px; background:rgba(0,0,0,0.03); font-size:0.9rem;">
       <strong>Narrative ${activeNarrativeCode} (${practice.name}):</strong> ${narrative.description}
     </div>
