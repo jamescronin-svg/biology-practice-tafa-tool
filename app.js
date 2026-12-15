@@ -1141,24 +1141,67 @@ function renderNode() {
       '</div>';
 
 // PRIMARY VIEW: Green Node + Interactive Supporting Practice Checklist
-} else {
-var supportHtml = "";
-if (practice.supportingPractices) {
-var nonAltKeys = Object.keys(practice.supportingPractices).filter(function (grp) {
-return !/Alternatives$/i.test(grp.trim());
-});
+    } else {
+      var supportHtml = "";
+      var hasSecondaryRcs = Array.isArray(activeSecondaryRcs) && activeSecondaryRcs.length > 0;
+      var secRcMap = getSecondaryRcMap();
+      var secRcLabels = hasSecondaryRcs
+        ? activeSecondaryRcs.map(function (k) { return ((secRcMap && secRcMap[k]) ? secRcMap[k].label : k).toLowerCase(); })
+        : [];
+
+      function supportsSelectedSecondaryRc(supCode) {
+        if (!hasSecondaryRcs) return true;
+        if (selectedSupportingCodes.indexOf(supCode) !== -1) return true;
+        var cppeObj = (typeof CPPE_DATA !== "undefined") ? CPPE_DATA[supCode] : null;
+        if (cppeObj && Array.isArray(cppeObj.effects)) {
+          for (var i = 0; i < cppeObj.effects.length; i++) {
+            var ef = cppeObj.effects[i];
+            var efScore = Number(ef.score !== undefined ? ef.score : ef.rating);
+            if (efScore > 0) {
+              var cText = String(ef.concern || "").toLowerCase();
+              for (var j = 0; j < secRcLabels.length; j++) {
+                if (cText.indexOf(secRcLabels[j]) !== -1 || secRcLabels[j].indexOf(cText) !== -1) return true;
+              }
+            }
+          }
+        }
+        var cappObj = (typeof CAPP_DATA !== "undefined") ? CAPP_DATA[supCode] : null;
+        if (cappObj && cappObj.narratives) {
+          var nKeys = Object.keys(cappObj.narratives);
+          for (var nk = 0; nk < nKeys.length; nk++) {
+            var nConcerns = cappObj.narratives[nKeys[nk]].concerns || [];
+            for (var ci = 0; ci < nConcerns.length; ci++) {
+              var rcRow = nConcerns[ci];
+              var rowText = (String(rcRow.concern || "") + " " + String(rcRow.component || "") + " " + String(rcRow.category || "")).toLowerCase();
+              var scores = rcRow.scores || {};
+              var maxSc = Math.max.apply(null, Object.keys(scores).map(function (lu) { return Number(scores[lu]) || 0; }).concat([0]));
+              if (maxSc > 0) {
+                for (var sIdx = 0; sIdx < secRcLabels.length; sIdx++) {
+                  if (rowText.indexOf(secRcLabels[sIdx]) !== -1 || secRcLabels[sIdx].indexOf(String(rcRow.concern || "").toLowerCase()) !== -1) return true;
+                }
+              }
+            }
+          }
+        }
+        return false;
+      }
+
+      if (practice.supportingPractices) {
+        var nonAltKeys = Object.keys(practice.supportingPractices).filter(function (grp) {
+          return !/Alternatives$/i.test(grp.trim());
+        });
         if (nonAltKeys.length > 0) {
           var triggerHints = getSupportingTriggerHints(practice.code, node.scenarioId);
-          supportHtml = '<div style="margin-top:16px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px;">' +
-            '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
-              '<div style="font-size:0.84rem; font-weight:800; color:#1e293b; text-transform:uppercase;">Step 2: Select Supporting &amp; Facilitating Practices (Optional)</div>' +
-              '<button type="button" class="btn-primary" style="padding:6px 12px; font-size:0.8rem;" onclick="openPlanSummary()">Review Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) &rarr;</button>' +
-            '</div>' +
-            '<div style="font-size:0.8rem; color:#475569; margin-bottom:10px;">Check the facilitating practices needed for this site, then choose a scenario for each.</div>';
+          var filteredGroupsHtml = "";
+          var allGroupsHtml = "";
+          var totalCount = 0;
+          var matchedCount = 0;
 
           nonAltKeys.forEach(function (grp) {
             var items = practice.supportingPractices[grp] || [];
-            supportHtml += '<div style="margin-bottom:10px;"><div style="font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:5px;">' + grp + '</div><div style="display:flex; flex-direction:column; gap:5px;">';
+            var grpMatchedItems = [];
+            var grpAllItems = [];
+
             items.forEach(function (itemStr) {
               var cleanStr = String(itemStr).trim();
               var spaceIdx = cleanStr.indexOf(" ");
@@ -1176,13 +1219,13 @@ return !/Alternatives$/i.test(grp.trim());
                 statusPill = chosenScenObj
                   ? '<span style="font-size:0.74rem; font-weight:700; color:#15803d; background:#dcfce7; border:1px solid #86efac; border-radius:4px; padding:2px 6px;">' + chosenScenObj.name + '</span>'
                   : (chosenScenId === "CATALOG_ONLY"
-                      ? '<span style="font-size:0.74rem; font-weight:700; color:#1d4ed8; background:#dbeafe; border-radius:4px; padding:2px 6px;">Included</span>'
-                      : '<span style="font-size:0.74rem; font-weight:700; color:#b45309; background:#fef3c7; border-radius:4px; padding:2px 6px;">Scenario needed</span>');
+                    ? '<span style="font-size:0.74rem; font-weight:700; color:#1d4ed8; background:#dbeafe; border-radius:4px; padding:2px 6px;">Included</span>'
+                    : '<span style="font-size:0.74rem; font-weight:700; color:#b45309; background:#fef3c7; border-radius:4px; padding:2px 6px;">Scenario needed</span>');
               }
 
-              supportHtml += '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:' + (isChecked ? '#f0fdf4' : '#ffffff') + '; border:1px solid ' + (isChecked ? '#86efac' : '#cbd5e1') + '; padding:6px 10px; border-radius:6px;">' +
+              var rowHtml = '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:' + (isChecked ? '#f0fdf4' : '#ffffff') + '; border:1px solid ' + (isChecked ? '#86efac' : '#e2e8f0') + '; border-radius:6px; padding:6px 10px;">' +
                 '<label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.82rem; color:#0f172a; flex:1; min-width:220px;">' +
-                  '<input type="checkbox" ' + (isChecked ? 'checked ' : '') + 'onchange="toggleSupportingPractice(\'' + supCode + '\')" style="width:15px; height:15px; cursor:pointer;" />' +
+                  '<input type="checkbox" ' + (isChecked ? 'checked ' : '') + 'onchange="togglesupportingPractice(\'' + supCode + '\')" style="width:15px; height:15px; cursor:pointer;" />' +
                   '<span><strong>CPS ' + supCode + '</strong> &mdash; ' + title +
                   (hintText ? ' <span style="font-size:0.74rem; color:#1d4ed8; font-weight:600;">(' + hintText + ')</span>' : '') +
                   '</span>' +
@@ -1192,15 +1235,61 @@ return !/Alternatives$/i.test(grp.trim());
                   '<button type="button" class="btn-secondary" style="padding:3px 8px; font-size:0.75rem;" onclick="openSupportingPicker(\'' + supCode + '\')">' + (chosenScenId ? 'Edit Scenario' : 'Choose Scenario') + '</button>' +
                 '</div>' +
               '</div>';
+
+              totalCount++;
+              grpAllItems.push(rowHtml);
+              if (supportsSelectedSecondaryRc(supCode)) {
+                matchedCount++;
+                grpMatchedItems.push(rowHtml);
+              }
             });
-            supportHtml += '</div></div>';
+
+            if (grpAllItems.length > 0) {
+              allGroupsHtml += '<div style="margin-bottom:10px;"><div style="font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:5px;">' + grp + '</div><div style="display:flex; flex-direction:column; gap:5px;">' + grpAllItems.join("") + '</div></div>';
+            }
+            if (grpMatchedItems.length > 0) {
+              filteredGroupsHtml += '<div style="margin-bottom:10px;"><div style="font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:5px;">' + grp + '</div><div style="display:flex; flex-direction:column; gap:5px;">' + grpMatchedItems.join("") + '</div></div>';
+            }
           });
 
-          supportHtml += '<div style="margin-top:8px; padding-top:8px; border-top:1px solid #cbd5e1; display:flex; justify-content:flex-end;">' +
-            '<button type="button" class="btn-primary" style="padding:7px 14px; font-size:0.84rem;" onclick="openPlanSummary()">Build Conservation Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) &rarr;</button>' +
-          '</div></div>';
+          var bodyId = "step2-body-" + practice.code;
+          var allWrapId = "step2-all-" + practice.code;
+          var filtWrapId = "step2-filt-" + practice.code;
+          var startExpanded = hasSecondaryRcs || selectedSupportingCodes.length > 0;
+          var headerTitle = hasSecondaryRcs
+            ? ("Step 2: Select Supporting &amp; Facilitating Practices (" + matchedCount + " Matching Tier 2 RC" + (matchedCount === 1 ? "" : "s") + ")")
+            : "Step 2: Add Facilitating Practices (Optional)";
+
+          supportHtml = '<div style="margin-top:16px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px 14px;">' +
+            '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">' +
+              '<button type="button" onclick="var b=document.getElementById(\'' + bodyId + '\'); var open=b.style.display===\'block\'; b.style.display=open?\'none\':\'block\'; this.querySelector(\'.s2-arrow\').textContent=open?\'▸\':\'▾\';" ' +
+                'style="background:none; border:none; padding:0; cursor:pointer; font-size:0.84rem; font-weight:800; color:#1e293b; text-transform:uppercase; display:flex; align-items:center; gap:6px;">' +
+                '<span class="s2-arrow">' + (startExpanded ? '▾' : '▸') + '</span>' + headerTitle +
+              '</button>' +
+              '<button type="button" class="btn-primary" style="padding:6px 12px; font-size:0.8rem;" onclick="openPlanSummary()">Review Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) &rarr;</button>' +
+            '</div>' +
+            '<div id="' + bodyId + '" style="display:' + (startExpanded ? 'block' : 'none') + '; margin-top:8px;">';
+
+          if (hasSecondaryRcs && matchedCount < totalCount) {
+            supportHtml += '<div style="font-size:0.8rem; color:#475569; margin-bottom:10px;">Showing practices addressing your selected Tier 2 Secondary Resource Concern(s).</div>' +
+              '<div id="' + filtWrapId + '">' + (filteredGroupsHtml || '<div style="font-size:0.8rem; color:#64748b; margin-bottom:8px;">No linked supporting practices directly score on the selected Tier 2 concern(s).</div>') + '</div>' +
+              '<div id="' + allWrapId + '" style="display:none;">' + allGroupsHtml + '</div>' +
+              '<div style="margin-top:6px;">' +
+                '<button type="button" onclick="var f=document.getElementById(\'' + filtWrapId + '\'); var a=document.getElementById(\'' + allWrapId + '\'); var showAll=a.style.display===\'none\'; a.style.display=showAll?\'block\':\'none\'; f.style.display=showAll?\'none\':\'block\'; this.textContent=showAll?\'▾ Show Only Tier 2 Matching Practices (' + matchedCount + ')\':\'▸ Show All Facilitating Practices (' + totalCount + ')\';" ' +
+                  'style="background:#ffffff; border:1px solid #cbd5e1; color:#334155; font-size:0.78rem; font-weight:600; padding:4px 10px; border-radius:5px; cursor:pointer;">' +
+                  '▸ Show All Facilitating Practices (' + totalCount + ')' +
+                '</button>' +
+              '</div>';
+          } else {
+        supportHtml += 'Check any facilitating practices needed to install or protect this primary practice, then choose a scenario for each.' +
+        allGroupsHtml;
         }
-      }
+        supportHtml += '' +
+        'Build Conservation Plan Summary (' + (1 + selectedSupportingCodes.length) + ' CPS) →' +
+        '' +
+        '';
+        }
+      }  
 
       var stateGuardrailHtml = "";
       if (node.stateGuardrail) {
