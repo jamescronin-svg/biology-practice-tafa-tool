@@ -636,7 +636,7 @@ options: [
         shape: "red-hexagon",
         title: "DO NOT USE CODE 645",
         text: "Code 645 cannot substitute for a more specific NRCS conservation practice standard.",
-        action: "Use the specific standard instead: Wildlife Habitat Planting (420), Early Successional Habitat Development-Management (647), Wetland Wildlife Habitat Management (644), Riparian Herbaceous Cover (390), Structures for Wildlife (649), Prescribed Burning (338), or Prescribed Grazing (528)."
+        action: "Use the specific standard instead: Wildlife Habitat Planting (420), Early Successional Habitat Development-Management (647), Riparian Herbaceous Cover (390), etc."
       },
       "capp_select": {
         type: "capp",
@@ -998,7 +998,7 @@ options: [
         shape: "red-hexagon",
         title: "NO PHYSICAL OR HYDROLOGIC RESTORATION NEEDED (DO NOT USE 657)",
         text: "Code 657 is not used where wetland hydrology already exists and only ongoing management is required.",
-        action: "Use Seasonal Water Management for Wildlife (646) or Wetland Wildlife Habitat Management (644)."
+        action: "Use Seasonal Water Management for Wildlife (646) or Wildlife Habitat Management (645)."
       },
       "capp_select": {
         type: "capp",
@@ -1137,8 +1137,8 @@ options: [
         type: "stop",
         shape: "red-hexagon",
         title: "USE RESTORATION OR MANAGEMENT INSTEAD (DO NOT USE 659)",
-        text: "Use Code 657 to return a degraded wetland to its historic condition, or 646/644 for ongoing management.",
-        action: "Use Wetland Restoration (657), Seasonal Water Management for Wildlife (646), or Wetland Wildlife Habitat Management (644)."
+        text: "Use Code 657 to return a degraded wetland to its historic condition, or 646/645 for ongoing management.",
+        action: "Use Wetland Restoration (657), Seasonal Water Management for Wildlife (646), or Wildlife Habitat Management (645)."
       },
       "q_mech": {
         type: "scenario_gate",
