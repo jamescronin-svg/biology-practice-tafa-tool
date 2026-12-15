@@ -868,10 +868,24 @@ function buildPlanSummaryPlainText(practice, primaryScen) {
 
 function getNodePromptText(node) {
   if (!node) return "";
-  return node.question || node.text || node.title || "";
+  var base = node.question || node.text || node.title || "";
+  if (node.type === "capp" && typeof CAPP_DATA !== "undefined" && CAPP_DATA[currentPracticeCode] && CAPP_DATA[currentPracticeCode].narratives) {
+    var narrs = CAPP_DATA[currentPracticeCode].narratives;
+    var items = (node.options || []).map(function (opt) {
+      var code = String(opt.cappCode || opt.label || "").split("/")[0].trim();
+      var entry = narrs[code];
+      var desc = entry ? (entry.title || entry.description || entry.narrative || "") : "";
+      return desc ? ("<strong>" + code + ":</strong> " + desc) : "";
+    }).filter(Boolean);
+    if (items.length > 0) {
+      return base + '<ul style="margin:8px 0 4px 18px; padding:0; font-weight:400; font-size:0.92rem; line-height:1.45;"><li>' + items.join("</li><li>") + "</li></ul>";
+    }
+  }
+  return base;
 }
 
 function renderNode() {
+  var yellowDiamondHtml = '<span style="display:inline-block; width:9px; height:9px; background:#f59e0b; border:1px solid #dc2626; transform:rotate(45deg); margin:0 5px 1px 1px; vertical-align:middle;"></span>';
   var practice = PRACTICES[currentPracticeCode];
   var node = practice.nodes[currentNodeId];
   var historyEl = document.getElementById("flow-history");
@@ -887,7 +901,7 @@ function renderNode() {
       var iconSize = "1.2rem";
 
       if (c === "yellow" || t.indexOf("capp") !== -1 || titleLower.indexOf("capp") !== -1) {
-        icon = "🟡";
+        icon = yellowDiamondHtml;
         iconSize = "0.95rem";
       } else if (c === "blue" || t.indexOf("scen") !== -1 || t.indexOf("pay") !== -1 || (t === "gate" && c !== "black" && titleLower.indexOf("pre-condition") === -1)) {
         icon = "🔷";
@@ -1169,7 +1183,7 @@ return !/Alternatives$/i.test(grp.trim());
     var badgeLabel = node.title ? ("◆ " + node.title) : "◆ Pre-Condition Gate";
     if (node.type === "capp") {
       badgeClass = "badge-yellow";
-      badgeLabel = node.title ? ("🟡 " + node.title) : "🟡 CAPP Narrative Gate";
+      badgeLabel = node.title ? (yellowDiamondHtml + " " + node.title) : (yellowDiamondHtml + " CAPP Narrative Gate");
     }
     if (node.type === "scenario_gate" || node.type === "scenario") {
       badgeClass = "badge-blue";
@@ -1181,7 +1195,15 @@ return !/Alternatives$/i.test(grp.trim());
     node.options.forEach(function (opt, idx) {
       if (opt.disabledInState) return;
       visibleCount++;
-      var displayLabel = opt.label || opt.cappCode || "Select";
+    var rawLabel = opt.label || opt.cappCode || "Select";
+      if (node.type === "capp" && typeof CAPP_DATA !== "undefined" && CAPP_DATA[currentPracticeCode] && CAPP_DATA[currentPracticeCode].narratives) {
+        var cCode = String(opt.cappCode || rawLabel).split("/")[0].trim();
+        var nObj = CAPP_DATA[currentPracticeCode].narratives[cCode];
+        var nTitle = nObj ? (nObj.title || nObj.description || nObj.narrative || "") : "";
+        if (nTitle && rawLabel.trim() === cCode) rawLabel = cCode + " — " + nTitle;
+      }
+      var displayLabel = rawLabel;
+
       optsHtml += '<button class="option-btn" onclick="selectOption(' + idx + ')">' + displayLabel + '</button>';
     });
     if (visibleCount === 0) {
