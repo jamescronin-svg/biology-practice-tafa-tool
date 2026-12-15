@@ -1356,11 +1356,11 @@ function renderCappDrawer(practiceCode, selectedLandUse, selectedNarrative) {
       return k && (target.indexOf(k) !== -1 || k.indexOf(target) !== -1);
     });
     if (!match) return '<span style="font-size:0.74rem; color:#94a3b8;">&mdash;</span>';
-    const rating = Number(match.rating);
+        const rating = Number(match.score !== undefined ? match.score : match.rating);
     const label = match.label || (rating > 0 ? "+" + rating : String(rating));
     const bg = rating >= 3 ? "#dcfce7" : (rating > 0 ? "#eff6ff" : (rating < 0 ? "#fee2e2" : "#f1f5f9"));
     const fg = rating >= 3 ? "#14532d" : (rating > 0 ? "#1e3a8a" : (rating < 0 ? "#991b1b" : "#475569"));
-    return `<span style="display:inline-block; background:${bg}; color:${fg}; padding:2px 7px; border-radius:4px; font-weight:700; font-size:0.76rem;">${label}</span>`;
+    return `<span title="${(match.rationale || "").replace(/"/g, '&quot;')}" style="display:inline-block; background:${bg}; color:${fg}; padding:2px 7px; border-radius:4px; font-weight:700; font-size:0.76rem; cursor:help;">${label}</span>`;
   };
 
   const landUsesList = (typeof CAPP_LAND_USES !== "undefined") ? CAPP_LAND_USES : [];
