@@ -355,7 +355,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Basic Riparian Herbaceous Cover; Plant a relatively narrow strip between crop and a riparian forest buffer or stream edge with stiff-stemmed grasses and / or perennial forbs to help slow water and trap nutrients as well as address any existing underground drainage in the area.",
+        "title": "Basic Riparian Herbaceous Cover; Plant a relatively narrow strip between crop and a riparian forest buffer or stream edge with stiff-stemmed grasses and / or perennial forbs to help slow water and trap nutrients as well as address any existing underground drainage in the area.",
+        "description": "Basic Riparian Herbaceous Cover; Plant a relatively narrow strip between crop and a riparian forest buffer or stream edge with stiff-stemmed grasses and / or perennial forbs to help slow water and trap nutrients as well as address any existing underground drainage in the area."
       },
       {
         "narrativeCode": "01N",
@@ -457,7 +461,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Riparian Herbaceous Cover Designed for Fish and Wildlife; Plant a relatively wide strip in the transitional zone between upland and stream habitats with diverse, native vegetation including cool and warm season grasses, forbs and wildflowers with varying bloom times to provide food, connectivity and / or escape or thermal cover for wildlife.",
+        "title": "Riparian Herbaceous Cover Designed for Fish and Wildlife; Plant a relatively wide strip in the transitional zone between upland and stream habitats with diverse, native vegetation including cool and warm season grasses, forbs and wildflowers with varying bloom times to provide food, connectivity and / or escape or thermal cover for wildlife.",
+        "description": "Riparian Herbaceous Cover Designed for Fish and Wildlife; Plant a relatively wide strip in the transitional zone between upland and stream habitats with diverse, native vegetation including cool and warm season grasses, forbs and wildflowers with varying bloom times to provide food, connectivity and / or escape or thermal cover for wildlife."
       },
       {
         "narrativeCode": "02N",
@@ -543,7 +551,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Increase width of existing riparian herbaceous cover to improve the efficacy of the herbaceous cover in addressing identified resource concerns.",
+        "title": "Increase width of existing riparian herbaceous cover to improve the efficacy of the herbaceous cover in addressing identified resource concerns.",
+        "description": "Increase width of existing riparian herbaceous cover to improve the efficacy of the herbaceous cover in addressing identified resource concerns."
       },
       {
         "narrativeCode": "03N",
@@ -629,7 +641,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "03N",
+        "label": "Increase width of existing riparian herbaceous cover to improve the efficacy of the herbaceous cover in addressing identified resource concerns",
+        "title": "Increase width of existing riparian herbaceous cover to improve the efficacy of the herbaceous cover in addressing identified resource concerns",
+        "description": "Increase width of existing riparian herbaceous cover to improve the efficacy of the herbaceous cover in addressing identified resource concerns"
       }
     ]
   },
@@ -1040,7 +1056,11 @@ const CAPP_DATA = {
               "Water": 40
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Riparian Forest Buffer - Establish, restore or enhance woody plant communities located adjacent to watercourses or water bodies.",
+        "title": "Riparian Forest Buffer - Establish, restore or enhance woody plant communities located adjacent to watercourses or water bodies.",
+        "description": "Riparian Forest Buffer - Establish, restore or enhance woody plant communities located adjacent to watercourses or water bodies."
       },
       {
         "narrativeCode": "03N",
@@ -1142,7 +1162,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "03N",
+        "label": "Increase existing riparian forest buffer width and or length.",
+        "title": "Increase existing riparian forest buffer width and or length.",
+        "description": "Increase existing riparian forest buffer width and or length."
       }
     ]
   },
@@ -1217,7 +1241,11 @@ const CAPP_DATA = {
               "Water": 40
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Floodplain and Riparian Habitat Improvement - Improve floodplain & riparian habitat through structural, vegetative and/or management activities.",
+        "title": "Floodplain and Riparian Habitat Improvement - Improve floodplain & riparian habitat through structural, vegetative and/or management activities.",
+        "description": "Floodplain and Riparian Habitat Improvement - Improve floodplain & riparian habitat through structural, vegetative and/or management activities."
       },
       {
         "narrativeCode": "01N",
@@ -1255,7 +1283,11 @@ const CAPP_DATA = {
               "Water": 10
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Instream Habitat Improvement - Improve instream habitat through structural and/or management activities.",
+        "title": "Instream Habitat Improvement - Improve instream habitat through structural and/or management activities.",
+        "description": "Instream Habitat Improvement - Improve instream habitat through structural and/or management activities."
       }
     ]
   },
@@ -1298,7 +1330,11 @@ const CAPP_DATA = {
               "Water": 20
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "General Aquatic Organism Passage - Improve or provide passage for aquatic organisms by modifying or removing barriers that restrict or impede movement of aquatic organisms.",
+        "title": "General Aquatic Organism Passage - Improve or provide passage for aquatic organisms by modifying or removing barriers that restrict or impede movement of aquatic organisms.",
+        "description": "General Aquatic Organism Passage - Improve or provide passage for aquatic organisms by modifying or removing barriers that restrict or impede movement of aquatic organisms."
       }
     ]
   },
@@ -1325,7 +1361,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "General Aquaculture Pond - Provide a favorable aquatic environment for producing, growing, and harvesting aquaculture crops including fish, mollusks, crustaceans, and aquatic plants.",
+        "title": "General Aquaculture Pond - Provide a favorable aquatic environment for producing, growing, and harvesting aquaculture crops including fish, mollusks, crustaceans, and aquatic plants.",
+        "description": "General Aquaculture Pond - Provide a favorable aquatic environment for producing, growing, and harvesting aquaculture crops including fish, mollusks, crustaceans, and aquatic plants."
       }
     ]
   },
@@ -1352,7 +1392,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "General Fish Raceway/Tank - Manage a channel or tank with a continuous water flow to provide suitable temperature and  water quality for dependable, high-density fish production.",
+        "title": "General Fish Raceway/Tank - Manage a channel or tank with a continuous water flow to provide suitable temperature and  water quality for dependable, high-density fish production.",
+        "description": "General Fish Raceway/Tank - Manage a channel or tank with a continuous water flow to provide suitable temperature and  water quality for dependable, high-density fish production."
       }
     ]
   },
@@ -1459,7 +1503,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Manage water and provide favorable habitat for aquatic and terrestrial organisms.",
+        "title": "Manage water and provide favorable habitat for aquatic and terrestrial organisms.",
+        "description": "Manage water and provide favorable habitat for aquatic and terrestrial organisms."
       }
     ]
   },
@@ -1518,7 +1566,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "General Bivalve Aquaculture Gear and Biofouling Control - Implement actions that reduce, clean or remove biofouling organisms and other waste from bivalve production areas while minimizing environmental risk.",
+        "title": "General Bivalve Aquaculture Gear and Biofouling Control - Implement actions that reduce, clean or remove biofouling organisms and other waste from bivalve production areas while minimizing environmental risk.",
+        "description": "General Bivalve Aquaculture Gear and Biofouling Control - Implement actions that reduce, clean or remove biofouling organisms and other waste from bivalve production areas while minimizing environmental risk."
       }
     ]
   },
@@ -1625,7 +1677,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Wildlife Habitat Planting - Establish wildlife habitat by planting herbaceous vegetation or shrubs when wildlife habitat evaluation indicates a benefit in altering the current vegetative conditions (species diversity, richness, structure and pattern).  Implementation will meet minimum NRCS planning criteria of '50' percent of the habitat potential for the species of concern'' as identified in a State-approved habitat evaluation protocol (e.g., Wildlife Habitat Evaluation Guide).",
+        "title": "Wildlife Habitat Planting - Establish wildlife habitat by planting herbaceous vegetation or shrubs when wildlife habitat evaluation indicates a benefit in altering the current vegetative conditions (species diversity, richness, structure and pattern).  Implementation will meet minimum NRCS planning criteria of '50' percent of the habitat potential for the species of concern'' as identified in a State-approved habitat evaluation protocol (e.g., Wildlife Habitat Evaluation Guide).",
+        "description": "Wildlife Habitat Planting - Establish wildlife habitat by planting herbaceous vegetation or shrubs when wildlife habitat evaluation indicates a benefit in altering the current vegetative conditions (species diversity, richness, structure and pattern).  Implementation will meet minimum NRCS planning criteria of '50' percent of the habitat potential for the species of concern'' as identified in a State-approved habitat evaluation protocol (e.g., Wildlife Habitat Evaluation Guide)."
       },
       {
         "narrativeCode": "01N",
@@ -1647,7 +1703,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Augmenting wildlife habitat on sites where there is existing habitat by inter-planting herbaceous vegetation or shrubs for species of concern considering  vegetation diversity, richness, structure and pattern.",
+        "title": "Augmenting wildlife habitat on sites where there is existing habitat by inter-planting herbaceous vegetation or shrubs for species of concern considering  vegetation diversity, richness, structure and pattern.",
+        "description": "Augmenting wildlife habitat on sites where there is existing habitat by inter-planting herbaceous vegetation or shrubs for species of concern considering  vegetation diversity, richness, structure and pattern."
       }
     ]
   },
@@ -1738,7 +1798,11 @@ const CAPP_DATA = {
               "Water": 10
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Wildlife Hedgerow; Establish woody plants in a linear design to provide fish and wildlife habitat to include food, cover and corridors for terrestrial wildlife; enhanced pollen, nectar and nesting habitat for pollinators; food, cover and shade for aquatic organisms that lie in adjacent streams or water courses.",
+        "title": "Wildlife Hedgerow; Establish woody plants in a linear design to provide fish and wildlife habitat to include food, cover and corridors for terrestrial wildlife; enhanced pollen, nectar and nesting habitat for pollinators; food, cover and shade for aquatic organisms that lie in adjacent streams or water courses.",
+        "description": "Wildlife Hedgerow; Establish woody plants in a linear design to provide fish and wildlife habitat to include food, cover and corridors for terrestrial wildlife; enhanced pollen, nectar and nesting habitat for pollinators; food, cover and shade for aquatic organisms that lie in adjacent streams or water courses."
       },
       {
         "narrativeCode": "01N",
@@ -1792,7 +1856,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Beetle Bank; Establish grasses and / or woody plants on a mound constructed in a linear design to provide shelter and overwintering habitat for predaceous and beneficial invertebrates as a component of integrated pest management.",
+        "title": "Beetle Bank; Establish grasses and / or woody plants on a mound constructed in a linear design to provide shelter and overwintering habitat for predaceous and beneficial invertebrates as a component of integrated pest management.",
+        "description": "Beetle Bank; Establish grasses and / or woody plants on a mound constructed in a linear design to provide shelter and overwintering habitat for predaceous and beneficial invertebrates as a component of integrated pest management."
       },
       {
         "narrativeCode": "02N",
@@ -2006,7 +2074,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Hedgerow Screen; Establish woody plants and / or tall grasses in a linear design to block residues associated with an agricultural operation.",
+        "title": "Hedgerow Screen; Establish woody plants and / or tall grasses in a linear design to block residues associated with an agricultural operation.",
+        "description": "Hedgerow Screen; Establish woody plants and / or tall grasses in a linear design to block residues associated with an agricultural operation."
       }
     ]
   },
@@ -2113,7 +2185,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Access to Land - Provide a stabilized area or structure constructed across a stream to provide access to another land unit for livestock operations, grazing, cropping, or haying.",
+        "title": "Access to Land - Provide a stabilized area or structure constructed across a stream to provide access to another land unit for livestock operations, grazing, cropping, or haying.",
+        "description": "Access to Land - Provide a stabilized area or structure constructed across a stream to provide access to another land unit for livestock operations, grazing, cropping, or haying."
       },
       {
         "narrativeCode": "01N",
@@ -2167,7 +2243,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Access to Land - Provide a stabilized area or structure constructed across a stream to provide access to another land unit for non livestock operations.",
+        "title": "Access to Land - Provide a stabilized area or structure constructed across a stream to provide access to another land unit for non livestock operations.",
+        "description": "Access to Land - Provide a stabilized area or structure constructed across a stream to provide access to another land unit for non livestock operations."
       },
       {
         "narrativeCode": "02N",
@@ -2221,7 +2301,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Consolidate existing stream crossings to reduce impacts to stream habitat.",
+        "title": "Consolidate existing stream crossings to reduce impacts to stream habitat.",
+        "description": "Consolidate existing stream crossings to reduce impacts to stream habitat."
       }
     ]
   },
@@ -2440,7 +2524,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Install a watering facility to provide drinking water for livestock or wildlife.",
+        "title": "Install a watering facility to provide drinking water for livestock or wildlife.",
+        "description": "Install a watering facility to provide drinking water for livestock or wildlife."
       }
     ]
   },
@@ -2499,7 +2587,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Restoration of streams and associated floodplains using low-tech structures (such as beaver dam analogs or other stick-and-stone structures) to kick-start natural ecological and hydrologic processes required for maintenance of healthy and functioning streams and associated floodplains.",
+        "title": "Restoration of streams and associated floodplains using low-tech structures (such as beaver dam analogs or other stick-and-stone structures) to kick-start natural ecological and hydrologic processes required for maintenance of healthy and functioning streams and associated floodplains.",
+        "description": "Restoration of streams and associated floodplains using low-tech structures (such as beaver dam analogs or other stick-and-stone structures) to kick-start natural ecological and hydrologic processes required for maintenance of healthy and functioning streams and associated floodplains."
       },
       {
         "narrativeCode": "02N",
@@ -2537,7 +2629,11 @@ const CAPP_DATA = {
               "Water": 10
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Restoration of an oyster reef on shallow subtidal, subaqueous soils without harvest.",
+        "title": "Restoration of an oyster reef on shallow subtidal, subaqueous soils without harvest.",
+        "description": "Restoration of an oyster reef on shallow subtidal, subaqueous soils without harvest."
       },
       {
         "narrativeCode": "00N",
@@ -2655,7 +2751,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Reestablish abiotic (physical and chemical) and biotic (biological) conditions necessary to support rare or declining natural assemblages of native plants and animals in situations where it is not possible to meet target conditions solely through implementation of annual management actions such as prescribed burning, prescribed grazing, forest stand improvement, or pest management.",
+        "title": "Reestablish abiotic (physical and chemical) and biotic (biological) conditions necessary to support rare or declining natural assemblages of native plants and animals in situations where it is not possible to meet target conditions solely through implementation of annual management actions such as prescribed burning, prescribed grazing, forest stand improvement, or pest management.",
+        "description": "Reestablish abiotic (physical and chemical) and biotic (biological) conditions necessary to support rare or declining natural assemblages of native plants and animals in situations where it is not possible to meet target conditions solely through implementation of annual management actions such as prescribed burning, prescribed grazing, forest stand improvement, or pest management."
       }
     ]
   },
@@ -2730,7 +2830,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Enable movement and / or provide food and cover to sustain wildlife that inhabit uplands.",
+        "title": "Enable movement and / or provide food and cover to sustain wildlife that inhabit uplands.",
+        "description": "Enable movement and / or provide food and cover to sustain wildlife that inhabit uplands."
       },
       {
         "narrativeCode": "01N",
@@ -2768,7 +2872,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "High - Enable movement and / or provide food and cover to sustain wildlife that inhabit uplands. Application of this practice will exceed and improve upon minimum planning criteria for wildlife habitat wildlife habitat; improvement is required even if wildlife habitat evaluation score already exceeds planning criteria.",
+        "title": "High - Enable movement and / or provide food and cover to sustain wildlife that inhabit uplands. Application of this practice will exceed and improve upon minimum planning criteria for wildlife habitat wildlife habitat; improvement is required even if wildlife habitat evaluation score already exceeds planning criteria.",
+        "description": "High - Enable movement and / or provide food and cover to sustain wildlife that inhabit uplands. Application of this practice will exceed and improve upon minimum planning criteria for wildlife habitat wildlife habitat; improvement is required even if wildlife habitat evaluation score already exceeds planning criteria."
       }
     ]
   },
@@ -2827,7 +2935,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Shallow Water Habitat - Inundate lands to provide habitat for fish and / or wildlife such as shorebirds, waterfowl, wading birds, mammals, fish, reptiles, amphibians and other species that require shallow water for at least a part of their life cycle. Implementation is on lands where water can be impounded or regulated by diking, excavating, ditching and /or flooding and on floodplain areas that provide refuge habitats for native fish during high flow periods.",
+        "title": "Shallow Water Habitat - Inundate lands to provide habitat for fish and / or wildlife such as shorebirds, waterfowl, wading birds, mammals, fish, reptiles, amphibians and other species that require shallow water for at least a part of their life cycle. Implementation is on lands where water can be impounded or regulated by diking, excavating, ditching and /or flooding and on floodplain areas that provide refuge habitats for native fish during high flow periods.",
+        "description": "Shallow Water Habitat - Inundate lands to provide habitat for fish and / or wildlife such as shorebirds, waterfowl, wading birds, mammals, fish, reptiles, amphibians and other species that require shallow water for at least a part of their life cycle. Implementation is on lands where water can be impounded or regulated by diking, excavating, ditching and /or flooding and on floodplain areas that provide refuge habitats for native fish during high flow periods."
       }
     ]
   },
@@ -2918,7 +3030,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Early Successional Habitat - Manage plant succession to develop and maintain early successional habitat that benefits desired wildlife and / or natural communities.",
+        "title": "Early Successional Habitat - Manage plant succession to develop and maintain early successional habitat that benefits desired wildlife and / or natural communities.",
+        "description": "Early Successional Habitat - Manage plant succession to develop and maintain early successional habitat that benefits desired wildlife and / or natural communities."
       }
     ]
   },
@@ -2961,7 +3077,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Structures for Wildlife - Install a structure to replace or modify a missing or deficient wildlife habitat component.  This includes installing structures to provide loafing, escape, nesting, rearing, roosting, perching and / or basking habitat and modification of existing structures to minimize the risks of injury or mortality to wildlife.",
+        "title": "Structures for Wildlife - Install a structure to replace or modify a missing or deficient wildlife habitat component.  This includes installing structures to provide loafing, escape, nesting, rearing, roosting, perching and / or basking habitat and modification of existing structures to minimize the risks of injury or mortality to wildlife.",
+        "description": "Structures for Wildlife - Install a structure to replace or modify a missing or deficient wildlife habitat component.  This includes installing structures to provide loafing, escape, nesting, rearing, roosting, perching and / or basking habitat and modification of existing structures to minimize the risks of injury or mortality to wildlife."
       }
     ]
   },
@@ -3196,7 +3316,11 @@ const CAPP_DATA = {
               "Water": 40
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Restoration - Restore the abiotic factors of a former or degraded wetland where the hydrology or soils have been altered to provide wildlife habitat or address another resource concern.",
+        "title": "Restoration - Restore the abiotic factors of a former or degraded wetland where the hydrology or soils have been altered to provide wildlife habitat or address another resource concern.",
+        "description": "Restoration - Restore the abiotic factors of a former or degraded wetland where the hydrology or soils have been altered to provide wildlife habitat or address another resource concern."
       },
       {
         "narrativeCode": "01N",
@@ -3426,7 +3550,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Restoration of the wetland hydrology on temperate or boreal histosols that have been previously drained.",
+        "title": "Restoration of the wetland hydrology on temperate or boreal histosols that have been previously drained.",
+        "description": "Restoration of the wetland hydrology on temperate or boreal histosols that have been previously drained."
       }
     ]
   },
@@ -3613,7 +3741,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Creation - Establish wetland hydrology, hydrophytic vegetation, and desired wetland functions on a site that is capable of supporting wetland characteristics and was historically a non-wetland.",
+        "title": "Creation - Establish wetland hydrology, hydrophytic vegetation, and desired wetland functions on a site that is capable of supporting wetland characteristics and was historically a non-wetland.",
+        "description": "Creation - Establish wetland hydrology, hydrophytic vegetation, and desired wetland functions on a site that is capable of supporting wetland characteristics and was historically a non-wetland."
       }
     ]
   },
@@ -3784,7 +3916,11 @@ const CAPP_DATA = {
               "Water": 40
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Enhancement - Augment wetland functions beyond the original natural conditions on a former, degraded, or naturally functioning wetland site to increase the capacity of specific wetland functions.",
+        "title": "Enhancement - Augment wetland functions beyond the original natural conditions on a former, degraded, or naturally functioning wetland site to increase the capacity of specific wetland functions.",
+        "description": "Enhancement - Augment wetland functions beyond the original natural conditions on a former, degraded, or naturally functioning wetland site to increase the capacity of specific wetland functions."
       }
     ]
   },
@@ -4179,7 +4315,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Alley Cropping - Plant trees and/or shrubs in row(s) with agronomic, horticultural crops or forages growing in the alleys.",
+        "title": "Alley Cropping - Plant trees and/or shrubs in row(s) with agronomic, horticultural crops or forages growing in the alleys.",
+        "description": "Alley Cropping - Plant trees and/or shrubs in row(s) with agronomic, horticultural crops or forages growing in the alleys."
       }
     ]
   },
@@ -4526,7 +4666,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Brush Management - Remove woody (nonherbaceous or succulent) vegetation including invasive and noxious species using mechanical, chemical and biological methods; either alone or in combination. Brush management will be applied in a manner to achieve the desired control of the target woody species and protection of desired species.",
+        "title": "Brush Management - Remove woody (nonherbaceous or succulent) vegetation including invasive and noxious species using mechanical, chemical and biological methods; either alone or in combination. Brush management will be applied in a manner to achieve the desired control of the target woody species and protection of desired species.",
+        "description": "Brush Management - Remove woody (nonherbaceous or succulent) vegetation including invasive and noxious species using mechanical, chemical and biological methods; either alone or in combination. Brush management will be applied in a manner to achieve the desired control of the target woody species and protection of desired species."
       },
       {
         "narrativeCode": "03N",
@@ -4868,7 +5012,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "03N",
+        "label": "Remove woody (non-herbaceous and succulent) invasive vegetation to maintain or enhance deep rooted native perennial grass and forb communities, in arid regions, leaving treated woody material onsite to mitigate above ground carbon loss.",
+        "title": "Remove woody (non-herbaceous and succulent) invasive vegetation to maintain or enhance deep rooted native perennial grass and forb communities, in arid regions, leaving treated woody material onsite to mitigate above ground carbon loss.",
+        "description": "Remove woody (non-herbaceous and succulent) invasive vegetation to maintain or enhance deep rooted native perennial grass and forb communities, in arid regions, leaving treated woody material onsite to mitigate above ground carbon loss."
       }
     ]
   },
@@ -5151,7 +5299,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Herbaceous Weed Treatment - Remove or treat herbaceous weeds including invasive, noxious and prohibited plants using chemical, biological or mechanical methods, either alone or in combination to meet management objectives.",
+        "title": "Herbaceous Weed Treatment - Remove or treat herbaceous weeds including invasive, noxious and prohibited plants using chemical, biological or mechanical methods, either alone or in combination to meet management objectives.",
+        "description": "Herbaceous Weed Treatment - Remove or treat herbaceous weeds including invasive, noxious and prohibited plants using chemical, biological or mechanical methods, either alone or in combination to meet management objectives."
       },
       {
         "narrativeCode": "01N",
@@ -5445,7 +5597,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Remove or treat herbaceous weeds to release desired deep rooted perennial grass and forb species.",
+        "title": "Remove or treat herbaceous weeds to release desired deep rooted perennial grass and forb species.",
+        "description": "Remove or treat herbaceous weeds to release desired deep rooted perennial grass and forb species."
       }
     ]
   },
@@ -5904,7 +6060,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Establish and or maintain permanent vegetation which provides adequate plant cover to meet desired use.",
+        "title": "Establish and or maintain permanent vegetation which provides adequate plant cover to meet desired use.",
+        "description": "Establish and or maintain permanent vegetation which provides adequate plant cover to meet desired use."
       },
       {
         "narrativeCode": "01N",
@@ -6262,7 +6422,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Establish permanent vegetation that includes a diverse mix of legumes, forbs and grasses and may include trees and shrubs.",
+        "title": "Establish permanent vegetation that includes a diverse mix of legumes, forbs and grasses and may include trees and shrubs.",
+        "description": "Establish permanent vegetation that includes a diverse mix of legumes, forbs and grasses and may include trees and shrubs."
       }
     ]
   },
@@ -6513,7 +6677,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Prescribed Burning - Conduct a prescribed burn according to a prescribed burn plan in order to meet management objectives.",
+        "title": "Prescribed Burning - Conduct a prescribed burn according to a prescribed burn plan in order to meet management objectives.",
+        "description": "Prescribed Burning - Conduct a prescribed burn according to a prescribed burn plan in order to meet management objectives."
       },
       {
         "narrativeCode": "01N",
@@ -6743,7 +6911,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Conducting a prescribed burn on a forested ecosystem with the purpose of reducing wildfire hazards in an area with increased risk of wildfire.",
+        "title": "Conducting a prescribed burn on a forested ecosystem with the purpose of reducing wildfire hazards in an area with increased risk of wildfire.",
+        "description": "Conducting a prescribed burn on a forested ecosystem with the purpose of reducing wildfire hazards in an area with increased risk of wildfire."
       }
     ]
   },
@@ -7218,7 +7390,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Basic cover crop- Planting grasses, legumes, and/or forbs for seasonal vegetative cover- post harvest of the cash crop- to address natural resource concerns.\u00a0 Termination of the cover crop is timed to reduce delay of planting the next cash crop.",
+        "title": "Basic cover crop- Planting grasses, legumes, and/or forbs for seasonal vegetative cover- post harvest of the cash crop- to address natural resource concerns.\u00a0 Termination of the cover crop is timed to reduce delay of planting the next cash crop.",
+        "description": "Basic cover crop- Planting grasses, legumes, and/or forbs for seasonal vegetative cover- post harvest of the cash crop- to address natural resource concerns.\u00a0 Termination of the cover crop is timed to reduce delay of planting the next cash crop."
       },
       {
         "narrativeCode": "01N",
@@ -7592,7 +7768,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Longer growth- Seasonal planting of grasses, legumes, and/or forbs.\u00a0 Cover crop species or mix are selected to allow plant establishment and growth as early as possible or at fall harvest of cash crop.\u00a0 Termination in the spring allows more plant growth as close as possible to the termination date by zone following the termination guidelines.",
+        "title": "Longer growth- Seasonal planting of grasses, legumes, and/or forbs.\u00a0 Cover crop species or mix are selected to allow plant establishment and growth as early as possible or at fall harvest of cash crop.\u00a0 Termination in the spring allows more plant growth as close as possible to the termination date by zone following the termination guidelines.",
+        "description": "Longer growth- Seasonal planting of grasses, legumes, and/or forbs.\u00a0 Cover crop species or mix are selected to allow plant establishment and growth as early as possible or at fall harvest of cash crop.\u00a0 Termination in the spring allows more plant growth as close as possible to the termination date by zone following the termination guidelines."
       }
     ]
   },
@@ -7779,7 +7959,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Stabilize sites - Establish permanent vegetation on sites known to have high erosion rates or conditions that prevent the establishment of vegetation with normal seed/planting methods.",
+        "title": "Stabilize sites - Establish permanent vegetation on sites known to have high erosion rates or conditions that prevent the establishment of vegetation with normal seed/planting methods.",
+        "description": "Stabilize sites - Establish permanent vegetation on sites known to have high erosion rates or conditions that prevent the establishment of vegetation with normal seed/planting methods."
       }
     ]
   },
@@ -7886,7 +8070,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Dike - Construct an earthen embankment to either keep water off the landscape and protect land and infrastructure from flooding, or to retain water on the landscape for wetlands, fish and wildlife, or irrigation and drainage water management.",
+        "title": "Dike - Construct an earthen embankment to either keep water off the landscape and protect land and infrastructure from flooding, or to retain water on the landscape for wetlands, fish and wildlife, or irrigation and drainage water management.",
+        "description": "Dike - Construct an earthen embankment to either keep water off the landscape and protect land and infrastructure from flooding, or to retain water on the landscape for wetlands, fish and wildlife, or irrigation and drainage water management."
       }
     ]
   },
@@ -7961,7 +8149,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Reduce Erosion - Construct a channel generally across the slope with a supporting ridge on the lower side to reduce erosion and runoff on crop, urban or developing areas and at construction or mining sites.",
+        "title": "Reduce Erosion - Construct a channel generally across the slope with a supporting ridge on the lower side to reduce erosion and runoff on crop, urban or developing areas and at construction or mining sites.",
+        "description": "Reduce Erosion - Construct a channel generally across the slope with a supporting ridge on the lower side to reduce erosion and runoff on crop, urban or developing areas and at construction or mining sites."
       },
       {
         "narrativeCode": "02N",
@@ -8015,7 +8207,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Collect Water - Construct a channel generally across the slope with a supporting ridge on the lower side to collect or direct water for storage, water-spreading, water-harvesting systems, or supplement water management.",
+        "title": "Collect Water - Construct a channel generally across the slope with a supporting ridge on the lower side to collect or direct water for storage, water-spreading, water-harvesting systems, or supplement water management.",
+        "description": "Collect Water - Construct a channel generally across the slope with a supporting ridge on the lower side to collect or direct water for storage, water-spreading, water-harvesting systems, or supplement water management."
       },
       {
         "narrativeCode": "01N",
@@ -8085,7 +8281,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Intercept Flow - Construct a channel generally across the slope with a supporting ridge on the lower side to intercept surface and shallow subsurface flow.",
+        "title": "Intercept Flow - Construct a channel generally across the slope with a supporting ridge on the lower side to intercept surface and shallow subsurface flow.",
+        "description": "Intercept Flow - Construct a channel generally across the slope with a supporting ridge on the lower side to intercept surface and shallow subsurface flow."
       },
       {
         "narrativeCode": "03N",
@@ -8203,7 +8403,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "03N",
+        "label": "Divert WQ Contaminants - Construct a channel generally across the slope with a supporting ridge on the lower side to divert concentrated and nonpoint source of nutrients, pesticides or pathogens.",
+        "title": "Divert WQ Contaminants - Construct a channel generally across the slope with a supporting ridge on the lower side to divert concentrated and nonpoint source of nutrients, pesticides or pathogens.",
+        "description": "Divert WQ Contaminants - Construct a channel generally across the slope with a supporting ridge on the lower side to divert concentrated and nonpoint source of nutrients, pesticides or pathogens."
       }
     ]
   },
@@ -8358,7 +8562,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Pond - Create a water impoundment by constructing an embankment, excavating a dugout or by a combination of both.",
+        "title": "Pond - Create a water impoundment by constructing an embankment, excavating a dugout or by a combination of both.",
+        "description": "Pond - Create a water impoundment by constructing an embankment, excavating a dugout or by a combination of both."
       }
     ]
   },
@@ -8849,7 +9057,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Establishment - Plant trees/shrubs in linear configurations to meet conservation objectives.",
+        "title": "Establishment - Plant trees/shrubs in linear configurations to meet conservation objectives.",
+        "description": "Establishment - Plant trees/shrubs in linear configurations to meet conservation objectives."
       }
     ]
   },
@@ -8908,7 +9120,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "03N",
+        "label": "Establish a virtual fence system for controlling the movement of livestock. Follow manufacturer\u2019s guidance for virtual fence collar and base station and/or cell tower.",
+        "title": "Establish a virtual fence system for controlling the movement of livestock. Follow manufacturer\u2019s guidance for virtual fence collar and base station and/or cell tower.",
+        "description": "Establish a virtual fence system for controlling the movement of livestock. Follow manufacturer\u2019s guidance for virtual fence collar and base station and/or cell tower."
       },
       {
         "narrativeCode": "00N",
@@ -8978,7 +9194,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Fence - Install fence to meet management objectives.",
+        "title": "Fence - Install fence to meet management objectives.",
+        "description": "Fence - Install fence to meet management objectives."
       },
       {
         "narrativeCode": "04N",
@@ -9064,7 +9284,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "04N",
+        "label": "Implement retrofits to existing, functioning fence to reach a higher level of conservation.",
+        "title": "Implement retrofits to existing, functioning fence to reach a higher level of conservation.",
+        "description": "Implement retrofits to existing, functioning fence to reach a higher level of conservation."
       }
     ]
   },
@@ -9299,7 +9523,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "On-site Retention - Treat woody biomass from management or a natural disturbance. Woody biomass is retained on-site.",
+        "title": "On-site Retention - Treat woody biomass from management or a natural disturbance. Woody biomass is retained on-site.",
+        "description": "On-site Retention - Treat woody biomass from management or a natural disturbance. Woody biomass is retained on-site."
       },
       {
         "narrativeCode": "01N",
@@ -9513,7 +9741,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Off-site Removal - Treat woody biomass from management or a natural disturbance. Woody biomass is removed off-site.",
+        "title": "Off-site Removal - Treat woody biomass from management or a natural disturbance. Woody biomass is removed off-site.",
+        "description": "Off-site Removal - Treat woody biomass from management or a natural disturbance. Woody biomass is removed off-site."
       },
       {
         "narrativeCode": "02N",
@@ -9599,7 +9831,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Utilize woody residue to create biochar for use within the operation.",
+        "title": "Utilize woody residue to create biochar for use within the operation.",
+        "description": "Utilize woody residue to create biochar for use within the operation."
       }
     ]
   },
@@ -9898,7 +10134,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Establish or expand strips of permanent vegetation at the edge of or around the perimeter of a field.",
+        "title": "Establish or expand strips of permanent vegetation at the edge of or around the perimeter of a field.",
+        "description": "Establish or expand strips of permanent vegetation at the edge of or around the perimeter of a field."
       }
     ]
   },
@@ -10053,7 +10293,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Establish permanent herbaceous vegetation installed immediately downslope from the source area of contaminants to remove contaminants from overland flow.",
+        "title": "Establish permanent herbaceous vegetation installed immediately downslope from the source area of contaminants to remove contaminants from overland flow.",
+        "description": "Establish permanent herbaceous vegetation installed immediately downslope from the source area of contaminants to remove contaminants from overland flow."
       },
       {
         "narrativeCode": "01N",
@@ -10219,7 +10463,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Resource conditions require wider flow through lengths to trap suspended and dissolved contaminants. Establish permanent herbaceous vegetation immediately downslope from the source area of contaminants.",
+        "title": "Resource conditions require wider flow through lengths to trap suspended and dissolved contaminants. Establish permanent herbaceous vegetation immediately downslope from the source area of contaminants.",
+        "description": "Resource conditions require wider flow through lengths to trap suspended and dissolved contaminants. Establish permanent herbaceous vegetation immediately downslope from the source area of contaminants."
       }
     ]
   },
@@ -10310,7 +10558,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Firebreak \u2013 Establish bare ground or vegetation to manage or control fire.",
+        "title": "Firebreak \u2013 Establish bare ground or vegetation to manage or control fire.",
+        "description": "Firebreak \u2013 Establish bare ground or vegetation to manage or control fire."
       }
     ]
   },
@@ -10417,7 +10669,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Stabilization - Install a structure to control the grade in natural or constructed channels.",
+        "title": "Stabilization - Install a structure to control the grade in natural or constructed channels.",
+        "description": "Stabilization - Install a structure to control the grade in natural or constructed channels."
       }
     ]
   },
@@ -10492,7 +10748,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Replacement of an earthen channel that is supplied by pumping water with a closed conduit, resulting in enhanced conveyance efficiency and reduced fossil energy use.",
+        "title": "Replacement of an earthen channel that is supplied by pumping water with a closed conduit, resulting in enhanced conveyance efficiency and reduced fossil energy use.",
+        "description": "Replacement of an earthen channel that is supplied by pumping water with a closed conduit, resulting in enhanced conveyance efficiency and reduced fossil energy use."
       },
       {
         "narrativeCode": "00N",
@@ -10562,7 +10822,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Irrigation pipeline - Install a pipeline and appurtenances to convey water for storage or application, reduce energy use, or develop renewable energy systems as part of an irrigation water system.",
+        "title": "Irrigation pipeline - Install a pipeline and appurtenances to convey water for storage or application, reduce energy use, or develop renewable energy systems as part of an irrigation water system.",
+        "description": "Irrigation pipeline - Install a pipeline and appurtenances to convey water for storage or application, reduce energy use, or develop renewable energy systems as part of an irrigation water system."
       }
     ]
   },
@@ -10749,7 +11013,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Microirrigation system - Install an irrigation system for frequent, efficient, and uniform application of small quantities of water on or below the soil surface: as drops, tiny streams, or miniature spray through emitters or applicators placed along a water delivery line.",
+        "title": "Microirrigation system - Install an irrigation system for frequent, efficient, and uniform application of small quantities of water on or below the soil surface: as drops, tiny streams, or miniature spray through emitters or applicators placed along a water delivery line.",
+        "description": "Microirrigation system - Install an irrigation system for frequent, efficient, and uniform application of small quantities of water on or below the soil surface: as drops, tiny streams, or miniature spray through emitters or applicators placed along a water delivery line."
       },
       {
         "narrativeCode": "02N",
@@ -10931,7 +11199,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Switching from higher to lower pressure irrigation system, resulting in enhanced application efficiency and reduced fossil fuel energy use.",
+        "title": "Switching from higher to lower pressure irrigation system, resulting in enhanced application efficiency and reduced fossil fuel energy use.",
+        "description": "Switching from higher to lower pressure irrigation system, resulting in enhanced application efficiency and reduced fossil fuel energy use."
       }
     ]
   },
@@ -11166,7 +11438,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Temporary Exclusion - Exclude animals, people, vehicles, and/or equipment to achieve and maintain desired resource conditions.",
+        "title": "Temporary Exclusion - Exclude animals, people, vehicles, and/or equipment to achieve and maintain desired resource conditions.",
+        "description": "Temporary Exclusion - Exclude animals, people, vehicles, and/or equipment to achieve and maintain desired resource conditions."
       },
       {
         "narrativeCode": "01N",
@@ -11412,7 +11688,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Permanent Exclusion - Exclude animals, people, vehicles, and/or equipment to achieve and maintain desired resource conditions.",
+        "title": "Permanent Exclusion - Exclude animals, people, vehicles, and/or equipment to achieve and maintain desired resource conditions.",
+        "description": "Permanent Exclusion - Exclude animals, people, vehicles, and/or equipment to achieve and maintain desired resource conditions."
       }
     ]
   },
@@ -11503,7 +11783,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "03N",
+        "label": "Plastic and Biodegradable Synthetic Material - Apply to provide full or partial soil coverage.",
+        "title": "Plastic and Biodegradable Synthetic Material - Apply to provide full or partial soil coverage.",
+        "description": "Plastic and Biodegradable Synthetic Material - Apply to provide full or partial soil coverage."
       },
       {
         "narrativeCode": "00N",
@@ -11861,7 +12145,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Natural Material - Apply plant based mulch materials for row or bed coverage.",
+        "title": "Natural Material - Apply plant based mulch materials for row or bed coverage.",
+        "description": "Natural Material - Apply plant based mulch materials for row or bed coverage."
       },
       {
         "narrativeCode": "02N",
@@ -12235,7 +12523,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Natural Material - Apply only natural mulch materials for full or partial soil coverage.",
+        "title": "Natural Material - Apply only natural mulch materials for full or partial soil coverage.",
+        "description": "Natural Material - Apply only natural mulch materials for full or partial soil coverage."
       }
     ]
   },
@@ -12406,7 +12698,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Site Preparation - Treat area to support establishment of woody plant species.",
+        "title": "Site Preparation - Treat area to support establishment of woody plant species.",
+        "description": "Site Preparation - Treat area to support establishment of woody plant species."
       }
     ]
   },
@@ -12881,7 +13177,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Forage Planting - Establish adapted and/or compatible species, varieties, or cultivars of herbaceous species suitable for pasture, hay or biomass production to meet management objectives.",
+        "title": "Forage Planting - Establish adapted and/or compatible species, varieties, or cultivars of herbaceous species suitable for pasture, hay or biomass production to meet management objectives.",
+        "description": "Forage Planting - Establish adapted and/or compatible species, varieties, or cultivars of herbaceous species suitable for pasture, hay or biomass production to meet management objectives."
       },
       {
         "narrativeCode": "02N",
@@ -13351,7 +13651,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Interseed species for diversification of an existing stand to achieve a higher level of conservation.",
+        "title": "Interseed species for diversification of an existing stand to achieve a higher level of conservation.",
+        "description": "Interseed species for diversification of an existing stand to achieve a higher level of conservation."
       }
     ]
   },
@@ -13410,7 +13714,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Livestock Pipeline - Install a pipeline to convey water for livestock or wildlife.",
+        "title": "Livestock Pipeline - Install a pipeline to convey water for livestock or wildlife.",
+        "description": "Livestock Pipeline - Install a pipeline to convey water for livestock or wildlife."
       }
     ]
   },
@@ -13437,7 +13745,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Compacted Soil Lining Petroleum - Install a compacted soil liner in a constructed containment impoundment.",
+        "title": "Compacted Soil Lining Petroleum - Install a compacted soil liner in a constructed containment impoundment.",
+        "description": "Compacted Soil Lining Petroleum - Install a compacted soil liner in a constructed containment impoundment."
       },
       {
         "narrativeCode": "00N",
@@ -13523,7 +13835,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Compacted Soil Lining Fresh Water - Install a compacted soil liner in a constructed fresh water impoundment.",
+        "title": "Compacted Soil Lining Fresh Water - Install a compacted soil liner in a constructed fresh water impoundment.",
+        "description": "Compacted Soil Lining Fresh Water - Install a compacted soil liner in a constructed fresh water impoundment."
       },
       {
         "narrativeCode": "01N",
@@ -13577,7 +13893,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Compacted Soil Lining Waste Water - Install a compacted soil liner in a constructed waste water impoundment.",
+        "title": "Compacted Soil Lining Waste Water - Install a compacted soil liner in a constructed waste water impoundment.",
+        "description": "Compacted Soil Lining Waste Water - Install a compacted soil liner in a constructed waste water impoundment."
       }
     ]
   },
@@ -13620,7 +13940,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Add Liner to EXISTING Waste storage - Install a geomembrane or geoclay liner in an EXISTING constructed waste water impoundment.",
+        "title": "Add Liner to EXISTING Waste storage - Install a geomembrane or geoclay liner in an EXISTING constructed waste water impoundment.",
+        "description": "Add Liner to EXISTING Waste storage - Install a geomembrane or geoclay liner in an EXISTING constructed waste water impoundment."
       },
       {
         "narrativeCode": "00N",
@@ -13706,7 +14030,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Pond Liner - Install a geomembrane or geosynthetic clay liner in a constructed fresh water impoundment.",
+        "title": "Pond Liner - Install a geomembrane or geosynthetic clay liner in a constructed fresh water impoundment.",
+        "description": "Pond Liner - Install a geomembrane or geosynthetic clay liner in a constructed fresh water impoundment."
       },
       {
         "narrativeCode": "01N",
@@ -13776,7 +14104,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Liner Waste water - Install a geomembrane or geosynthetic clay liner in a constructed waste water impoundment.",
+        "title": "Liner Waste water - Install a geomembrane or geosynthetic clay liner in a constructed waste water impoundment.",
+        "description": "Liner Waste water - Install a geomembrane or geosynthetic clay liner in a constructed waste water impoundment."
       }
     ]
   },
@@ -14363,7 +14695,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Use a virtual fence system for controlling the movement of livestock. Follow manufacturer\u2019s guidance for virtual fence collar, base station, or cell tower.",
+        "title": "Use a virtual fence system for controlling the movement of livestock. Follow manufacturer\u2019s guidance for virtual fence collar, base station, or cell tower.",
+        "description": "Use a virtual fence system for controlling the movement of livestock. Follow manufacturer\u2019s guidance for virtual fence collar, base station, or cell tower."
       },
       {
         "narrativeCode": "00N",
@@ -14945,7 +15281,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Manage vegetation with grazing and/or browsing animals with the intent to achieve specific ecological, economic and management objectives.",
+        "title": "Manage vegetation with grazing and/or browsing animals with the intent to achieve specific ecological, economic and management objectives.",
+        "description": "Manage vegetation with grazing and/or browsing animals with the intent to achieve specific ecological, economic and management objectives."
       },
       {
         "narrativeCode": "03N",
@@ -15527,7 +15867,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "03N",
+        "label": "Utilize results from grazing monitoring and/or onsite evaluation tools to implement grazing management.",
+        "title": "Utilize results from grazing monitoring and/or onsite evaluation tools to implement grazing management.",
+        "description": "Utilize results from grazing monitoring and/or onsite evaluation tools to implement grazing management."
       },
       {
         "narrativeCode": "04N",
@@ -16109,7 +16453,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "04N",
+        "label": "Implement Advanced Grazing Management-AGM.",
+        "title": "Implement Advanced Grazing Management-AGM.",
+        "description": "Implement Advanced Grazing Management-AGM."
       }
     ]
   },
@@ -16312,7 +16660,11 @@ const CAPP_DATA = {
               "Water": 10
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Replace or retrofit existing pump for higher efficiency.",
+        "title": "Replace or retrofit existing pump for higher efficiency.",
+        "description": "Replace or retrofit existing pump for higher efficiency."
       },
       {
         "narrativeCode": "00N",
@@ -16542,7 +16894,11 @@ const CAPP_DATA = {
               "Water": 10
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Pumping plant facility - Install a pumping facility that delivers water at a designed pressure and flow rate for irrigation, watering facilities, wetlands, fire protection, removal of excessive subsurface or surface water, provide efficient use of water on irrigated land, transfer animal waste as part of a manure transfer system.",
+        "title": "Pumping plant facility - Install a pumping facility that delivers water at a designed pressure and flow rate for irrigation, watering facilities, wetlands, fire protection, removal of excessive subsurface or surface water, provide efficient use of water on irrigated land, transfer animal waste as part of a manure transfer system.",
+        "description": "Pumping plant facility - Install a pumping facility that delivers water at a designed pressure and flow rate for irrigation, watering facilities, wetlands, fire protection, removal of excessive subsurface or surface water, provide efficient use of water on irrigated land, transfer animal waste as part of a manure transfer system."
       }
     ]
   },
@@ -16953,7 +17309,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Range Planting - Establish adapted and/or compatible species to meet management objectives.",
+        "title": "Range Planting - Establish adapted and/or compatible species to meet management objectives.",
+        "description": "Range Planting - Establish adapted and/or compatible species to meet management objectives."
       },
       {
         "narrativeCode": "01N",
@@ -17359,7 +17719,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Establish adapted and/or compatible species to reach a higher level of conservation.",
+        "title": "Establish adapted and/or compatible species to reach a higher level of conservation.",
+        "description": "Establish adapted and/or compatible species to reach a higher level of conservation."
       }
     ]
   },
@@ -17546,7 +17910,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Stabilization - Stabilize or protect an intensively used area.",
+        "title": "Stabilization - Stabilize or protect an intensively used area.",
+        "description": "Stabilization - Stabilize or protect an intensively used area."
       }
     ]
   },
@@ -17717,7 +18085,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Trail or Walkway - Construct a trail with a vegetated or earthen surface or a walkway with an artificial surface to facilitate the movement of animals, people, or off-road vehicles.",
+        "title": "Trail or Walkway - Construct a trail with a vegetated or earthen surface or a walkway with an artificial surface to facilitate the movement of animals, people, or off-road vehicles.",
+        "description": "Trail or Walkway - Construct a trail with a vegetated or earthen surface or a walkway with an artificial surface to facilitate the movement of animals, people, or off-road vehicles."
       }
     ]
   },
@@ -17824,7 +18196,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Stream and Shoreline Protection - Install hard structural treatments to stabilize and protect banks of streams,  constructed channels, shorelines of lakes, reservoirs, or estuaries.",
+        "title": "Stream and Shoreline Protection - Install hard structural treatments to stabilize and protect banks of streams,  constructed channels, shorelines of lakes, reservoirs, or estuaries.",
+        "description": "Stream and Shoreline Protection - Install hard structural treatments to stabilize and protect banks of streams,  constructed channels, shorelines of lakes, reservoirs, or estuaries."
       },
       {
         "narrativeCode": "02N",
@@ -17958,7 +18334,11 @@ const CAPP_DATA = {
               "Water": 10
             }
           }
-        ]
+        ],
+        "code": "02N",
+        "label": "Stream and Shoreline Protection - Install nature based treatments to stabilize and protect banks of streams,  constructed channels, shorelines of lakes, reservoirs, or estuaries.",
+        "title": "Stream and Shoreline Protection - Install nature based treatments to stabilize and protect banks of streams,  constructed channels, shorelines of lakes, reservoirs, or estuaries.",
+        "description": "Stream and Shoreline Protection - Install nature based treatments to stabilize and protect banks of streams,  constructed channels, shorelines of lakes, reservoirs, or estuaries."
       }
     ]
   },
@@ -18081,7 +18461,11 @@ const CAPP_DATA = {
               "Water": 25
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Stabilization - Use measures to stabilize the bed or bottom of a channel.",
+        "title": "Stabilization - Use measures to stabilize the bed or bottom of a channel.",
+        "description": "Stabilization - Use measures to stabilize the bed or bottom of a channel."
       }
     ]
   },
@@ -18284,7 +18668,11 @@ const CAPP_DATA = {
               "Water": 10
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Water Control - Construct or install a structure in a water management system that conveys water, controls the direction of flow, rate of flow, maintains a desired water surface elevation, or measures water.",
+        "title": "Water Control - Construct or install a structure in a water management system that conveys water, controls the direction of flow, rate of flow, maintains a desired water surface elevation, or measures water.",
+        "description": "Water Control - Construct or install a structure in a water management system that conveys water, controls the direction of flow, rate of flow, maintains a desired water surface elevation, or measures water."
       }
     ]
   },
@@ -18343,7 +18731,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Implementation of an IPM SYSTEM to address identified resource concerns.",
+        "title": "Implementation of an IPM SYSTEM to address identified resource concerns.",
+        "description": "Implementation of an IPM SYSTEM to address identified resource concerns."
       },
       {
         "narrativeCode": "05N",
@@ -18477,7 +18869,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "05N",
+        "label": "Implementation of an IPM SYSTEM AND MITIGATION of documented potential OFFSITE impacts to address identified resource concerns.",
+        "title": "Implementation of an IPM SYSTEM AND MITIGATION of documented potential OFFSITE impacts to address identified resource concerns.",
+        "description": "Implementation of an IPM SYSTEM AND MITIGATION of documented potential OFFSITE impacts to address identified resource concerns."
       },
       {
         "narrativeCode": "06N",
@@ -18547,7 +18943,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "06N",
+        "label": "Implementation of an IPM SYSTEM AND MITIGATION of documented potential ON-SITE impacts to address identified resource concerns.",
+        "title": "Implementation of an IPM SYSTEM AND MITIGATION of documented potential ON-SITE impacts to address identified resource concerns.",
+        "description": "Implementation of an IPM SYSTEM AND MITIGATION of documented potential ON-SITE impacts to address identified resource concerns."
       },
       {
         "narrativeCode": "07N",
@@ -18697,7 +19097,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "07N",
+        "label": "Implementation of an IPM SYSTEM AND MITIGATION of documented potential ON-SITE AND OFFSITE impacts to address identified resource concerns.",
+        "title": "Implementation of an IPM SYSTEM AND MITIGATION of documented potential ON-SITE AND OFFSITE impacts to address identified resource concerns.",
+        "description": "Implementation of an IPM SYSTEM AND MITIGATION of documented potential ON-SITE AND OFFSITE impacts to address identified resource concerns."
       }
     ]
   },
@@ -18852,7 +19256,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Seeded or Planted Vegetation - Establish permanent strips of stiff, dense vegetation along the general contour of slopes or across concentrated flow areas to reduce sheet and rill erosion and trap sediment.",
+        "title": "Seeded or Planted Vegetation - Establish permanent strips of stiff, dense vegetation along the general contour of slopes or across concentrated flow areas to reduce sheet and rill erosion and trap sediment.",
+        "description": "Seeded or Planted Vegetation - Establish permanent strips of stiff, dense vegetation along the general contour of slopes or across concentrated flow areas to reduce sheet and rill erosion and trap sediment."
       }
     ]
   },
@@ -18927,7 +19335,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Subsurface drain - Install a conduit beneath the ground surface to collect and convey excess water to remove or distribute excessive soil water, remove salts and other contaminants from the soil profile, or mitigate degraded plant condition, undesirable plant productivity, and health due to saturated soil, or ponding, and flooding.",
+        "title": "Subsurface drain - Install a conduit beneath the ground surface to collect and convey excess water to remove or distribute excessive soil water, remove salts and other contaminants from the soil profile, or mitigate degraded plant condition, undesirable plant productivity, and health due to saturated soil, or ponding, and flooding.",
+        "description": "Subsurface drain - Install a conduit beneath the ground surface to collect and convey excess water to remove or distribute excessive soil water, remove salts and other contaminants from the soil profile, or mitigate degraded plant condition, undesirable plant productivity, and health due to saturated soil, or ponding, and flooding."
       }
     ]
   },
@@ -19386,7 +19798,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Natural Regeneration - Establish, restore or enhance woody plant communities through natural regeneration methods.",
+        "title": "Natural Regeneration - Establish, restore or enhance woody plant communities through natural regeneration methods.",
+        "description": "Natural Regeneration - Establish, restore or enhance woody plant communities through natural regeneration methods."
       },
       {
         "narrativeCode": "01N",
@@ -19856,7 +20272,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "01N",
+        "label": "Artificial Regeneration - Establish, restore or enhance woody plant communities using hand tools or equipment.",
+        "title": "Artificial Regeneration - Establish, restore or enhance woody plant communities using hand tools or equipment.",
+        "description": "Artificial Regeneration - Establish, restore or enhance woody plant communities using hand tools or equipment."
       }
     ]
   },
@@ -19931,7 +20351,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Waste Transfer - Install a system using structures, pipes or conduits to convey wastes or waste byproducts from the agricultural production site to storage/treatment or application site.",
+        "title": "Waste Transfer - Install a system using structures, pipes or conduits to convey wastes or waste byproducts from the agricultural production site to storage/treatment or application site.",
+        "description": "Waste Transfer - Install a system using structures, pipes or conduits to convey wastes or waste byproducts from the agricultural production site to storage/treatment or application site."
       }
     ]
   },
@@ -20054,7 +20478,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Well - Install a water well into an aquifer for water supply.",
+        "title": "Well - Install a water well into an aquifer for water supply.",
+        "description": "Well - Install a water well into an aquifer for water supply."
       }
     ]
   },
@@ -20225,7 +20653,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Constructed Wetland - Install an artificial wetland ecosystem with hydrophytic vegetation for biological treatment of water.",
+        "title": "Constructed Wetland - Install an artificial wetland ecosystem with hydrophytic vegetation for biological treatment of water.",
+        "description": "Constructed Wetland - Install an artificial wetland ecosystem with hydrophytic vegetation for biological treatment of water."
       }
     ]
   },
@@ -20524,7 +20956,11 @@ const CAPP_DATA = {
               "Water": 0
             }
           }
-        ]
+        ],
+        "code": "00N",
+        "label": "Forest Stand Improvement - Treat species composition, stand structure or density by cutting or killing selected trees or understory vegetation to achieve desired forest conditions or obtain ecosystem services.",
+        "title": "Forest Stand Improvement - Treat species composition, stand structure or density by cutting or killing selected trees or understory vegetation to achieve desired forest conditions or obtain ecosystem services.",
+        "description": "Forest Stand Improvement - Treat species composition, stand structure or density by cutting or killing selected trees or understory vegetation to achieve desired forest conditions or obtain ecosystem services."
       }
     ]
   }
