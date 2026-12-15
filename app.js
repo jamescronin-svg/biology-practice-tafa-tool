@@ -866,23 +866,33 @@ function buildPlanSummaryPlainText(practice, primaryScen) {
   return lines.join("\n");
 }
 
+function distillCappNarrative(text, maxLen) {
+  if (!text) return "";
+  var clean = String(text).replace(/\s+/g, " ").trim();
+  clean = clean
+    .replace(/^Reestablish abiotic \(physical and chemical\) and biotic \(biological\) conditions necessary to support\s+/i, "")
+    .replace(/^Establish or restore\s+/i, "")
+    .replace(/^Restoration of\s+/i, "")
+    .replace(/^Creation of\s+/i, "")
+    .replace(/^Enhancement of\s+/i, "");
+  clean = clean.charAt(0).toUpperCase() + clean.slice(1);
+  var clauseSplit = clean.split(/\s+(?:in situations where|to kick-start|for maintenance of|where the primary)\b/i)[0];
+  if (clauseSplit.length >= 25 && clauseSplit.length <= (maxLen || 95)) {
+    return clauseSplit.replace(/[.,;:\s]+$/, "");
+  }
+  var limit = maxLen || 90;
+  if (clean.length <= limit) return clean.replace(/[.,;:\s]+$/, "");
+  var cut = clean.slice(0, limit);
+  var lastSpace = cut.lastIndexOf(" ");
+  if (lastSpace > 40) cut = cut.slice(0, lastSpace);
+  return cut.replace(/[.,;:\s]+$/, "") + "...";
+}
+
 function getNodePromptText(node) {
   if (!node) return "";
-  var base = node.question || node.text || node.title || "";
-  if (node.type === "capp" && typeof CAPP_DATA !== "undefined" && CAPP_DATA[currentPracticeCode] && CAPP_DATA[currentPracticeCode].narratives) {
-    var narrs = CAPP_DATA[currentPracticeCode].narratives;
-    var items = (node.options || []).map(function (opt) {
-      var code = String(opt.cappCode || opt.label || "").split("/")[0].trim();
-      var entry = narrs[code];
-      var desc = entry ? (entry.title || entry.description || entry.narrative || "") : "";
-      return desc ? ("<strong>" + code + ":</strong> " + desc) : "";
-    }).filter(Boolean);
-    if (items.length > 0) {
-      return base + '<ul style="margin:8px 0 4px 18px; padding:0; font-weight:400; font-size:0.92rem; line-height:1.45;"><li>' + items.join("</li><li>") + "</li></ul>";
-    }
-  }
-  return base;
+  return node.question || node.text || node.title || "";
 }
+
 
 function renderNode() {
   var yellowDiamondHtml = '<span style="display:inline-block; width:9px; height:9px; background:#f59e0b; border:1px solid #dc2626; transform:rotate(45deg); margin:0 5px 1px 1px; vertical-align:middle;"></span>';
@@ -1190,27 +1200,47 @@ return !/Alternatives$/i.test(grp.trim());
       badgeLabel = node.title ? ("🔷 " + node.title) : "🔷 Payment Scenario Gate";
     }
 
-    var optsHtml = '<div class="options-grid">';
+        var optsHtml = '<div class="options-grid">';
     var visibleCount = 0;
+    var cappDetailItems = [];
+
     node.options.forEach(function (opt, idx) {
       if (opt.disabledInState) return;
       visibleCount++;
-    var rawLabel = opt.label || opt.cappCode || "Select";
-    if (node.type === "capp" && typeof CAPP_DATA !== "undefined" && CAPP_DATA[currentPracticeCode] && Array.isArray(CAPP_DATA[currentPracticeCode].narratives)) {
-     var cCode = String(opt.cappCode || rawLabel).split("/")[0].trim();
-     var nObj = CAPP_DATA[currentPracticeCode].narratives.find(function (n) { return (n.code || n.narrativeCode) === cCode; });
-     var nTitle = nObj ? (nObj.label || nObj.title || nObj.narrative || "") : "";
-     if (nTitle && rawLabel.trim() === cCode) rawLabel = cCode + " — " + nTitle;
-   }
-   var displayLabel = rawLabel;
-
+      var rawLabel = opt.label || opt.cappCode || "Select";
+      if (node.type === "capp" && typeof CAPP_DATA !== "undefined" && CAPP_DATA[currentPracticeCode] && Array.isArray(CAPP_DATA[currentPracticeCode].narratives)) {
+        var cCode = String(opt.cappCode || rawLabel).split("/")[0].trim();
+        var nObj = CAPP_DATA[currentPracticeCode].narratives.find(function (n) { return (n.code || n.narrativeCode) === cCode; });
+        var fullTitle = nObj ? (nObj.label || nObj.title || nObj.narrative || "") : "";
+        var shortTitle = (nObj && nObj.shortTitle) ? nObj.shortTitle : distillCappNarrative(fullTitle, 88);
+        if (shortTitle && rawLabel.trim() === cCode) {
+          rawLabel = "<strong>" + cCode + "</strong> — " + shortTitle;
+        }
+        if (fullTitle) {
+          cappDetailItems.push('<div style="margin-bottom:6px;"><strong>' + cCode + ':</strong> ' + fullTitle + '</div>');
+        }
+      }
+      var displayLabel = rawLabel;
       optsHtml += '<button class="option-btn" onclick="selectOption(' + idx + ')">' + displayLabel + '</button>';
     });
+
     if (visibleCount === 0) {
       optsHtml += '<div class="node-stop"><strong>No Active Scenarios in Selected State:</strong> All scenarios under this gate are disabled in the active State Profile.</div>';
     }
     optsHtml += '</div>';
 
+    if (node.type === "capp" && cappDetailItems.length > 0) {
+      var detailBoxId = "capp-full-details-" + currentPracticeCode;
+      optsHtml +=
+        '<div style="margin-top:8px;">' +
+          '<button type="button" onclick="var el=document.getElementById(\'' + detailBoxId + '\'); var open=el.style.display===\'block\'; el.style.display=open?\'none\':\'block\'; this.textContent=open?\'▸ Full CAPP Narrative Details\':\'▾ Hide Full CAPP Narrative Details\';" ' +
+          'style="background:none; border:1px solid #cbd5e1; color:#334155; font-size:0.78rem; font-weight:600; padding:3px 9px; border-radius:4px; cursor:pointer;">' +
+          '▸ Full CAPP Narrative Details</button>' +
+          '<div id="' + detailBoxId + '" style="display:none; margin-top:6px; padding:9px 11px; background:#f8fafc; border-left:3px solid #f59e0b; border-radius:4px; font-size:0.83rem; line-height:1.45; color:#1e293b;">' +
+            cappDetailItems.join("") +
+          '</div>' +
+        '</div>';
+    }
     var promptText = getNodePromptText(node);
 
     wrapper.innerHTML =
