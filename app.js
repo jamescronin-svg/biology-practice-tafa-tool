@@ -866,26 +866,68 @@ function buildPlanSummaryPlainText(practice, primaryScen) {
   return lines.join("\n");
 }
 
-function distillCappNarrative(text, maxLen) {
-  if (!text) return "";
-  var clean = String(text).replace(/\s+/g, " ").trim();
-  clean = clean
-    .replace(/^Reestablish abiotic \(physical and chemical\) and biotic \(biological\) conditions necessary to support\s+/i, "")
-    .replace(/^Establish or restore\s+/i, "")
-    .replace(/^Restoration of\s+/i, "")
-    .replace(/^Creation of\s+/i, "")
-    .replace(/^Enhancement of\s+/i, "");
-  clean = clean.charAt(0).toUpperCase() + clean.slice(1);
-  var clauseSplit = clean.split(/\s+(?:in situations where|to kick-start|for maintenance of|where the primary)\b/i)[0];
-  if (clauseSplit.length >= 25 && clauseSplit.length <= (maxLen || 95)) {
-    return clauseSplit.replace(/[.,;:\s]+$/, "");
-  }
-  var limit = maxLen || 90;
-  if (clean.length <= limit) return clean.replace(/[.,;:\s]+$/, "");
-  var cut = clean.slice(0, limit);
-  var lastSpace = cut.lastIndexOf(" ");
-  if (lastSpace > 40) cut = cut.slice(0, lastSpace);
-  return cut.replace(/[.,;:\s]+$/, "") + "...";
+var CAPP_GATE_INTENTS = {
+  // 390 - Riparian Herbaceous Cover
+  "390_00N": "Establish a narrow stiff-stemmed grass/forb strip between cropland and a forest buffer or stream to slow water and trap nutrients.",
+  "390_01N": "Establish a wide, diverse warm- and cool-season grass/forb transition zone specifically designed for wildlife food, cover, and thermal refuge.",
+  "390_02N": "Increase the width of an existing riparian herbaceous cover to improve resource concern efficacy (Standard Width Expansion).",
+  "390_03N": "Increase the width of an existing riparian herbaceous cover to improve resource concern efficacy (Extended Width Expansion).",
+
+  // 395 - Stream Habitat Improvement and Management
+  "395_00N": "Improve floodplain and riparian corridor habitat through structural, vegetative, or management treatments.",
+  "395_01N": "Improve instream aquatic habitat complexity and cover through structural or management treatments.",
+
+  // 396, 398, 399, 400 - Single-Narrative Aquatic Practices
+  "396_00N": "Modify or remove physical or hydraulic barriers to restore passage for native aquatic organisms.",
+  "398_00N": "Manage a continuous-flow channel, raceway, or tank to maintain suitable temperature and water quality for aquatic production.",
+  "399_00N": "Manage water quality, depth/structure, and aquatic conditions to provide favorable habitat in an existing pond.",
+  "400_00N": "Deploy or manage bivalve aquaculture gear and remove biofouling organisms or waste while minimizing environmental risk.",
+
+  // 420 - Wildlife Habitat Planting
+  "420_00N": "Establish new herbaceous or shrub plantings where habitat evaluation shows a benefit in altering current vegetative conditions.",
+  "420_01N": "Augment existing wildlife habitat by inter-planting herbaceous vegetation or shrubs to increase species diversity, richness, and structure.",
+
+  // 422 - Hedgerow Planting
+  "422_00N": "Establish a linear woody planting to provide food, cover, travel corridors, pollinator forage, or stream shading.",
+  "422_01N": "Establish a linear mounded grass/woody Beetle Bank to provide overwintering habitat for predatory and beneficial insects.",
+  "422_02N": "Establish a linear woody or tall-grass screen to intercept drift and residues from an adjacent agricultural operation.",
+
+  // 643 - Restoration of Rare or Declining Natural Communities
+  "643_00N": "Reestablish abiotic and biotic conditions for rare or declining native plant/animal communities where annual management alone is insufficient.",
+  "643_01N": "Restore degraded streams and floodplains using low-tech process-based structures (BDAs, stick-and-stone structures) to restart natural processes.",
+  "643_02N": "Restore a non-harvest subtidal oyster reef on shallow subaqueous soils.",
+
+  // 645 - Wildlife Habitat Management
+  "645_00N": "Enable wildlife movement or provide food and cover to meet minimum wildlife habitat planning criteria.",
+  "645_01N": "Exceed minimum wildlife habitat planning criteria where the wildlife habitat evaluation score already meets baseline criteria.",
+
+  // 646 - Shallow Water Development and Management
+  "646_00N": "Impound, regulate, or flood lands to create shallow-water foraging and refuge habitat for waterbirds, amphibians, reptiles, or native fish.",
+
+  // 647 - Early Successional Habitat Development-Management
+  "647_00N": "Manipulate plant succession to develop and maintain early successional habitat for target wildlife or natural communities.",
+
+  // 649 - Structures for Wildlife
+  "649_00N": "Install or modify artificial structures to replace a missing or deficient loafing, escape, nesting, roosting, perching, or basking feature.",
+
+  // 657 - Wetland Restoration
+  "657_00N": "Restore abiotic hydrology and soil factors on a former or degraded wetland where hydrology or soils were altered.",
+  "657_01N": "Restore wetland hydrology specifically on previously drained temperate or boreal histosols (organic/peat soils).",
+
+  // 658 - Wetland Creation
+  "658_00N": "Establish wetland hydrology, hydrophytic vegetation, and wetland functions on a historically non-wetland site.",
+
+  // 659 - Wetland Enhancement
+  "659_00N": "Augment wetland functions beyond original natural conditions on a former, degraded, or functioning wetland to elevate specific capacities."
+};
+
+function getCappGatePillText(practiceCode, cCode, fullTitle) {
+  var key = String(practiceCode) + "_" + String(cCode);
+  if (CAPP_GATE_INTENTS[key]) return CAPP_GATE_INTENTS[key];
+  if (!fullTitle) return "";
+  var clean = String(fullTitle).replace(/\s+/g, " ").trim();
+  var firstSentence = clean.split(/\.\s+/)[0];
+  return firstSentence.endsWith(".") ? firstSentence : (firstSentence + ".");
 }
 
 function getNodePromptText(node) {
@@ -1212,7 +1254,7 @@ return !/Alternatives$/i.test(grp.trim());
         var cCode = String(opt.cappCode || rawLabel).split(/[—\-–\/]/)[0].trim();
         var nObj = CAPP_DATA[currentPracticeCode].narratives[cCode];
         var fullTitle = nObj ? (nObj.title || nObj.description || "") : "";
-        var shortTitle = (nObj && nObj.shortTitle) ? nObj.shortTitle : distillCappNarrative(fullTitle, 88);
+        var shortTitle = (nObj && nObj.shortTitle) ? nObj.shortTitle : getCappGatePillText(currentPracticeCode, cCode, fullTitle);
         if (shortTitle) {
           rawLabel = "<strong>" + cCode + "</strong> — " + shortTitle;
         }
