@@ -1196,13 +1196,13 @@ return !/Alternatives$/i.test(grp.trim());
       if (opt.disabledInState) return;
       visibleCount++;
     var rawLabel = opt.label || opt.cappCode || "Select";
-      if (node.type === "capp" && typeof CAPP_DATA !== "undefined" && CAPP_DATA[currentPracticeCode] && CAPP_DATA[currentPracticeCode].narratives) {
-        var cCode = String(opt.cappCode || rawLabel).split("/")[0].trim();
-        var nObj = CAPP_DATA[currentPracticeCode].narratives[cCode];
-        var nTitle = nObj ? (nObj.title || nObj.description || nObj.narrative || "") : "";
-        if (nTitle && rawLabel.trim() === cCode) rawLabel = cCode + " — " + nTitle;
-      }
-      var displayLabel = rawLabel;
+    if (node.type === "capp" && typeof CAPP_DATA !== "undefined" && CAPP_DATA[currentPracticeCode] && Array.isArray(CAPP_DATA[currentPracticeCode].narratives)) {
+     var cCode = String(opt.cappCode || rawLabel).split("/")[0].trim();
+     var nObj = CAPP_DATA[currentPracticeCode].narratives.find(function (n) { return (n.code || n.narrativeCode) === cCode; });
+     var nTitle = nObj ? (nObj.label || nObj.title || nObj.narrative || "") : "";
+     if (nTitle && rawLabel.trim() === cCode) rawLabel = cCode + " — " + nTitle;
+   }
+   var displayLabel = rawLabel;
 
       optsHtml += '<button class="option-btn" onclick="selectOption(' + idx + ')">' + displayLabel + '</button>';
     });
