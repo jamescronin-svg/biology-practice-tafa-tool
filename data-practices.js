@@ -28,7 +28,7 @@ const PRACTICE_CATALOG = {
     name: "Riparian Forest Buffer",
     units: "ac",
     category: "Riparian & Forestry",
-    primaryBiology: true,
+    primaryBiology: false,
     leadDisciplines: ["ESD-For", "ESD-WBio"],
     cpsRevision: "CPS 391 (Dec 2026)",
     lifespan: "15 years",
@@ -76,7 +76,7 @@ const PRACTICE_CATALOG = {
     name: "Aquaculture Pond",
     units: "ac",
     category: "Aquaculture",
-    primaryBiology: true,
+    primaryBiology: false,
     leadDisciplines: ["CED-CCE", "ESD-AqEco"],
     cpsRevision: "CPS 397 (Dec 2026)",
     lifespan: "10 years",
@@ -169,7 +169,7 @@ const PRACTICE_CATALOG = {
     name: "Stream Crossing",
     units: "no",
     category: "Aquatic / Engineering Co-Lead",
-    primaryBiology: true,
+    primaryBiology: false,
     leadDisciplines: ["CED-HE", "ESD-AqEco"],
     cpsRevision: "CPS 578 (Jun 2022)",
     lifespan: "10 years",
@@ -185,7 +185,7 @@ code: "614",
 name: "Watering Facility",
 units: "no",
 category: "Livestock / Engineering Co-Lead",
-primaryBiology: true,
+primaryBiology: false,
 leadDisciplines: ["CED-AE", "ESD-WBio"],
 cpsRevision: "CPS 614 (Aug 2023R)",
 lifespan: "10 years",
@@ -330,9 +330,9 @@ supportingPractices: {
 "Creation, Enhancement, or Management Alternatives": ["658 Wetland Creation", "659 Wetland Enhancement", "656 Constructed Wetland", "646 Seasonal Water Management for Wildlife"]
 }
 },
-// =========================================================================
-// 42 SUPPORTING & ALTERNATIVE STANDARDS (primaryBiology: false)
-// =========================================================================
+// ==========================================================================================================
+// 46 SUPPORTING & ALTERNATIVE STANDARDS (i.e., primaryBiology: false, (42 below + 391, 397, 578, 614 above))
+// ==========================================================================================================
 "311": { code: "311", name: "Alley Cropping", units: "ac", primaryBiology: false, leadDisciplines: ["ESD-For"], cpsRevision: "CPS 311 (Dec 2026)", lifespan: "15 years" },
 "314": { code: "314", name: "Brush Management", units: "ac", primaryBiology: false, leadDisciplines: ["ESD-Rge"], cpsRevision: "CPS 314 (Jun 2025)", lifespan: "1 year" },
 "315": { code: "315", name: "Herbaceous Weed Treatment", units: "ac", primaryBiology: false, leadDisciplines: ["ESD-Rge"], cpsRevision: "CPS 315 (Dec 2026)", lifespan: "1 year" },
