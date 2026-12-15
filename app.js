@@ -301,8 +301,7 @@ function renderHabitatFilterBar() {
    if (rcs["ALL"]) {
     var allRow = document.createElement("div");
     allRow.style.cssText = "margin-bottom:8px;";
-    var tier1ResetBtn = makeTier1Btn("ALL");
-    tier1ResetBtn.textContent = tier1ResetBtn.textContent.replace(/\s*\(Show All \d+ Practices\)/i, "");
+    var tier1ResetBtn = makeTier1Btn("ALL", "🔄 Reset Primary Filter");
     tier1ResetBtn.style.width = "50%";
     tier1ResetBtn.style.minWidth = "260px";
     tier1ResetBtn.style.fontSize = "clamp(0.84rem, 1.4vw, 0.96rem)";
@@ -343,7 +342,7 @@ function renderHabitatFilterBar() {
     critBox.style.cssText = "margin-top:8px; padding:7px 10px; background:#ffffff; border-left:4px solid #15803d; border-radius:4px; font-size:0.77rem; color:#1f2937; line-height:1.35;";
     critBox.innerHTML =
       '<div><strong>Hierarchy:</strong> ' + (rcObj.category || "Animal Category") + ' &rarr; <em>' + (rcObj.upperTier || "") + '</em></div>' +
-      (rcObj.objective ? '<div style="margin-top:2px;"><strong>Objective:</strong> ' + rcObj.objective + '</div>' : '') +
+      (rcObj.objective ? '<div style="margin-top:2px;"><strong>Objective:</strong> ' + String(rcObj.objective).replace("Show all 20 ESD-WBio and ESD-AqEco primary and co-lead standards", "Show all 16 ESD-WBio and ESD-AqEco primary biology standards") + '</div>' : '') +
       (rcObj.criteria ? '<div style="margin-top:2px;"><strong>Planning Criteria:</strong> ' + rcObj.criteria + '</div>' : '');
     tier1Wrap.appendChild(critBox);
   }
