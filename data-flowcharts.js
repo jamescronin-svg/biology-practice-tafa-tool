@@ -1,4 +1,4 @@
-// data-flowcharts.js — Pure Decision Logic Only (All 11 Practices: 390, 420, 422, 643, 645, 646, 647, 649, 657, 658, 659)
+// data-flowcharts.js — Pure Decision Logic Only (All 16 Practices: 390, 395, 396, 398, 399, 400, 420, 422, 643, 645, 646, 647, 649, 657, 658, 659)
 // Metadata, CAPP narratives, and annual payment schedule rates hydrate automatically via app.js from:
 //   1. data-practices.js (PRACTICE_CATALOG)
 //   2. data-capp.js (CAPP_CATALOG)
@@ -73,34 +73,7 @@ const PRACTICES = {
     }
   },
 
-  "391": {
-    code: "391",
-    name: "Riparian Forest Buffer",
-    startNode: "g1",
-    nodes: {
-      g1: { type: "gate", title: "Woody riparian corridor?", text: "Does the site support trees/shrubs rather than herbaceous cover only?", yes: "c1", no: "s_390" },
-      s_390: { type: "stop", title: "Route to CPS 390", text: "Herbaceous-only corridors belong under Riparian Herbaceous Cover.", action: "Switch to CPS 390." },
-      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select standard buffer (00N), CRP-R (00N-CRP-R), or width expansion (03N).", next: "sc1" },
-      sc1: {
-        type: "scenario_gate",
-        title: "Establishment method & browse",
-        text: "Match footprint and wildlife browse pressure (ESD-For & ESD-WBio concurrence).",
-        options: [
-          { label: "<= 1 acre corridor", next: "r1" },
-          { label: "Bareroot seedlings (> 1 ac)", next: "r2" },
-          { label: "Natural regeneration + fill-in", next: "r3" },
-          { label: "Small containers + shelters", next: "r4" },
-          { label: "Severe beaver/elk/moose browse (per stem)", next: "r5" }
-        ]
-      },
-      r1: { type: "result", scenarioId: "391_1" },
-      r2: { type: "result", scenarioId: "391_2" },
-      r3: { type: "result", scenarioId: "391_3" },
-      r4: { type: "result", scenarioId: "391_4" },
-      r5: { type: "result", scenarioId: "391_5" }
-    }
-  },
-  "395": {
+   "395": {
     code: "395",
     name: "Stream Habitat Improvement",
     startNode: "g1",
@@ -170,28 +143,7 @@ const PRACTICES = {
       r13: { type: "result", scenarioId: "396_13" }
     }
   },
-  "397": {
-    code: "397",
-    name: "Aquaculture Pond",
-    startNode: "g1",
-    nodes: {
-      g1: { type: "gate", title: "New earthen aquaculture pond?", text: "Non-aquaculture -> 378; tanks/raceways -> 398; existing pond -> 399.", yes: "c1", no: "s_alt" },
-      s_alt: { type: "stop", title: "Route to 378, 398, or 399", text: "Match structure type and production purpose.", action: "Use 378, 398, or 399." },
-      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N (CED-CCE & ESD-AqEco concurrence).", next: "r1" },
-      r1: { type: "result", scenarioId: "397_1" }
-    }
-  },
-  "398": {
-    code: "398",
-    name: "Fish Raceway or Tank",
-    startNode: "g1",
-    nodes: {
-      g1: { type: "gate", title: "Intensive raceway or tank system?", text: "Earthen production ponds belong under CPS 397.", yes: "c1", no: "s_397" },
-      s_397: { type: "stop", title: "Route to CPS 397", text: "Use Aquaculture Pond for earthen ponds.", action: "Switch to CPS 397." },
-      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N (ESD-AqEco & CED-DE concurrence).", next: "r1" },
-      r1: { type: "result", scenarioId: "398_1" }
-    }
-  },
+ 
   "399": {
     code: "399",
     name: "Fishpond Management",
@@ -433,64 +385,6 @@ action: "Select chemical-tolerant species and exclude pollinator-attractive plan
 }
 },
 
-"578": {
-    code: "578",
-    name: "Stream Crossing",
-    startNode: "g1",
-    nodes: {
-      g1: { type: "gate", title: "Livestock/equipment access (not an AOP fix)?", text: "If fixing an aquatic-organism barrier drives the project, use CPS 396.", yes: "c1", no: "s_396" },
-      s_396: { type: "stop", title: "Route to CPS 396", text: "AOP-driven crossings belong under Aquatic Organism Passage.", action: "Switch to CPS 396." },
-      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N, 01N, or 02N (CED-HE & ESD-AqEco concurrence).", next: "sc1" },
-      sc1: {
-        type: "scenario_gate",
-        title: "Crossing type",
-        text: "Pair with 382/472/614 to prevent channel loafing.",
-        options: [
-          { label: "Hard armored low-water ford", next: "r1" },
-          { label: "Block / geocell / paver ford", next: "r2" },
-          { label: "Access culvert (DIF)", next: "r3" },
-          { label: "Access bridge", next: "r4" }
-        ]
-      },
-      r1: { type: "result", scenarioId: "578_1" },
-      r2: { type: "result", scenarioId: "578_2" },
-      r3: { type: "result", scenarioId: "578_3" },
-      r4: { type: "result", scenarioId: "578_4" }
-    }
-  },
-  "614": {
-    code: "614",
-    name: "Watering Facility",
-    startNode: "c1",
-    nodes: {
-      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N (CED-AE & ESD-WBio concurrence); prefer off-stream over ramps.", next: "sc1" },
-      sc1: {
-        type: "scenario_gate",
-        title: "Facility type",
-        text: "Include 649 wildlife escape ramps on troughs/tanks.",
-        options: [
-          { label: "Portable tank", next: "r1" },
-          { label: "Tire trough", next: "r4" },
-          { label: "Permanent trough <= 750 gal (base + impl.)", next: "r7" },
-          { label: "Permanent trough > 750 gal (base + impl.)", next: "r11" },
-          { label: "Frost-free tank", next: "r9" },
-          { label: "Insulated tank with cover", next: "r10" },
-          { label: "Backup storage tank (base + impl.)", next: "r5" },
-          { label: "Water ramp, rock on geotextile", next: "r2" },
-          { label: "Water ramp, rock in geocell", next: "r3" }
-          ]
-          },
-          r1: { type: "result", scenarioId: "614_1" },
-          r2: { type: "result", scenarioId: "614_2" },
-          r3: { type: "result", scenarioId: "614_3" },
-          r4: { type: "result", scenarioId: "614_4" },
-          r5: { type: "result", scenarioId: "614_5" },
-          r7: { type: "result", scenarioId: "614_7" },
-          r9: { type: "result", scenarioId: "614_9" },
-          r10: { type: "result", scenarioId: "614_10" },
-          r11: { type: "result", scenarioId: "614_11" }
-          }
-          },
 "643": {
 code: "643",
 startNode: "gate1",
