@@ -4,17 +4,17 @@ var FISCAL_YEAR_CONFIG = {
   defaultState: "NATIONAL",
   fiscalYearLabel: "FY 2027",
   resourceConcerns: {
-    "ALL": {
-      label: "All Resource Concerns (11)",
-      codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
-    },
+  "ALL": {
+    label: "🔄 Reset Primary Filter",
+    codes: ["390", "395", "396", "398", "399", "400", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
+  },
     "TERRESTRIAL": {
       label: "🦋 Terrestrial Wildlife & Pollinators",
       codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
     },
     "AQUATIC": {
       label: "🐟 Aquatic & Wetland Habitat",
-      codes: ["390", "422", "643", "646", "647", "649", "657", "658", "659"]
+      codes: ["390", "395", "396", "398", "399", "400", "422", "643", "646", "647", "649", "657", "658", "659"]
     },
     "WATER_HYDRO": {
       label: "💧 Water Quality, Hydrology & Flood Storage",
@@ -32,7 +32,7 @@ var FISCAL_YEAR_CONFIG = {
   landUseDesignations: {
     "ALL": {
       label: "🔄 Reset Land Use Filter",
-      codes: ["390", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
+      codes: ["390", "395", "396", "398", "399", "400", "420", "422", "643", "645", "646", "647", "649", "657", "658", "659"]
     },
     "CROP": {
       label: "Crop",
