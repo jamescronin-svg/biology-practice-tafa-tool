@@ -143,7 +143,27 @@ const PRACTICES = {
       r13: { type: "result", scenarioId: "396_13" }
     }
   },
- 
+   "398": {
+    code: "398",
+    name: "Fish Raceway or Tank",
+    startNode: "g1",
+    nodes: {
+      g1: { type: "gate", title: "Controlled raceway or tank system?", text: "Earthen ponds belong under 397 (aquaculture) or 399 (existing pond management).", yes: "c1", no: "s_pond" },
+      s_pond: { type: "stop", title: "Route to 397 or 399", text: "CPS 398 applies only to intensive raceway or tank production systems.", action: "Switch to 397 or 399." },
+      c1: { type: "capp", title: "FY27 CAPP Narrative", text: "Select 00N; verify water supply and effluent discharge compliance.", next: "sc1" },
+      sc1: {
+        type: "scenario_gate",
+        title: "Raceway or tank configuration",
+        text: "Select flow-through raceway or recirculating tank system.",
+        options: [
+          { label: "Flow-through raceway", next: "r1" },
+          { label: "Recirculating tank system", next: "r2" }
+        ]
+      },
+      r1: { type: "result", scenarioId: "398_1" },
+      r2: { type: "result", scenarioId: "398_2" }
+    }
+  },
   "399": {
     code: "399",
     name: "Fishpond Management",
