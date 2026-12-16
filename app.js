@@ -498,15 +498,66 @@ function renderPracticeCards() {
       if (!isPracticeEligibleForLandUse(codeStr, activeHabitatFilter)) return;
       count++;
 
-      var matchedSecondary = activeSecondaryRcs.filter(function (rcKey) {
+           var matchedSecondary = activeSecondaryRcs.filter(function (rcKey) {
         return secRcs[rcKey] && secRcs[rcKey].codes.indexOf(codeStr) !== -1;
       });
 
-      var coLeadHtml = (Array.isArray(practice.leadDisciplines) && practice.leadDisciplines.length > 1)
-        ? '<div style="margin-top:4px; font-size:0.72rem; font-weight:600; color:#475569;">Co-Leads: ' + practice.leadDisciplines.join(' &amp; ') + '</div>'
-        : '';
+      var supMatches = [];
+      if (activeSecondaryRcs.length > 0 && practice.supportingPractices) {
+        var secLabels = activeSecondaryRcs.map(function (k) { return (secRcs[k] ? secRcs[k].label : k).toLowerCase(); });
+        var seenSup = {};
+        Object.keys(practice.supportingPractices).forEach(function (grp) {
+          if (/Alternatives$/i.test(grp.trim())) return;
+          (practice.supportingPractices[grp] || []).forEach(function (itemStr) {
+            var cleanStr = String(itemStr).trim();
+            var spaceIdx = cleanStr.indexOf(" ");
+            var sCode = spaceIdx !== -1 ? cleanStr.slice(0, spaceIdx) : cleanStr;
+            if (seenSup[sCode]) return;
+            var sTitle = (typeof PRACTICE_CATALOG !== "undefined" && PRACTICE_CATALOG[sCode]) ? PRACTICE_CATALOG[sCode].name : (spaceIdx !== -1 ? cleanStr.slice(spaceIdx + 1).trim() : sCode);
+            var hitsTier2 = false;
+            var cppeObj = (typeof CPPE_DATA !== "undefined") ? CPPE_DATA[sCode] : null;
+            if (cppeObj && Array.isArray(cppeObj.effects)) {
+              for (var i = 0; i < cppeObj.effects.length; i++) {
+                var ef = cppeObj.effects[i];
+                if (Number(ef.score !== undefined ? ef.score : ef.rating) > 0) {
+                  var cTxt = String(ef.concern || "").toLowerCase();
+                  for (var j = 0; j < secLabels.length; j++) {
+                    if (cTxt.indexOf(secLabels[j]) !== -1 || secLabels[j].indexOf(cTxt) !== -1) { hitsTier2 = true; break; }
+                  }
+                }
+                if (hitsTier2) break;
+              }
+            }
+            if (!hitsTier2 && typeof CAPP_DATA !== "undefined" && CAPP_DATA[sCode] && CAPP_DATA[sCode].narratives) {
+              var nKeys = Object.keys(CAPP_DATA[sCode].narratives);
+              for (var nk = 0; nk < nKeys.length && !hitsTier2; nk++) {
+                var nConcerns = CAPP_DATA[sCode].narratives[nKeys[nk]].concerns || [];
+                for (var ci = 0; ci < nConcerns.length && !hitsTier2; ci++) {
+                  var rcRow = nConcerns[ci];
+                  var rowTxt = (String(rcRow.concern || "") + " " + String(rcRow.component || "") + " " + String(rcRow.category || "")).toLowerCase();
+                  var scs = rcRow.scores || {};
+                  var maxSc = Math.max.apply(null, Object.keys(scs).map(function (lu) { return Number(scs[lu]) || 0; }).concat([0]));
+                  if (maxSc > 0) {
+                    for (var sIdx = 0; sIdx < secLabels.length; sIdx++) {
+                      if (rowTxt.indexOf(secLabels[sIdx]) !== -1 || secLabels[sIdx].indexOf(String(rcRow.concern || "").toLowerCase()) !== -1) { hitsTier2 = true; break; }
+                    }
+                  }
+                }
+              }
+            }
+            if (hitsTier2) {
+              seenSup[sCode] = true;
+              supMatches.push("CPS " + sCode + " " + sTitle);
+            }
+          });
+        });
+      }
+
       var secBadgeHtml = matchedSecondary.length > 0
         ? '<div style="margin-top:6px; font-size:0.73rem; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; padding:2px 6px;">+ Addresses ' + matchedSecondary.length + ' Secondary RC' + (matchedSecondary.length > 1 ? 's' : '') + '</div>'
+        : '';
+      var supMatchHtml = supMatches.length > 0
+        ? '<div title="' + supMatches.join(", ").replace(/"/g, "&quot;") + '" style="margin-top:4px; font-size:0.71rem; font-weight:600; color:#15803d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:4px; padding:2px 6px; cursor:help;">+ ' + supMatches.length + ' supporting CPS treat Tier 2</div>'
         : '';
       var lifespanHtml = practice.lifespan
         ? '<div style="margin-top:auto; padding-top:8px; border-top:1px solid #e2e8f0; font-size:0.78rem; color:#475569; font-weight:600;">Practice Lifespan: ' + practice.lifespan + '</div>'
@@ -521,6 +572,7 @@ function renderPracticeCards() {
         '<span class="practice-code">CPS ' + codeStr + '</span>' +
         '<h3>' + practice.name + '</h3>' +
         secBadgeHtml +
+        supMatchHtml +
         lifespanHtml;
       container.appendChild(card);
     });
